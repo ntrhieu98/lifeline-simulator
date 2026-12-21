@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Một Đời / Lifeline</title>
+  <meta name="description" content="Một Đời / Lifeline — open-source life simulation game.">
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#08111f;color:#f8f3e8}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 75% 15%,rgba(245,184,65,.28),transparent 34rem),linear-gradient(145deg,#08111f,#10233d 58%,#07101d)}
+    main{width:min(1120px,92vw);margin:0 auto;padding:72px 0}
+    .eyebrow{letter-spacing:.28em;text-transform:uppercase;color:#f5b841;font-weight:800}
+    h1{font-size:clamp(56px,10vw,128px);line-height:.92;margin:18px 0}
+    p{font-size:clamp(18px,2.4vw,26px);line-height:1.55;max-width:760px;color:#d9e2ef}
+    .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+    a{display:inline-flex;padding:14px 20px;border-radius:999px;background:#f5b841;color:#171006;text-decoration:none;font-weight:800}
+    a.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:54px}
+    .card{padding:22px;border:1px solid rgba(255,255,255,.14);border-radius:22px;background:rgba(255,255,255,.055)}
+    .card strong{display:block;font-size:34px;color:#f5b841}.card span{color:#cbd6e6}
+    .note{margin-top:34px;font-size:16px;color:#aebdd1}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Life Simulator · 2026</div>
+  <h1>MỘT ĐỜI</h1>
+  <p>Sinh ra ở Sài Gòn, Seoul, Reykjavik hay một làng nhỏ bất kỳ trên Trái Đất. Học, yêu, làm nghề, giàu lên hoặc trắng tay — mỗi lựa chọn đều có hệ quả.</p>
+  <div class="actions">
+    <a href="https://github.com/ntrhieu98/lifeline-simulator">Xem source trên GitHub</a>
+    <a class="secondary" href="https://github.com/ntrhieu98/lifeline-simulator/blob/main/docs/ROADMAP.md">Roadmap</a>
+  </div>
+  <section class="grid" aria-label="Thông tin game">
+    <div class="card"><strong>250</strong><span>quốc gia & lãnh thổ</span></div>
+    <div class="card"><strong>237.873</strong><span>thành phố, thị trấn, làng</span></div>
+    <div class="card"><strong>0–49</strong><span>tuổi bắt đầu tùy chọn</span></div>
+    <div class="card"><strong>Open source</strong><span>cộng đồng cùng đóng góp</span></div>
+  </section>
+  <p class="note">Bản chơi thử đang được chuyển dần từ bản dựng hiện tại sang repository này. Mỗi lần merge vào <code>main</code>, GitHub Actions sẽ tự deploy bản mới nhất lên GitHub Pages.</p>
+</main>
+</body>
+</html>
