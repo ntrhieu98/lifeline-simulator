@@ -1,8 +1,14 @@
 # Design index
 
-Design documents will be migrated in focused pull requests. Planned groups:
+Design documents are migrated in focused pull requests. See [design/README.md](design/README.md) for the migrated set and migration rules.
 
-- Core simulation, difficulty, economy and mortality.
+## Migrated
+
+- **Group 1 — Core balance:** [difficulty](design/difficulty-balance.md), [economy & class inheritance](design/realistic-economy-class.md), [money & time](design/money-time-balance.md), [point balance](design/point-balance-context.md).
+
+## Planned groups
+
+- Mortality and remaining core simulation.
 - Character creation, avatar, sticker layers and backgrounds.
 - Relationships, consent, intimacy, wedding, pregnancy and family.
 - Education, recruitment, careers, payroll and football.
