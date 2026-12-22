@@ -126,6 +126,11 @@ Read the matching file in `.claude/skills/` before you start:
 - Do not claim something works unless you ran it. Say what you checked and what you did not.
 - See `CONTRIBUTING.md` for pull request rules.
 
+## Git conventions
+
+- **Commits** ([Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)): `<type>[optional scope][!]: <description>`, with optional body and footers. Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+- **Branches** ([Conventional Branch 1.0.0](https://conventionalbranch.org/)): `<type>/<description>` using lowercase letters, digits and hyphens only (dots allowed in `release/` versions, e.g. `release/v1.2.0`). Types: `feature/` (or `feat/`), `bugfix/` (or `fix/`), `hotfix/`, `release/`, `chore/`. Long-lived branches: `main`, `master`, `develop`.
+
 ## Agent skills
 
 ### Issue tracker
