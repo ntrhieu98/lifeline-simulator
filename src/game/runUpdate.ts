@@ -18,6 +18,29 @@ const refuse = (notice: string): UpdateResult => ({ accepted: false, notice });
 export const repeatGuardKey = (opts: UpdateOptions) =>
   ["swipe", "stock-trade", "chat"].includes(opts?.act ?? "") ? "" : opts?.act ?? (opts?.cost ? "cost" : "");
 
+/** Records any money change into the game ledger. Shared by runUpdate, doAction and relAction. */
+export function recordLedger(
+  g: Game,
+  moneyBefore: number,
+  note: string,
+  opts: { tx?: string; act?: string; cat?: string } | undefined,
+  rnd: () => number,
+): void {
+  if (g.money === moneyBefore) return;
+  g.ledger ??= [];
+  g.ledger.push({
+    day: gameDay(g),
+    year: g.year,
+    delta: g.money - moneyBefore,
+    balance: g.money,
+    tx: opts?.tx ?? `${opts?.act ?? "tx"}-${gameDay(g)}-${g.ledger.length + 1}-${Math.floor(rnd() * 1e6)}`,
+    act: opts?.act,
+    cat: opts?.cat,
+    note: (note || g.log[0]?.text || "Giao dịch").replace(/\s+/g, " ").slice(0, 90),
+  });
+  g.ledger = g.ledger.slice(-300);
+}
+
 /**
  * Applies one player action to `g`, a clone the caller owns: cooldown, time, refund, ledger and payroll.
  * When the result is not accepted, the caller must discard `g`.
@@ -55,14 +78,16 @@ export function runUpdate(g: Game, fn: Parameters<UpdateFn>[0], opts: UpdateOpti
   }
   const moneyBefore = g.money;
   const clockAfterSlot = JSON.stringify(g.clock ?? null);
-  let msg = fn(g);
+  const rawResult = fn(g);
+  const structured = rawResult && typeof rawResult === "object" ? rawResult : undefined;
+  let msg: string | undefined = structured ? structured.msg : typeof rawResult === "string" ? rawResult : undefined;
   const repaired = sanitizeLife(g); // không đường nào lách vòng đời, kể cả nút cũ/pack
   if (repaired.length && typeof msg === "string") msg = `${msg} (Đúng vòng đời ${g.age} tuổi: ${repaired.join("; ")} không được ghi nhận.)`;
-  // Bị chặn bởi khóa/trần/thiếu tiền thì hoàn cả lượt lẫn lịch — người
-  // chơi không mất 3 tuần vì một cú bấm vào nút chưa đủ tiền.
-  const blockedMsg = typeof msg === "string" && g.money === moneyBefore &&
-    BLOCKED_MESSAGE.test(msg);
-  const noResult = (typeof msg !== "string" || !msg.trim()) && g.money === moneyBefore && !meta;
+  // Prefer explicit `{ ok, msg }` refusal; keep regex fallback for unmigrated string handlers.
+  const blockedMsg = structured
+    ? !structured.ok
+    : typeof msg === "string" && g.money === moneyBefore && BLOCKED_MESSAGE.test(msg);
+  const noResult = !structured && (typeof msg !== "string" || !msg.trim()) && g.money === moneyBefore && !meta;
   if ((blockedMsg || noResult) && JSON.stringify(g.clock ?? null) === clockAfterSlot) {
     g.clock = clockSnap; g.energyDay = energySnap; g.actionsLeft = actionsSnap;
   } else {
@@ -74,14 +99,7 @@ export function runUpdate(g: Game, fn: Parameters<UpdateFn>[0], opts: UpdateOpti
     }
   }
   // Sổ cái: mọi biến động tiền có mã giao dịch, nút gây ra và loại tiền
-  if (g.money !== moneyBefore) {
-    g.ledger ??= [];
-    g.ledger.push({ day: gameDay(g), year: g.year, delta: g.money - moneyBefore, balance: g.money,
-      tx: opts?.tx ?? `${opts?.act ?? "tx"}-${gameDay(g)}-${g.ledger.length + 1}-${Math.floor(rnd() * 1e6)}`,
-      act: opts?.act, cat: meta?.cat,
-      note: (typeof msg === "string" && msg ? msg : g.log[0]?.text ?? "Giao dịch").replace(/\s+/g, " ").slice(0, 90) });
-    g.ledger = g.ledger.slice(-300);
-  }
+  recordLedger(g, moneyBefore, typeof msg === "string" ? msg : "", { tx: opts?.tx, act: opts?.act, cat: meta?.cat }, rnd);
   // Việc nhiều ngày vắt qua kỳ lương ngày 28 thì lương/chi phí kết toán
   // ngay trong lúc bạn bận — đời thật không chờ bạn bấm nhảy thời gian.
   if ((days ?? 0) >= 3 || opts?.cost) {

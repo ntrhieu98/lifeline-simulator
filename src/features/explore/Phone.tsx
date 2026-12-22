@@ -64,11 +64,13 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
 
   const reply = (kind: string) => {
     if (!chatNpc) return;
+    const canFlirt = game.rating !== "safe" && game.age >= 18 && chatNpc.age >= 18;
+    if (kind === "flirt" && !canFlirt) return;
     const lines: Record<string, [string, string, Record<string, number>]> = {
-      funny: ["Anh/em vừa nghĩ ra một câu đùa tệ đến mức phải kể ngay…", "Tệ thật. Nhưng em/anh cười rồi, đáng ghét.", { attraction: 6, happy: 4, compat: 3 }],
-      deep: ["Thật ra dạo này anh/em đang nghĩ nhiều về việc mình muốn sống thế nào.", "Kể em/anh nghe đi. Em/anh có cả buổi tối.", { trust: 8, intimacy: 6, compat: 5 }],
+      funny: ["Anh/em vừa nghĩ ra một câu đùa tệ đến mức phải kể ngay…", "Tệ thật. Nhưng em/anh cười rồi, đáng ghét.", canFlirt ? { attraction: 6, happy: 4, compat: 3 } : { trust: 4, happy: 4, compat: 3 }],
+      deep: ["Thật ra dạo này anh/em đang nghĩ nhiều về việc mình muốn sống thế nào.", "Kể em/anh nghe đi. Em/anh có cả buổi tối.", canFlirt ? { trust: 8, intimacy: 6, compat: 5 } : { trust: 6, compat: 5 }],
       flirt: ["Ảnh hôm nay của em/anh làm anh/em mất tập trung cả buổi.", "Vậy thì… tối nay gặp nhau để mất tập trung trực tiếp?", { attraction: 9, intimacy: 7 }],
-      plan: ["Cuối tuần này mình đi đâu đó thật đi, anh/em đã có kế hoạch.", "Em/anh thích người có kế hoạch. Gửi địa điểm đi.", { trust: 6, commit: 5, attraction: 4 }],
+      plan: ["Cuối tuần này mình đi đâu đó thật đi, anh/em đã có kế hoạch.", "Em/anh thích người có kế hoạch. Gửi địa điểm đi.", canFlirt ? { trust: 6, commit: 5, attraction: 4 } : { trust: 5, compat: 4 }],
     };
     const [me, them, fx] = lines[kind]!;
     setThread(t => [...t, { me: true, t: me }, { me: false, t: them }]);
@@ -137,7 +139,9 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {([["funny", "Hài hước"], ["deep", "Sâu sắc"], ["flirt", "Thả thính"], ["plan", "Rủ đi chơi"]] as const).map(([k, t]) => (
+                {([["funny", "Hài hước"], ["deep", "Sâu sắc"], ["flirt", "Thả thính"], ["plan", "Rủ đi chơi"]] as const)
+                  .filter(([k]) => k !== "flirt" || (game.rating !== "safe" && game.age >= 18 && chatNpc.age >= 18))
+                  .map(([k, t]) => (
                   <button key={k} type="button" onClick={() => reply(k)} className="min-h-11 rounded-2xl bg-white/9 text-sm font-bold active:scale-95">{t}</button>
                 ))}
               </div>

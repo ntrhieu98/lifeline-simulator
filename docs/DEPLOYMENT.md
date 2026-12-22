@@ -4,15 +4,7 @@ Repository: `ntrhieu98/lifeline-simulator`
 Game: **Một Đời** (Vietnamese) / **Lifeline** (English, working title)
 Target public URL after Pages is enabled: `https://ntrhieu98.github.io/lifeline-simulator/`
 
-> Status at time of writing: the repository has been bootstrapped and a static
-> preview site (`site/index.html`) has been merged to `main`. The playable game
-> still lives in the builder-managed artifact; its source has **not** yet been
-> exported into this repository. `src/` and `assets/` are empty placeholders.
-> A Pages workflow exists locally at `.github/workflows/deploy-pages.yml`, but
-> pushing it was rejected with `403 Resource not accessible by integration`
-> because the GitHub App used for pushes does not yet have the **Workflows**
-> permission. Nothing in this document should be read as "the game is already
-> deployed" until the acceptance checklist at the end passes on a real run.
+> Status: source is live in `src/`, CI (`.github/workflows/ci.yml`) and GitHub Pages deploy (`.github/workflows/deploy-pages.yml`) use Bun (`bun@1.5.0`). Asset binaries are **not** committed to Git; runtime asset hosting via Cloudflare R2 is planned (currently the Pages workflow pulls the v1 asset pack from GitHub Releases).
 
 ## 1. Goals
 
@@ -92,20 +84,20 @@ repository. Export must be verified, not assumed. In order:
 Once `package.json` lands, these scripts are the contract CI relies on:
 
 ```bash
-npm ci              # exact lockfile install
-npm run lint        # eslint / prettier check
-npm run typecheck   # tsc --noEmit (if TypeScript)
-npm test            # unit + acceptance tests, deterministic, no network
-npm run build       # emits dist/ with correct base path (see §5)
-npm run preview     # local smoke test of dist/
+bun install --frozen-lockfile   # exact lockfile install (Bun 1.5.0)
+bun run assets:validate         # manifest check (--allow-missing on PR CI)
+bun run typecheck               # tsc --noEmit -p tsconfig.json
+bun run test                    # bun test tests (deterministic seeds, no network)
+bun run build                   # emits dist/ with VITE_BASE when needed
+bun run preview                 # local smoke test of dist/
 ```
 
-- Pin the Node version (`.nvmrc` + `engines`) and use the same version in CI
-  via `actions/setup-node` with npm cache.
+- Pin the Bun version in `package.json` (`packageManager: "bun@1.5.0"`) and
+  use the same version in `.github/workflows/ci.yml` and `deploy-pages.yml`.
+- There is currently no separate `eslint` / `lint` script; `typecheck` is the
+  static gate.
 - Tests must not depend on wall-clock time, randomness without a seed, or
   external services. Game-time logic is tested against fixed seeds.
-- The build must fail loudly if `dist/index.html` is missing or if any
-  referenced local asset 404s in a smoke check.
 
 ## 5. GitHub Pages specifics
 
@@ -266,11 +258,10 @@ before the public link is shared.
 
 ## 10. License and trademark checklist (before public/commercial release)
 
-- [ ] Choose a code license (e.g. MIT/Apache-2.0) — **not yet decided**; add
-      `LICENSE` in its own PR. Until then the repo is "source-available",
-      not yet open source in the legal sense.
-- [ ] Decide a separate asset license for original art/data and state it in
-      `docs/ASSET_POLICY.md` + pack manifests.
+- [x] Code license: **MIT** (`LICENSE` at repo root).
+- [x] Asset license: **CC BY-NC-SA 4.0** for original art (`LICENSE-ART.md`);
+      GeoNames data **CC BY 4.0** (`docs/ATTRIBUTION.md`). Note: `assets/manifest.json`
+      per-file license entries are still pending update on the real asset pack.
 - [ ] Trademark search for **Lifeline** (an existing game uses this name) and
       **Một Đời** in Vietnam and target markets; check app stores and domains.
       If clearance fails, rename the English title before marketing — the repo

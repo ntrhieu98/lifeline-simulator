@@ -21,22 +21,28 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
   const owned = (game.inventory ?? []).filter(i => kinds.includes(i.kind));
   const buy = (installment: boolean) => {
     const upfront = installment ? Math.round(price * 0.25) : price;
-    if (game.money < upfront) { setNotice(`Cần ${moneyFmt(upfront, c)}${installment ? " trả trước" : ""} — chưa đủ.`); return; }
-    update(g => {
+    const debt = installment ? price - upfront : 0;
+    const ok = update(g => {
       ensureExtra(g);
+      if (g.money < upfront) return { ok: false, msg: `Cần ${moneyFmt(upfront, c)}${installment ? " trả trước" : ""} — chưa đủ.` };
       g.inventory ??= [];
       const plate = sel.kind === "car" || sel.kind === "motorbike"
         ? `${ri(11, 99)}${"ABCDEFGHKM"[ri(0, 9)]}-${ri(100, 999)}.${ri(10, 99)}` : undefined;
       g.inventory.push({
         id: `${sel.id}-${Date.now()}`, catalogId: sel.id, name: sel.name, kind: sel.kind, year: g.year,
-        price, color: sel.color, condition: 100, km: 0, battery: 100, plate, upgrades: [],
+        price, color: sel.color, condition: 100, km: 0, battery: 100, plate, upgrades: [], debt: debt || undefined,
       });
+      if (debt > 0) {
+        g.bank ??= { savings: 0, debt: 0, credit: 620, insured: false, license: false };
+        g.bank.debt += debt;
+      }
       if (!g.assets.includes(sel.name)) g.assets.push(sel.name);
       applyFx(g, { money: -upfront, happy: 10, fame: sel.price > 20000 ? 5 : 1, stress: installment ? 4 : -2 });
-      const msg = `Bạn ${installment ? "trả góp" : "mua"} ${sel.name} màu ${sel.colorName} với giá ${moneyFmt(price, c)}${plate ? `, biển số ${plate}` : ""}. ${sel.tagline}`;
-      log(g, msg, "year"); return msg;
+      const msg = `Bạn ${installment ? `trả góp (trả trước ${moneyFmt(upfront, c)}, nợ ${moneyFmt(debt, c)})` : "mua"} ${sel.name} màu ${sel.colorName} với giá ${moneyFmt(price, c)}${plate ? `, biển số ${plate}` : ""}. ${sel.tagline}`;
+      log(g, msg, "year"); return { ok: true, msg };
     }, { act: "item-buy", cost: 1 });
-    onClose();
+    if (ok) onClose();
+    else if (game.money < upfront) setNotice(`Cần ${moneyFmt(upfront, c)}${installment ? " trả trước" : ""} — chưa đủ.`);
   };
   return (
     <Sheet onClose={onClose}>
@@ -109,12 +115,18 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
                       }, { act: "item-upgrade", cost: 1 })} className="min-h-9 rounded-full bg-white/8 px-3 text-[11px] font-bold disabled:opacity-35">+ {u}</button>
                     ))}
                     <button type="button" onClick={() => update(g => {
-                      g.inventory = g.inventory!.filter(x => x.id !== o.id);
+                      const it = g.inventory?.find(x => x.id === o.id);
+                      if (!it) return { ok: false, msg: "Không tìm thấy vật phẩm." };
+                      const payoff = it.debt ?? 0;
+                      const net = value - payoff;
+                      if (g.money + net < 0) return { ok: false, msg: `Không đủ tiền tất toán phần nợ còn lại (${moneyFmt(payoff, c)}).` };
+                      g.inventory = (g.inventory ?? []).filter(x => x.id !== o.id);
                       g.assets = g.assets.filter(a => a !== o.name);
-                      applyFx(g, { moneyExact: value });
-                      const msg = `Bán ${o.name} được ${moneyFmt(value, c)} sau ${ageY} năm khấu hao.`;
-                      log(g, msg); return msg;
-                    }, { act: "item-sell", cost: 1 })} className="min-h-9 rounded-full bg-[var(--coral)]/20 px-3 text-[11px] font-bold">Bán {moneyFmt(value, c)}</button>
+                      if (payoff > 0 && g.bank) g.bank.debt = Math.max(0, g.bank.debt - payoff);
+                      applyFx(g, { moneyExact: net });
+                      const msg = `Bán ${o.name} được ${moneyFmt(value, c)}${payoff > 0 ? `, tất toán nợ trả góp ${moneyFmt(payoff, c)} (thực nhận ${moneyFmt(net, c)})` : ""} sau ${ageY} năm khấu hao.`;
+                      log(g, msg); return { ok: true, msg };
+                    }, { act: "item-sell", cost: 1 })} className="min-h-9 rounded-full bg-[var(--coral)]/20 px-3 text-[11px] font-bold">Bán {moneyFmt(value, c)}{o.debt ? ` (nợ ${moneyFmt(o.debt, c)})` : ""}</button>
                   </div>
                 </div>
               );

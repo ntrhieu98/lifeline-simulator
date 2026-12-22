@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { gameDay } from "@/game/calendar";
 import { log } from "@/game/log";
-import { ri } from "@/game/random";
+import { ri, rng } from "@/game/random";
 import { applyFx, clamp } from "@/game/stats";
 import type { Game, UpdateFn } from "@/game/types";
 import { dayIndex } from "./ClockBar";
@@ -110,12 +111,18 @@ export function MiniGames({ game, update, onClose }: { game: Game; update: Updat
           <p className="text-sm text-[var(--dim)]">Vé 10 USD, giải độc đắc 2 triệu. Xác suất thật của game: gần như không — đúng như đời.</p>
           {result && <p className="pt-3 text-sm font-semibold">{result}</p>}
           <button type="button" onClick={() => {
-            const r = Math.random();
-            const win = r < 0.0008 ? 2000000 : r < 0.01 ? 5000 : r < 0.08 ? 120 : r < 0.22 ? 20 : 0;
-            const msg = win >= 2000000 ? "ĐỘC ĐẮC 2 TRIỆU USD!!! Đời bạn rẽ sang trang khác ngay tối nay."
-              : win ? `Trúng ${win.toLocaleString("vi-VN")} USD!` : "Không trúng. 10 USD mua một buổi tối mơ mộng.";
-            setResult(msg);
-            update(g => { applyFx(g, { moneyExact: win - 10, happy: win ? 14 : -1, fame: win >= 2000000 ? 15 : 0 }); log(g, `Xổ số: ${msg}`, win >= 5000 ? "year" : "life"); }, { act: "lottery", silent: true });
+            let outcomeMsg = "";
+            const ok = update(g => {
+              if (g.money < 10) return { ok: false, msg: "Chưa đủ 10 USD để mua vé xổ số." };
+              const r = rng(g.seed + gameDay(g) * 977 + (g.ledger?.length ?? 0) * 31)();
+              const win = r < 0.0008 ? 2000000 : r < 0.01 ? 5000 : r < 0.08 ? 120 : r < 0.22 ? 20 : 0;
+              outcomeMsg = win >= 2000000 ? "ĐỘC ĐẮC 2 TRIỆU USD!!! Đời bạn rẽ sang trang khác ngay tối nay."
+                : win ? `Trúng ${win.toLocaleString("vi-VN")} USD!` : "Không trúng. 10 USD mua một buổi tối mơ mộng.";
+              applyFx(g, { moneyExact: win - 10, happy: win ? 14 : -1, fame: win >= 2000000 ? 15 : 0 });
+              log(g, `Xổ số: ${outcomeMsg}`, win >= 5000 ? "year" : "life");
+              return { ok: true, msg: outcomeMsg };
+            }, { act: "lottery", silent: true });
+            if (ok && outcomeMsg) setResult(outcomeMsg);
           }} className="mt-3 min-h-12 w-full rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)]">Mua 1 vé (10 USD)</button>
         </div>
       )}

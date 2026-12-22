@@ -102,17 +102,26 @@ export function FreeChat({ game, npc, update }: { game: Game; npc: Npc; update: 
   const send = () => {
     const t = text.trim(); if (!t) return;
     const low = t.toLowerCase();
+    const allowRomance = game.rating !== "safe" && game.age >= 18 && npc.age >= 18;
     const interest = (npc.interests ?? []).find(i => low.includes(i.toLowerCase().split(" ")[0] ?? "§"));
     let r: string, fx: Record<string, number>;
-    if (/xin lỗi|sorry/.test(low)) { r = "…Cảm ơn vì đã nói ra. Mình chưa hết buồn ngay được, nhưng mình nghe thấy rồi."; fx = { trust: 6, jealousy: -5 }; }
-    else if (/yêu|thích bạn|nhớ/.test(low)) { r = npc.intimacy > 35 ? "Nói lại lần nữa đi, chậm thôi. Mình thích nghe bạn nói vậy." : "Bất ngờ đấy… cho mình chút thời gian, nhưng đừng biến mất nhé."; fx = { attraction: 6, intimacy: 5 }; }
-    else if (/cà phê|cafe|ăn tối|hẹn|đi chơi/.test(low)) { r = "Nghe được đấy. Bạn chọn chỗ nào yên một chút nhé — mình muốn nghe rõ giọng bạn."; fx = { attraction: 5, compat: 4 }; }
+    if (/xin lỗi|sorry/.test(low)) { r = "…Cảm ơn vì đã nói ra. Mình chưa hết buồn ngay được, nhưng mình nghe thấy rồi."; fx = { trust: 6, jealousy: allowRomance ? -5 : 0 }; }
+    else if (/yêu|thích bạn|nhớ/.test(low)) {
+      if (allowRomance) {
+        r = npc.intimacy > 35 ? "Nói lại lần nữa đi, chậm thôi. Mình thích nghe bạn nói vậy." : "Bất ngờ đấy… cho mình chút thời gian, nhưng đừng biến mất nhé.";
+        fx = { attraction: 6, intimacy: 5 };
+      } else {
+        r = "Cảm ơn bạn nhé, chơi cùng bạn vui thật. Ở tuổi này mình cứ giữ mọi thứ trong sáng kiểu bạn bè thôi.";
+        fx = { trust: 3, happy: 2 };
+      }
+    }
+    else if (/cà phê|cafe|ăn tối|hẹn|đi chơi/.test(low)) { r = allowRomance ? "Nghe được đấy. Bạn chọn chỗ nào yên một chút nhé — mình muốn nghe rõ giọng bạn." : "Đi chơi nhóm hay ghé quán nước nói chuyện học hành nghe ổn đấy!"; fx = allowRomance ? { attraction: 5, compat: 4 } : { trust: 3, compat: 3 }; }
     else if (/tiền|lương|giá|giảm|thương lượng/.test(low)) { r = "Nói chuyện tiền bạc thẳng thắn thế này mình tôn trọng. Vậy phương án công bằng cho cả hai là gì?"; fx = { trust: 4, compat: 3 }; }
-    else if (/gia đình|tuổi thơ|quê|cha|mẹ/.test(low)) { r = `Ít người hỏi mình chuyện đó. ${npc.lastMemory ? `Mà này, mình vẫn nhớ ${npc.lastMemory}.` : "Kể dài lắm — hôm nào đi dạo mình kể."}`; fx = { trust: 6, intimacy: 4 }; }
+    else if (/gia đình|tuổi thơ|quê|cha|mẹ/.test(low)) { r = `Ít người hỏi mình chuyện đó. ${npc.lastMemory ? `Mà này, mình vẫn nhớ ${npc.lastMemory}.` : "Kể dài lắm — hôm nào đi dạo mình kể."}`; fx = allowRomance ? { trust: 6, intimacy: 4 } : { trust: 5, compat: 3 }; }
     else if (/công việc|nghề|sếp|kpi|mệt/.test(low)) { r = `Công việc của mình là ${npc.job} — có ngày yêu nó, có ngày chỉ muốn tắt điện thoại. Còn bạn, hôm nay ai làm bạn mệt?`; fx = { compat: 5, trust: 3 }; }
-    else if (/bạn thích|sở thích|đam mê/.test(low) || interest) { r = `Mình mê ${(npc.interests ?? ["những buổi tối yên"]).join(", ")}. ${interest ? "Mà sao bạn biết đúng thứ đó vậy?" : "Còn bạn thì sao?"}`; fx = { compat: 7, attraction: 4 }; }
+    else if (/bạn thích|sở thích|đam mê/.test(low) || interest) { r = `Mình mê ${(npc.interests ?? ["những buổi tối yên"]).join(", ")}. ${interest ? "Mà sao bạn biết đúng thứ đó vậy?" : "Còn bạn thì sao?"}`; fx = allowRomance ? { compat: 7, attraction: 4 } : { compat: 6, trust: 3 }; }
     else if (/\?$/.test(t)) { r = "Câu hỏi hay. Trả lời thật nhé: mình đang nghĩ về nó nhiều hơn mình tỏ ra. Bạn hỏi vì tò mò hay vì quan tâm?"; fx = { trust: 4, compat: 3 }; }
-    else { r = tone === "Hài hước" ? "Ha! Bạn lúc nào cũng biết cách làm mình cười giữa ngày chán nhất." : tone === "Thẳng thắn" ? "Rõ ràng vậy mình thích. Vậy mình cũng nói thật: mình muốn hiểu bạn hơn." : "Mình nghe đây. Kể tiếp đi — mình không vội đâu."; fx = { trust: 3, attraction: 3, happy: 2 }; }
+    else { r = tone === "Hài hước" ? "Ha! Bạn lúc nào cũng biết cách làm mình cười giữa ngày chán nhất." : tone === "Thẳng thắn" ? "Rõ ràng vậy mình thích. Vậy mình cũng nói thật: mình muốn hiểu bạn hơn." : "Mình nghe đây. Kể tiếp đi — mình không vội đâu."; fx = allowRomance ? { trust: 3, attraction: 3, happy: 2 } : { trust: 3, happy: 2 }; }
     setReply(r); setText("");
     update(g => {
       const n = g.rels.find(x => x.id === npc.id); if (!n) return "";

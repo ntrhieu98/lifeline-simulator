@@ -28,6 +28,7 @@ export function MoreTab({ game, setGame, setNotice, onMenu, onNew }: {
   ];
   const [pose, setPose] = useState("idle");
   const [view, setView] = useState<CameraView>("body");
+  const [confirmAdult, setConfirmAdult] = useState(false);
   const upd = (fn: (g: Game) => void) => { const g = structuredClone(game); fn(g); setGame(g); };
   const importPack = async (f: File) => {
     try {
@@ -120,7 +121,25 @@ export function MoreTab({ game, setGame, setNotice, onMenu, onNew }: {
 
       <H icon={Settings2} t="Cài đặt" />
       <div className={card}>
-        <p className="pb-2 text-xs text-[var(--dim)]">18+ mặc định cho nhân vật trưởng thành đồng thuận, fade-to-black; dưới 18 khóa tuyệt đối.</p>
+        <p className="pb-2 text-xs text-[var(--dim)]">Mức nội dung hiện tại: <b>{game.rating === "adult" ? "Người lớn 18+" : game.rating === "romance" ? "Lãng mạn" : "An toàn"}</b>. Nội dung 18+ cần xác nhận tuổi người chơi thật, đồng thuận và luôn khóa cứng khi nhân vật hoặc NPC dưới 18.</p>
+        <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Mức nội dung">
+          {([["safe", "An toàn"], ["romance", "Lãng mạn"], ["adult", "18+"]] as const).map(([r, label]) => (
+            <button key={r} type="button" aria-pressed={game.rating === r} onClick={() => {
+              if (r === "adult" && !game.ageVerified) { setConfirmAdult(true); return; }
+              if (r === "safe") setConfirmAdult(false);
+              upd(g => { g.rating = r; });
+            }} className={`min-h-10 rounded-xl text-xs font-bold ${game.rating === r ? "bg-[var(--coral)] text-black" : "bg-white/8"}`}>{label}</button>
+          ))}
+        </div>
+        {confirmAdult && (
+          <div className="mb-3 rounded-2xl border border-[var(--coral)]/60 bg-white/5 p-3 text-xs">
+            <p>Xác nhận bạn (người chơi thật) đủ 18 tuổi để bật mức Người lớn (fade-to-black, khóa cứng dưới 18)?</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={() => { upd(g => { g.ageVerified = true; g.rating = "adult"; }); setConfirmAdult(false); }} className="min-h-9 rounded-lg bg-[var(--coral)] px-3 font-black text-black">Tôi đủ 18 tuổi</button>
+              <button type="button" onClick={() => setConfirmAdult(false)} className="min-h-9 rounded-lg bg-white/10 px-3 font-bold">Hủy</button>
+            </div>
+          </div>
+        )}
         <button type="button" disabled aria-pressed={false}
           className="flex min-h-13 w-full items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left font-bold">
           Mô hình 3D tắt cứng chờ chốt công nghệ — nhân vật, bối cảnh, tài sản và bản đồ đều 2D<span className="shrink-0 text-[var(--dim)]">Tắt · 2D</span>

@@ -53,7 +53,15 @@ export function App() {
           onNew={() => setScreen("create")}
           onLoad={(s) => { try { start(JSON.parse(s.state) as Game, s.id); } catch { setNotice("File lưu bị hỏng."); } }}
           onDelete={(id) => del.mutate(id)}
-          onImport={(g) => start(g, null)} setNotice={setNotice}
+          onImport={(g) => start(g, null)}
+          onRestoreBackup={async (raw) => {
+            try {
+              const n = await api.importAll(raw as Parameters<typeof api.importAll>[0]);
+              await qc.invalidateQueries({ queryKey: ["saves"] });
+              setNotice(`Đã khôi phục sao lưu: +${n.saves} cuộc đời, +${n.checkpoints} checkpoint, +${n.packs} pack${n.skipped ? `, bỏ qua ${n.skipped} bản đã có/hỏng` : ""}.`);
+            } catch { setNotice("Không khôi phục được file sao lưu."); }
+          }}
+          setNotice={setNotice}
         />
       )}
       {screen === "create" && <CreateScreen onBack={() => setScreen("menu")} onStart={(g) => start(g, null)} />}
