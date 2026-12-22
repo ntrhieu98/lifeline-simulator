@@ -2,7 +2,7 @@
 
 Design specifications are migrated from the working design library in small, focused pull requests. A document in this folder is a specification, not proof that every rule is implemented or verified in the playable game. Each document keeps its acceptance-test IDs and states its migration status.
 
-## Group 1 — Core balance (this PR)
+## Group 1 — Core balance
 
 | Document | Scope | Acceptance tests |
 |---|---|---|
@@ -13,16 +13,15 @@ Design specifications are migrated from the working design library in small, foc
 
 Precedence when rules overlap: `money-time-balance.md` wins on fast-money daily/weekly caps and default clock speed; `realistic-economy-class.md` wins on accumulation speed, class advantage/disadvantage and inheritance/debt; `difficulty-balance.md` wins on difficulty coefficients, drama rhythm and recovery; `point-balance-context.md` wins on point gains.
 
-## Planned groups
+## Migrated groups
 
-1. Character creation, avatar, sticker layers and backgrounds.
-2. Relationships, consent, intimacy, wedding, pregnancy and family.
-3. Education, recruitment, careers, payroll and football.
-4. Shopping, property, rental management and investments.
-5. Phone, locations, procedures, map and travel.
-6. Boat travel, ports and remote islands.
-7. Save, import/export and open-source asset packs.
-8. UI/UX, performance and QA acceptance tests.
+Lifecycle/mortality/hybrid time; narrative/NPC dialogue; character identity
+and avatar; adult visual archetypes/outfits; multinational family/gene/names/
+ceremonies; relationships/consent/dating; adult intimacy; pregnancy/marriage/
+next-generation family; education/careers/payroll; procedures/locations/map/
+boat travel/phone; property/rental/investments; Shopping; save asset packs/
+adaptive BGM; and menu/home/realtime clock. QA logic and acceptance specs live
+in [`../qa/`](../qa/).
 
 ## Migration rules
 
