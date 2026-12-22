@@ -34,3 +34,27 @@ Large binary asset libraries will not be dumped into Git history without a stora
 - Repository: `lifeline-simulator`
 
 Trademark clearance for the English title is still required before commercial release.
+
+## Chạy dev / Development
+
+```bash
+bun install --frozen-lockfile
+bun run assets:placeholder   # chỉ khi chưa có binary asset thật
+bun run dev                  # hoặc: bun run build && bun run preview
+bun run typecheck && bun run test && bun run assets:validate
+```
+
+Save cá nhân nằm trong IndexedDB của trình duyệt (export/import file
+trong game); không cần backend. Chi tiết export, giấy phép asset và
+ghi công nguồn: `docs/EXPORT.md`, `docs/ATTRIBUTION.md`,
+`assets/manifest.json`.
+
+
+## License
+
+- Source code and build tooling: [MIT](LICENSE).
+- Original artwork, music and narrative content:
+  [CC BY-NC-SA 4.0](LICENSE-ART.md), unless stated otherwise.
+- Project names/logos are not licensed for trademark use.
+- Third-party material keeps its own license; see [NOTICE.md](NOTICE.md) and
+  [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md).

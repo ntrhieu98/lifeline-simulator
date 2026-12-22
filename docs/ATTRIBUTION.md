@@ -31,8 +31,9 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
 - **Tranh 2D painted / photo / outfit / hero / scene / sticker…** —
   artwork AI-generated và procedural tạo riêng cho dự án này, nguyên
   bản, không sao chép nhân vật/thương hiệu của bên thứ ba. Giấy phép
-  phát hành của dự án **chưa được maintainer chốt**, nên các binary này
-  chưa upload lên GitHub; `assets/manifest.json` là hồ sơ đầy đủ để
+  phát hành của dự án là **CC BY-NC-SA 4.0** (`LICENSE-ART.md`) trừ khi
+  manifest ghi khác; các binary này chưa upload lên GitHub trong lúc chờ
+  đóng gói/storage plan, `assets/manifest.json` là hồ sơ đầy đủ để
   chốt quyết định, và `bun run assets:placeholder` sinh placeholder
   1×1 để CI build được trong lúc chờ.
 - **Microsoft Rocketbox** (MIT, © 2020 Microsoft) — model GLB 3D
