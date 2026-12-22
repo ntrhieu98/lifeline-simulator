@@ -1,21 +1,34 @@
 # Design index
 
-Design documents are migrated in focused pull requests. See [design/README.md](design/README.md) for the migrated set and migration rules.
+Design and QA documents were migrated in focused pull requests (#3 and #8–#23).
+A document here is a specification or acceptance checklist, not proof that
+every rule is implemented or verified in the playable game.
 
 ## Migrated
 
-- **Group 1 — Core balance:** [difficulty](design/difficulty-balance.md), [economy & class inheritance](design/realistic-economy-class.md), [money & time](design/money-time-balance.md), [point balance](design/point-balance-context.md).
+- **Core balance:** difficulty, economy/class, money/time and point balance in
+  [`design/`](design/).
+- **Simulation and narrative:** lifecycle/mortality/hybrid time, storylets,
+  NPC dialogue and Story Director.
+- **Characters and family:** identity/avatar/image layout, adult visual
+  archetypes/outfits, multinational family/gene/names and ceremonies.
+- **Relationships:** encounters/consent/dating/lifecycle, adult intimacy,
+  contraception/pregnancy/marriage/next-generation family.
+- **Work and world:** education/careers/recruitment/payroll, procedures,
+  locations/map/boat travel/phone, property/rental/investments and Shopping.
+- **Systems and UI:** save asset packs, adaptive BGM, main menu/home UI and
+  the compact realtime clock (seconds hidden by default).
+- **QA:** screen-by-screen logic/invariants and acceptance/balance/regression
+  specs in [`qa/`](qa/).
 
-## Planned groups
+## Still separate
 
-- Mortality and remaining core simulation.
-- Character creation, avatar, sticker layers and backgrounds.
-- Relationships, consent, intimacy, wedding, pregnancy and family.
-- Education, recruitment, careers, payroll and football.
-- Shopping, property, rental management and investments.
-- Phone, locations, procedures, map and travel.
-- Boat travel, ports and remote islands.
-- Save, import/export and open-source asset packs.
-- UI/UX, performance and QA acceptance tests.
+- Canonical content/catalog data PRs, after runtime schema/loader and source,
+  price and license refresh.
+- Binary asset packs, after maintainer license/provenance decisions.
+- CI/Pages workflows, after GitHub App Workflows permission and Pages source
+  configuration.
+- Code/art license and trademark clearance.
 
-Each migrated document must keep its acceptance-test IDs and note whether it is design-only, implemented, partially verified or fully verified in the playable game.
+Each migrated document must keep its acceptance-test IDs and note whether it
+is design-only, implemented, partially verified or fully verified.
