@@ -28,7 +28,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node --test tests/smoke.test.mjs",
+    "test": "bun test tests",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "type": "module",

@@ -1,5 +1,5 @@
 import { CAREERS, DATING, EDU, LEVELS, LIFE, type Career, type Choice, type Country, type Rating, type Scenario } from "@/data/content";
-import type { Appearance } from "@/components/Character3D";
+import type { Appearance } from "./appearance";
 import { appearanceForOrigin } from "./appearance";
 import { ALL_COUNTRIES } from "@/data/geo/geo";
 import type { PlaceRef } from "@/data/geo/cities";

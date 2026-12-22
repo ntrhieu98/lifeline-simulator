@@ -7,7 +7,7 @@ minified), dựng từ artifact gốc và build độc lập bằng Vite.
 
 - `src/` — toàn bộ TypeScript/React của game (73 file mã + asset runtime
   theo allowlist bên dưới). Save cá nhân 100% IndexedDB
-  (`src/localdb.ts`) + export/import file; **không backend**, nên
+  (`src/services/localdb.ts`) + export/import file; **không backend**, nên
   `server/` + Drizzle của artifact gốc bị loại khỏi export.
 - `package.json` + `bun.lock` công khai, `vite.config.ts`,
   `tsconfig.json`, `index.html`.
@@ -21,7 +21,7 @@ minified), dựng từ artifact gốc và build độc lập bằng Vite.
 | Gốc (nội bộ) | Export (công khai) |
 | --- | --- |
 | `@hatch/space-sdk` (`spaceQueryClient`) | `QueryClient` tự tạo trong `src/main.tsx` |
-| `@hatch/space-sdk/fields` macro (giới hạn input) | `maxLength` ghi thẳng trong `src/Saves.tsx` (160/400, khớp schema cũ) |
+| `@hatch/space-sdk/fields` macro (giới hạn input) | `maxLength` ghi thẳng trong `src/features/timeline/Saves.tsx` (160/400, khớp schema cũ) |
 | `src/api.ts` (action client server) | Đã bỏ — không còn nơi nào import; save đi qua `localdb.ts` |
 | `three`, `@types/three`, `lucide-react` dạng `file:` tarball nội bộ | npm công khai cùng version (0.180.0 / 0.544.0) |
 | Build bằng SDK nội bộ | Vite 6 + `@vitejs/plugin-react` + `@tailwindcss/vite`; `VITE_BASE` cho GitHub Pages |
