@@ -5,7 +5,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FileUp, GitBranch, History, RotateCcw, Save, Search, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { local as api, serializeGame } from "@/services/localdb";
-import { careerOf, countryOf, DIFFICULTIES, log, migrateSave, moneyFmt, uid, type Game } from "@/game/engine";
+import { DIFFICULTIES } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { careerOf, countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { uid } from "@/game/random";
+import { migrateSave } from "@/game/save";
+import type { Game } from "@/game/types";
 import { Chips, Sheet, btn, card } from "@/components/ui";
 // Giới hạn nhập liệu checkpoint (trước đây lấy từ schema server; bản export
 // không có backend nên ghi thẳng tại đây, khớp localdb).

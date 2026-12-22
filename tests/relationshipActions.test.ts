@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Game } from "../src/game/engine";
+import type { Game } from "../src/game/types";
 import { performRelationshipAction } from "../src/game/relationshipActions";
 import { addNpc, makeLife } from "./helpers/life";
 

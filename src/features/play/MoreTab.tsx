@@ -1,13 +1,15 @@
 import { useRef, useState } from "react";
 import { Download, Globe2, Home, Landmark, Layers, Plus, Settings2, Sparkles, Upload, Zap } from "lucide-react";
-import { Avatar2D, PRESET_AGES } from "@/components/Avatar2D";
+import { Avatar2D } from "@/components/Avatar2D";
+import { PRESET_AGES } from "@/components/avatar2dParts";
 import { type CameraView, Character3D } from "@/components/Character3D";
 import { ModalSheet } from "@/components/ModalSheet";
 import { btn, card } from "@/components/ui";
 import { DATING, LIFE, type Scenario } from "@/data/content";
 import { CharacterCreator } from "@/features/create/CharacterCreator";
 import { AssetPacks, BackgroundGallery, StickerStudio } from "@/features/library/Library2D";
-import { countryOf, type Game } from "@/game/engine";
+import { countryOf } from "@/game/lookup";
+import type { Game } from "@/game/types";
 import { type DisplayPrefs, loadDisplay, saveDisplay } from "@/services/display";
 import { download } from "@/services/files";
 

@@ -6,7 +6,7 @@
 // hoặc tab ẩn; hết năm thì dừng chờ người chơi tăng tuổi.
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Cloud, CloudRain, CloudSun, MoonStar, Pause, Play, Sun, Sunrise, Sunset } from "lucide-react";
-import type { Game, UpdateFn } from "@/game/engine";
+import type { Game, UpdateFn } from "@/game/types";
 import { blockAt, energyOf, fmtHour, freeHoursOf, mustStops, routineFor } from "@/game/schedule";
 
 const RATE = 1280; // hybrid: 1x = 1 ngày game ≈68 giây thật, 1 tuần ≈8 phút; cảnh quan trọng tự dừng

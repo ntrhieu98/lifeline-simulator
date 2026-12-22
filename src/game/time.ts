@@ -1,4 +1,10 @@
-import { ageUp, clamp, ensureExtra, type Game, gameDay, log, settleMonths } from "./engine";
+import { ageUp } from "@/game/aging/ageUp";
+import { gameDay } from "./calendar";
+import { log } from "./log";
+import { settleMonths } from "./money";
+import { ensureExtra } from "./save";
+import { clamp } from "./stats";
+import type { Game } from "./types";
 
 export const NO_ACTIONS_LEFT = "Hết lượt hành động năm nay — bấm Tăng tuổi để sang năm mới.";
 

@@ -1,6 +1,6 @@
 import { ModalSheet } from "@/components/ModalSheet";
 import { btn } from "@/components/ui";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 
 export function YearSummarySheet({ game, notes, onContinue }: {
   game: Game; notes: string[]; onContinue: () => void;

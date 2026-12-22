@@ -4,7 +4,15 @@
 // Giấy tờ dùng chung hệ passport/visa; thời tiết/biển động theo seed ngày;
 // NPC thuyền viên/khách vào danh bạ; cảnh live-action 2D Chậm/Skip.
 import { useMemo, useState } from "react";
-import { applyFx, costOf, countryOf, fxText, gameDay, genNpc, log, moneyFmt, uid, type Game, type UpdateFn } from "@/game/engine";
+import { gameDay } from "@/game/calendar";
+import { costOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { genNpc } from "@/game/npc";
+import { uid } from "@/game/random";
+import { applyFx, fxText } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 import { passportOk, visaOk, visaRequirement } from "./Travel";
 import { LIVE } from "@/art/bg";
 import { LiveAction } from "@/features/library/Library2D";

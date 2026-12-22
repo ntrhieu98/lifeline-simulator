@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { addChild } from "../src/game/family";
+import { addChild } from "../src/game/family/aging";
 import { continueAsHeir, heirsOf } from "../src/game/heirs";
 import { createLife } from "../src/game/newLife";
 import { advanceDays, passTime, skipYears, spendAction } from "../src/game/time";

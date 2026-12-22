@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import { music, type MusicScene } from "@/services/music";
 import { CTX } from "@/components/Character3D";
 import { OUTFIT_ART, PLATES } from "@/art/outfitArt";
-import { applyFx, countryOf, fxText, gameDay, log, mainRel, moneyFmt, type Game, type UpdateFn } from "@/game/engine";
+import { gameDay } from "@/game/calendar";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { mainRel } from "@/game/relationships";
+import { applyFx, fxText } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 
 type Kind = { id: string; label: string; img: string; base: number; dress: string; desc: (g: Game) => string;
   beats: { t: string; a: [string, string, Record<string, number>]; b: [string, string, Record<string, number>] }[] };

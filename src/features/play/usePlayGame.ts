@@ -1,9 +1,14 @@
 import { useRef, useState } from "react";
 import type { Scenario } from "@/data/content";
-import { type Beat, pickBeat } from "@/features/story/beats";
+import { pickBeat } from "@/features/story/beatPool";
+import type { Beat } from "@/features/story/beatTypes";
 import { makeCheckpoint } from "@/features/timeline/Saves";
-import { ageUp, applyChoice, countryOf, fxText, type Game, pickEvent, type UpdateFn } from "@/game/engine";
-import type { Person } from "@/game/family";
+import { ageUp } from "@/game/aging/ageUp";
+import { applyChoice, pickEvent } from "@/game/events";
+import { countryOf } from "@/game/lookup";
+import { fxText } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
+import type { Person } from "@/game/family/types";
 import { continueAsHeir } from "@/game/heirs";
 import { performMainAction } from "@/game/mainActions";
 import { performRelationshipAction } from "@/game/relationshipActions";
@@ -57,7 +62,7 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
     if (notice) setNotice(notice);
     decisionsLeft.current = decisions - 1;
     // 2/5 là kịch bản lớn có NPC; còn lại là cảnh đời có hình + lựa chọn
-    // đánh đổi + hệ quả quay lại (beats.tsx). Không cú nhảy nào trống.
+    // đánh đổi + hệ quả quay lại (beatPool.ts). Không cú nhảy nào trống.
     if (Math.random() < 0.4 && trigger(g, g.age >= 18 && Math.random() < 0.4 ? "dating" : "life")) return;
     setGame(g); setBeat(pickBeat(g));
   };

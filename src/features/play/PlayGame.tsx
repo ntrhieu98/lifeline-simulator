@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Phone } from "@/features/profile/PhoneProfile";
 import { NpcSheet } from "@/features/relationships/NpcSheet";
-import { BeatModal, OpeningModal } from "@/features/story/beats";
-import { ensureExtra, type Game } from "@/game/engine";
+import { BeatModal } from "@/features/story/BeatModal";
+import { OpeningModal } from "@/features/story/OpeningModal";
+import { ensureExtra } from "@/game/save";
+import type { Game } from "@/game/types";
 import { music, sceneFor } from "@/services/music";
 import { DeathScreen } from "./DeathScreen";
 import { EventSheet } from "./EventSheet";

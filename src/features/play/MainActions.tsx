@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { EDU } from "@/data/content";
 import { MAIN_ACTION_DAYS } from "@/game/actionMeta";
-import { ageBlock, type Game } from "@/game/engine";
+import { ageBlock } from "@/game/ageRules";
+import type { Game } from "@/game/types";
 
 export function MainActions({ game, doAction }: { game: Game; doAction: (id: string) => void }) {
   const adult = game.age >= 18;

@@ -1,7 +1,16 @@
 import { DATING, EDU, type Scenario } from "@/data/content";
 import { ALL_COUNTRIES } from "@/data/geo/geo";
 import { MAIN_ACTION_DAYS } from "./actionMeta";
-import { ageBlock, applyFx, clamp, countryOf, eligible, type Game, genNpc, log, moneyFmt, oncePer, pick } from "./engine";
+import { ageBlock } from "./ageRules";
+import { eligible } from "./events";
+import { log } from "./log";
+import { countryOf } from "./lookup";
+import { moneyFmt } from "./money";
+import { genNpc } from "./npc";
+import { pick } from "./random";
+import { oncePer } from "./save";
+import { applyFx, clamp } from "./stats";
+import type { Game } from "./types";
 import { NO_ACTIONS_LEFT, spendAction } from "./time";
 
 export type MainActionResult =

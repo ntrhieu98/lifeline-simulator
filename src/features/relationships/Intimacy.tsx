@@ -6,7 +6,13 @@
 // đổi ý hoặc dừng — từ chối không phải minigame để phá vỡ. Ảnh là chính
 // NPC đã khóa identity, nhạc lãng mạn nguyên bản của game.
 import { useState } from "react";
-import { applyFx, clamp, countryOf, fertility, fxText, npcDecision, gameDay, log, twinsChance, type Game, type Npc, type UpdateFn } from "@/game/engine";
+import { gameDay } from "@/game/calendar";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { npcDecision } from "@/game/npc";
+import { fertility, twinsChance } from "@/game/relationships";
+import { applyFx, clamp, fxText } from "@/game/stats";
+import type { Game, Npc, UpdateFn } from "@/game/types";
 import { CTX } from "@/components/Character3D";
 import { Avatar2D } from "@/components/Avatar2D";
 import { music } from "@/services/music";

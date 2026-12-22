@@ -1,7 +1,8 @@
 import { Avatar2D } from "@/components/Avatar2D";
 import { Character3D } from "@/components/Character3D";
 import { ageStage } from "@/game/ages";
-import { countryOf, type Game } from "@/game/engine";
+import { countryOf } from "@/game/lookup";
+import type { Game } from "@/game/types";
 
 export function HeroCard({ game }: {
   game: Game;

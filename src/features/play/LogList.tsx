@@ -1,4 +1,4 @@
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 
 export function LogList({ game, limit }: { game: Game; limit?: number }) {
   const rows = limit ? game.log.slice(0, limit) : game.log;

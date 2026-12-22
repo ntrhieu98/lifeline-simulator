@@ -3,7 +3,7 @@
 // Storylet là dữ liệu khai báo: content pack .lifepack dùng cùng schema Scenario,
 // storylet nội bộ thêm điều kiện trạng thái, tầng nhịp, cooldown và ký ức.
 import type { Choice, Scenario } from "./content";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 
 export type Tier = "micro" | "cycle" | "turning";
 export interface Memory {

@@ -4,7 +4,12 @@
 // Hãng/chuyến hư cấu; độ khó visa suy ra minh bạch, không phải tư vấn thật.
 import { useState } from "react";
 import { Baby, Bus, Car, CreditCard, FileCheck2, IdCard, Lock, Plane, ShieldCheck, TrainFront } from "lucide-react";
-import { DOC_MILESTONES, ageRulesOf, applyFx, clamp, countryOf, log, moneyFmt, type Game, type UpdateFn } from "@/game/engine";
+import { ageRulesOf, DOC_MILESTONES } from "@/game/ageRules";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { applyFx, clamp } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 import { visaOf } from "@/data/geo/cities";
 
 const ASEAN = ["VN","TH","SG","MY","ID","PH","KH","LA","MM","BN"];

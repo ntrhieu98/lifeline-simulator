@@ -1,23 +1,17 @@
 import { CAREERS, EDU, type Rating } from "@/data/content";
 import type { PlaceRef } from "@/data/geo/cities";
 import type { Appearance } from "./appearance";
-import {
-  ageRulesOf,
-  careerOf,
-  clamp,
-  countryOf,
-  DIFFICULTIES,
-  type Difficulty,
-  ensureExtra,
-  type Game,
-  genNpc,
-  log,
-  pick,
-  ri,
-  uid,
-  WEALTH_CLASSES,
-} from "./engine";
-import { addChild, generateFamily } from "./family";
+import { ageRulesOf } from "./ageRules";
+import { DIFFICULTIES, WEALTH_CLASSES } from "./difficulty";
+import { log } from "./log";
+import { careerOf, countryOf } from "./lookup";
+import { genNpc } from "./npc";
+import { pick, ri, uid } from "./random";
+import { ensureExtra } from "./save";
+import { clamp } from "./stats";
+import type { Difficulty, Game } from "./types";
+import { addChild } from "@/game/family/aging";
+import { generateFamily } from "@/game/family/generate";
 
 export interface NewLifeInput {
   name: string; female: boolean; attractedTo: string; age: number;

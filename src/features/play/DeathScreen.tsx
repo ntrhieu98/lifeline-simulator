@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { Bar, btn } from "@/components/ui";
 import { Timeline } from "@/features/timeline/Saves";
-import { type Game, legacyText } from "@/game/engine";
-import type { Person } from "@/game/family";
+import { legacyText } from "@/game/lifeSummary";
+import type { Game } from "@/game/types";
+import type { Person } from "@/game/family/types";
 import { heirsOf } from "@/game/heirs";
 import { STAT_META } from "@/game/statMeta";
 import { LifeHistory } from "./lazyScreens";

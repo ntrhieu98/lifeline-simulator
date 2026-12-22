@@ -1,9 +1,12 @@
 import { Home, Smartphone } from "lucide-react";
-import { PlayerPortrait } from "@/components/Avatar2D";
+import { PlayerPortrait } from "@/components/PlayerPortrait";
 import { MusicControl } from "@/components/MusicControl";
 import { makeCheckpoint } from "@/features/timeline/Saves";
 import { ageStage } from "@/game/ages";
-import { careerOf, countryOf, diffOf, type Game, moneyFmt, type UpdateFn } from "@/game/engine";
+import { diffOf } from "@/game/difficulty";
+import { careerOf, countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import type { Game, UpdateFn } from "@/game/types";
 import { LiveClock } from "./Clock";
 
 export function GameHeader({ game, update, goTab, saveState, eventOpen, onJump, onOpenPhone, onMenu }: {

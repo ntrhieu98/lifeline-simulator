@@ -14,7 +14,7 @@ import { Avatar2D } from "@/components/Avatar2D";
 import type { Appearance } from "@/game/appearance";
 import { STICKER_CHARS, STICKER_LABELS } from "@/art/stickerChars";
 import { Chips, card } from "@/components/ui";
-import type { Game, UpdateFn } from "@/game/engine";
+import type { Game, UpdateFn } from "@/game/types";
 
 export const REGIONS = ["Đông Á", "Đông Nam Á", "Nam Á", "Trung Á", "Tây Á", "Châu Phi", "Châu Âu", "Mỹ Latinh", "Bắc Mỹ", "Châu Đại Dương"];
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");

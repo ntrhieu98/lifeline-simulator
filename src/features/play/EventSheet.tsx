@@ -2,7 +2,10 @@ import { useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Character3D } from "@/components/Character3D";
 import { ModalSheet } from "@/components/ModalSheet";
-import { countryOf, type Game, moneyFmt, STAGES } from "@/game/engine";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { STAGES } from "@/game/relationships";
+import type { Game } from "@/game/types";
 import type { ActiveEvent } from "./usePlayGame";
 
 export function EventSheet({ game, event, choose }: {

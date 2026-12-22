@@ -5,7 +5,7 @@
 // ấy tự dời sang khe rảnh đầu tiên của ngày hôm sau — không ai sống
 // 30 tiếng một ngày, và nhảy thời gian không nhân bản được một ngày.
 import { CAREERS } from "@/data/content";
-import type { Game } from "./engine";
+import type { Game } from "./types";
 
 export interface Block { from: number; to: number; label: string; kind: "ngủ" | "học" | "làm" | "nhà" | "rảnh" }
 const B = (from: number, to: number, label: string, kind: Block["kind"]): Block => ({ from, to, label, kind });

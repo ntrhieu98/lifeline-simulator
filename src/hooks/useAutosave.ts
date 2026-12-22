@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 import { local as api, serializeGame } from "@/services/localdb";
 
 export type SaveState = "" | "saving" | "saved" | "error";

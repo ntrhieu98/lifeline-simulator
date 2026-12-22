@@ -3,7 +3,9 @@
 // xuất lịch sử. Lịch sử nằm trong save nên bền qua reload/revert/nhánh.
 import { useMemo, useState } from "react";
 import { Briefcase, Download, Heart, Home, Plane, Search, Sparkles, Stethoscope, TrendingUp, Users, Wallet } from "lucide-react";
-import { countryOf, moneyFmt, type Game } from "@/game/engine";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import type { Game } from "@/game/types";
 import { Chips, btn, card } from "@/components/ui";
 
 const GROUPS: [string, typeof Heart, RegExp][] = [

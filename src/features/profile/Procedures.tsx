@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Car, FileText, Landmark, ShieldCheck, BookUser, Check, X } from "lucide-react";
 import { certOf, skillOf } from "@/data/lifeData";
-import { ageRulesOf, careerOf, costOf, countryOf, log, moneyFmt, salaryOf, EDU, type Game, type UpdateFn, oncePer } from "@/game/engine";
+import { EDU } from "@/data/content";
+import { ageRulesOf } from "@/game/ageRules";
+import { costOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { careerOf, countryOf } from "@/game/lookup";
+import { moneyFmt, salaryOf } from "@/game/money";
+import { oncePer } from "@/game/save";
+import type { Game, UpdateFn } from "@/game/types";
 
 /** Thủ tục tương tác: mọi giấy tờ đều có checklist điều kiện, NPC cán bộ,
  *  câu hỏi chọn đáp án, đậu/trượt có feedback — không bấm nút là có bằng. */

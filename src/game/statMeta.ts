@@ -1,4 +1,4 @@
-import type { Game } from "./engine";
+import type { Game } from "./types";
 
 /** Display order, label and colour of each stat. */
 export const STAT_META: [keyof Game["stats"], string, string][] = [

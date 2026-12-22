@@ -4,7 +4,12 @@
    một lần duy nhất (khóa trong save, reload không nhận lại). */
 import { useState } from "react";
 import { CalendarCheck2, Check, ChevronRight, Compass, Sparkles, Target, Trophy } from "lucide-react";
-import { applyFx, countryOf, gameDay, log, moneyFmt, salaryOf, type Game, type UpdateFn } from "@/game/engine";
+import { gameDay } from "@/game/calendar";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt, salaryOf } from "@/game/money";
+import { applyFx } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 
 export interface Goal { id: string; title: string; why: string; tab: string; cta: string; cur: number; need: number; fmt?: (n: number) => string; reward: string }
 

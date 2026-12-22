@@ -1,5 +1,8 @@
-import { type Game, log, ri } from "./engine";
-import { childrenOf, type Person } from "./family";
+import { log } from "./log";
+import { ri } from "./random";
+import type { Game } from "./types";
+import { childrenOf } from "@/game/family/kinship";
+import type { Person } from "@/game/family/types";
 
 /** Living children and grandchildren who can carry on the story. */
 export function heirsOf(game: Game): Person[] {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { ACTIONS } from "../src/game/actionMeta";
-import { gameDay } from "../src/game/engine";
+import { gameDay } from "../src/game/calendar";
 import { repeatGuardKey, runUpdate } from "../src/game/runUpdate";
 import { NO_ACTIONS_LEFT } from "../src/game/time";
 import { makeLife } from "./helpers/life";

@@ -8,13 +8,13 @@ Bike, Briefcase, Car, Coffee, Dumbbell, GraduationCap, Home, Laptop,
 Play, Wine, X,
 } from "lucide-react";
 import type { SceneKind } from "@/components/Character3D";
-import type { Game, UpdateFn } from "@/game/engine";
+import type { Game, UpdateFn } from "@/game/types";
 import { Activities } from "@/features/finance/Activities";
-import { PlacesOption } from "./Places";
+import { PlacesOption } from "./PlacesOption";
 import { LIVE, SCENE } from "@/art/bg";
 
-const PlayTab = lazy(() => import("./Interactive").then(m => ({ default: m.PlayTab })));
-const DetailSheet = lazy(() => import("@/features/property/Detail").then(m => ({ default: m.DetailSheet })));
+const PlayTab = lazy(() => import("./PlayTab").then(m => ({ default: m.PlayTab })));
+const DetailSheet = lazy(() => import("@/features/property/DetailSheet").then(m => ({ default: m.DetailSheet })));
 const Diorama = lazy(() => import("./Diorama").then(m => ({ default: m.Diorama })));
 
 type DetailKind = "gym" | "tech" | "cars" | "bikes" | "home";

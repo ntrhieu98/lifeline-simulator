@@ -4,7 +4,7 @@ import { LIVE } from "@/art/bg";
 import { Avatar2D } from "@/components/Avatar2D";
 import { btn } from "@/components/ui";
 import { CAREERS } from "@/data/content";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 
 export function MainMenu({ saves, loading, onNew, onLoad, onDelete, onImport, setNotice }: {
   saves: { id: number; title: string; state: string; updated_at: string }[]; loading: boolean;

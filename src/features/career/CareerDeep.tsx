@@ -5,8 +5,15 @@
 import { useMemo, useState } from "react";
 import { Building2, Clapperboard, FileText, Target, Users } from "lucide-react";
 import { EDU, LEVELS, type Career } from "@/data/content";
-import { applyFx, clamp, costOf, countryOf, diffOf, gameDay, log, moneyFmt, pick, ri, salaryOf, type Game, type UpdateFn } from "@/game/engine";
-import { nameFor } from "@/game/family";
+import { gameDay } from "@/game/calendar";
+import { costOf, diffOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt, salaryOf } from "@/game/money";
+import { pick, ri } from "@/game/random";
+import { applyFx, clamp } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
+import { nameFor } from "@/game/family/heritage";
 import { skillOf, xpNeed } from "@/data/lifeData";
 import { Bar, Chips, Sheet, btn, card } from "@/components/ui";
 

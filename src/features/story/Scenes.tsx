@@ -3,7 +3,12 @@
 // cảnh, chọn giọng điệu/cử chỉ, khám phá thông tin, thương lượng, callback
 // ký ức. Điểm qua applyFx nên nhỏ và chống farm theo ngày.
 import { useState } from "react";
-import { applyFx, careerOf, clamp, fxText, countryOf, gameDay, log, type Game, type Npc, type UpdateFn, oncePer } from "@/game/engine";
+import { gameDay } from "@/game/calendar";
+import { log } from "@/game/log";
+import { careerOf, countryOf } from "@/game/lookup";
+import { oncePer } from "@/game/save";
+import { applyFx, clamp, fxText } from "@/game/stats";
+import type { Game, Npc, UpdateFn } from "@/game/types";
 import { btn, card } from "@/components/ui";
 import { CTX } from "@/components/Character3D";
 

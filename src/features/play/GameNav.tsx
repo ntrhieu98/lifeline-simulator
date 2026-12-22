@@ -1,5 +1,6 @@
 import { Briefcase, Compass, Heart, Home, LayoutGrid, Wallet } from "lucide-react";
-import { countryOf, type Game } from "@/game/engine";
+import { countryOf } from "@/game/lookup";
+import type { Game } from "@/game/types";
 
 const isActive = (id: string, tab: string) => id === "choi" ? tab === "choi" || tab === "bando" || tab === "thuyen" : id === "quanhe" ? tab === "quanhe" || tab === "giapha" : id === "taisan" ? tab === "taisan" || tab === "hoatdong" || tab === "shopping" || tab === "bds" : id === "nghe" ? tab === "nghe" || tab === "kynang" : tab === id;
 

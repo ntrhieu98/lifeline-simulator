@@ -1,5 +1,6 @@
 import { appearanceForOrigin } from "../../src/game/appearance";
-import { genNpc, type Game, type Npc } from "../../src/game/engine";
+import { genNpc } from "../../src/game/npc";
+import type { Game, Npc } from "../../src/game/types";
 import { createLife, type NewLifeInput } from "../../src/game/newLife";
 
 export const newLifeInput = (over: Partial<NewLifeInput> = {}): NewLifeInput => ({

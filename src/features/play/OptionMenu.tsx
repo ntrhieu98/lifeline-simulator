@@ -20,7 +20,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 
 export function OptionMenu({ game, goTab, query, setQuery, onClose }: {
   game: Game; goTab: (id: string) => void; query: string; setQuery: (q: string) => void; onClose: () => void;

@@ -2,11 +2,16 @@ import { useMemo, useRef, useState } from "react";
 import { Download, Heart, Maximize, Phone, Upload, X, ZoomIn, ZoomOut } from "lucide-react";
 import { Character3D } from "@/components/Character3D";
 import { ageStage } from "@/game/ages";
-import {
-ageIn, childrenOf, exportGedcom, heritageOf, isMixed, parseGedcom, personOf, relationLabel, sideOf,
-type FamilyTree, type GedcomPreview, type Person,
-} from "@/game/family";
-import { applyFx, clamp, countryOf, ensureExtra, log, ri, type Game, type UpdateFn } from "@/game/engine";
+import { exportGedcom, parseGedcom, type GedcomPreview } from "@/game/family/gedcom";
+import { heritageOf, isMixed } from "@/game/family/heritage";
+import { ageIn, childrenOf, personOf, relationLabel, sideOf } from "@/game/family/kinship";
+import type { FamilyTree, Person } from "@/game/family/types";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { ri } from "@/game/random";
+import { ensureExtra } from "@/game/save";
+import { applyFx, clamp } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 
 const NODE_W = 140, NODE_H = 74, GAP_X = 18, GAP_Y = 46;
 /** Màu chủ đạo của cờ cho dải dual-flag (nước khác lấy màu ổn định theo mã). */

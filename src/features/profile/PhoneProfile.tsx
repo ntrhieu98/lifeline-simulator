@@ -7,12 +7,20 @@ Briefcase, Calendar, Camera, ChevronLeft, Coins, Heart, Image, Landmark, Map,
 MessageCircle, Play, Settings, ShoppingBag, Sparkles, User, X,
 } from "lucide-react";
 import { EDU, LEVELS } from "@/data/content";
-import { DIFFICULTIES, applyFx, careerOf, countryOf, diffOf, log, mainRel, moneyFmt, ri, salaryOf, type Game, type UpdateFn } from "@/game/engine";
+import { DIFFICULTIES, diffOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { careerOf, countryOf } from "@/game/lookup";
+import { moneyFmt, salaryOf } from "@/game/money";
+import { ri } from "@/game/random";
+import { mainRel } from "@/game/relationships";
+import { applyFx } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 import { certOf, skillLevel, skillOf } from "@/data/lifeData";
 import { ageStage } from "@/game/ages";
-import { Avatar } from "@/features/relationships/Relations";
-import { Avatar2D, PlayerPortrait } from "@/components/Avatar2D";
-import { FAMILY_SITUATIONS } from "@/game/family";
+import { Avatar } from "@/features/relationships/NpcAvatar";
+import { Avatar2D } from "@/components/Avatar2D";
+import { PlayerPortrait } from "@/components/PlayerPortrait";
+import { FAMILY_SITUATIONS } from "@/game/family/generate";
 import { Bar, btn, card } from "@/components/ui";
 import { weatherOf } from "@/features/play/Clock";
 

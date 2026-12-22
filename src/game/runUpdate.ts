@@ -1,5 +1,8 @@
 import { ACTIONS, cooldownLeft, durationLabel } from "./actionMeta";
-import { ensureExtra, type Game, gameDay, sanitizeLife, settleMonths, type UpdateFn } from "./engine";
+import { gameDay } from "./calendar";
+import { settleMonths } from "./money";
+import { ensureExtra, sanitizeLife } from "./save";
+import type { Game, UpdateFn } from "./types";
 import { spendTime } from "./schedule";
 import { advanceDays, NO_ACTIONS_LEFT } from "./time";
 

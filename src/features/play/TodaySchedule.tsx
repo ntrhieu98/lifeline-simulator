@@ -1,5 +1,5 @@
 import { card } from "@/components/ui";
-import type { Game } from "@/game/engine";
+import type { Game } from "@/game/types";
 import { blockAt, energyOf, fmtHour, freeHoursOf, mustStops, routineFor } from "@/game/schedule";
 
 export function TodaySchedule({ game }: { game: Game }) {

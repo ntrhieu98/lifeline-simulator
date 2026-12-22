@@ -5,7 +5,12 @@ import { ModalSheet } from "@/components/ModalSheet";
 import { Bar } from "@/components/ui";
 import { NPC_QUESTIONS } from "@/data/dialogue";
 import { FreeChat, Intimacy, NpcLife } from "@/features/story/Scenes";
-import { ageBlock, applyFx, countryOf, fertility, type Game, gameDay, type Npc, STAGES, type UpdateFn } from "@/game/engine";
+import { ageBlock } from "@/game/ageRules";
+import { gameDay } from "@/game/calendar";
+import { countryOf } from "@/game/lookup";
+import { fertility, STAGES } from "@/game/relationships";
+import { applyFx } from "@/game/stats";
+import type { Game, Npc, UpdateFn } from "@/game/types";
 import { DialogueCard } from "./DialogueCard";
 
 export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc: Npc; onClose: () => void; act: (id: string, k: string) => void; update: UpdateFn }) {

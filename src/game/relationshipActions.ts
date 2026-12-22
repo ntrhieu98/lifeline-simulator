@@ -1,20 +1,14 @@
 import { DATING, type Scenario } from "@/data/content";
-import {
-  ageBlock,
-  applyFx,
-  clamp,
-  countryOf,
-  dayLabel,
-  ensureExtra,
-  fertility,
-  type Game,
-  gameDay,
-  log,
-  mainRel,
-  moneyFmt,
-  twinsChance,
-} from "./engine";
-import { addChild } from "./family";
+import { ageBlock } from "./ageRules";
+import { dayLabel, gameDay } from "./calendar";
+import { log } from "./log";
+import { countryOf } from "./lookup";
+import { moneyFmt } from "./money";
+import { fertility, mainRel, twinsChance } from "./relationships";
+import { ensureExtra } from "./save";
+import { applyFx, clamp } from "./stats";
+import type { Game } from "./types";
+import { addChild } from "@/game/family/aging";
 import { NO_ACTIONS_LEFT, spendAction } from "./time";
 
 export type RelationshipActionResult =

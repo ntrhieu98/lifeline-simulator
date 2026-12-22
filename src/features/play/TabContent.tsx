@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { btn } from "@/components/ui";
-import { CareerTab } from "@/features/career/Careers";
+import { CareerTab } from "@/features/career/CareerTab";
 import { Profile } from "@/features/profile/PhoneProfile";
 import { Football, WorkScene } from "@/features/story/Scenes";
 import { Timeline } from "@/features/timeline/Saves";
-import { MapTab } from "@/features/travel/Globe";
+import { MapTab } from "@/features/travel/MapTab";
 import { DocumentsTab } from "@/features/travel/Travel";
-import type { Game, UpdateFn } from "@/game/engine";
+import type { Game, UpdateFn } from "@/game/types";
 import { Ledger, WealthForecast } from "./Goals";
 import {
   Activities,

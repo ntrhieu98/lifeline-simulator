@@ -6,7 +6,15 @@
 // catalog sản phẩm thật.
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Search, ShoppingCart, Trash2 } from "lucide-react";
-import { ageRulesOf, applyFx, costOf, countryOf, fxText, gameDay, log, moneyFmt, uid, type Game, type UpdateFn } from "@/game/engine";
+import { ageRulesOf } from "@/game/ageRules";
+import { gameDay } from "@/game/calendar";
+import { costOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt } from "@/game/money";
+import { uid } from "@/game/random";
+import { applyFx, fxText } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 import { artFor } from "@/art/art";
 import { HERO as HERO_OLD } from "@/art/heroArt";
 import { HERO2 } from "@/art/heroArt2";

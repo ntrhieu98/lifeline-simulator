@@ -3,7 +3,15 @@
 // phỏng trong game, không phải tin thật; thuế/bảo hiểm là mô phỏng đơn giản
 // theo quốc gia/độ khó, không phải tư vấn pháp lý hay thuế.
 import { useMemo, useState } from "react";
-import { applyFx, oncePer, costOf, countryOf, diffOf, fxText, log, genNpc, moneyFmt, salaryOf, uid, type Game, type UpdateFn } from "@/game/engine";
+import { costOf, diffOf } from "@/game/difficulty";
+import { log } from "@/game/log";
+import { countryOf } from "@/game/lookup";
+import { moneyFmt, salaryOf } from "@/game/money";
+import { genNpc } from "@/game/npc";
+import { uid } from "@/game/random";
+import { oncePer } from "@/game/save";
+import { applyFx, fxText } from "@/game/stats";
+import type { Game, UpdateFn } from "@/game/types";
 import { CTX } from "@/components/Character3D";
 import { LIVE } from "@/art/bg";
 import { Chips, Locked, Sheet, btn, card } from "@/components/ui";
