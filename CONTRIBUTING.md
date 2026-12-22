@@ -28,3 +28,11 @@ Every asset pack must include:
 - Preserve deterministic seeds and save migration compatibility.
 - Keep 3D disabled until the technology direction is approved.
 - Add or update acceptance tests for gameplay changes.
+
+
+## Licensing of contributions
+
+By submitting a contribution, you agree that code contributions are licensed
+under MIT and original art/music/narrative contributions under CC BY-NC-SA 4.0,
+unless you clearly state a different license that the maintainer accepts in
+the pull request. Only submit material you have the right to license.
