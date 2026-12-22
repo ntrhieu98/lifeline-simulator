@@ -30,7 +30,7 @@ test("manifest asset khớp cây thư mục và có attribution GeoNames", () =>
 });
 
 test("entry và cấu hình build tồn tại, save là local (không backend)", () => {
-  for (const p of ["index.html", "vite.config.ts", "src/main.tsx", "src/App.tsx", "src/localdb.ts"])
+  for (const p of ["index.html", "vite.config.ts", "src/main.tsx", "src/App.tsx", "src/services/localdb.ts"])
     assert.ok(existsSync(join(ROOT, p)), `thiếu ${p}`);
-  assert.match(readFileSync(join(ROOT, "src/localdb.ts"), "utf8"), /indexedDB/i);
+  assert.match(readFileSync(join(ROOT, "src/services/localdb.ts"), "utf8"), /indexedDB/i);
 });

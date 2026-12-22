@@ -5,54 +5,54 @@ BookOpen, Briefcase, Camera, ChevronRight, Dumbbell, Download, Globe2, Graduatio
 Heart, Home, Landmark, Layers, Moon, Music, PiggyBank, Plane, Play, Plus, Settings2,
 History, IdCard, Network, Shuffle, Smartphone, Sparkles, Stethoscope, Trash2, TrendingUp, Upload, Users, Wallet, Wine, X, Zap, Compass, LayoutGrid, Search,
 } from "lucide-react";
-import { local as api, serializeGame } from "./localdb";
-import { applyDisplay, loadDisplay, saveDisplay, type DisplayPrefs } from "./display";
-import { DayPlan, Ledger, LifeGoals, WealthForecast, WeeklyQuests } from "./Goals";
-import { music, sceneFor } from "./music";
-import { MusicControl } from "./MusicControl";
-import { Character3D, type Appearance, type CameraView } from "./Character3D";
-import { CharacterCreator } from "./CharacterCreator";
-import { ANCESTRIES, DEFAULT_MAKEUP, FACE_PRESETS, appearanceForOrigin, mixAppearances } from "./appearance";
-import { MapTab, OriginPicker } from "./Globe";
-import { ageStage } from "./ages";
-import { FAMILY_SITUATIONS, addChild, childrenOf, generateFamily, randomSituation } from "./family";
-import { LiveClock } from "./Clock";
-import { blockAt, energyOf, fmtHour, freeHoursOf, mustStops, routineFor, spendTime } from "./schedule";
-import { ACTIONS, MAIN_ACTION_DAYS, cooldownLeft, durationLabel } from "./actionMeta";
-import { BeatModal, OpeningModal, pickBeat, preloadBeats, type Beat } from "./beats";
-import { OutfitDay } from "./Outfits";
-import { Ceremonies } from "./Ceremonies";
-import { CareerTab } from "./Careers";
-import { Football, FreeChat, Intimacy, NpcLife, WorkScene } from "./Scenes";
-import { Phone, Profile } from "./PhoneProfile";
-import { Timeline, makeCheckpoint } from "./Saves";
-import { Avatar2D, PRESET_AGES, PlayerPortrait } from "./Avatar2D";
-import { ALL_COUNTRIES } from "./geo";
-import type { PlaceRef } from "./cities";
+import { local as api, serializeGame } from "@/services/localdb";
+import { applyDisplay, loadDisplay, saveDisplay, type DisplayPrefs } from "@/services/display";
+import { DayPlan, Ledger, LifeGoals, WealthForecast, WeeklyQuests } from "@/features/play/Goals";
+import { music, sceneFor } from "@/services/music";
+import { MusicControl } from "@/components/MusicControl";
+import { Character3D, type Appearance, type CameraView } from "@/components/Character3D";
+import { CharacterCreator } from "@/features/create/CharacterCreator";
+import { ANCESTRIES, DEFAULT_MAKEUP, FACE_PRESETS, appearanceForOrigin, mixAppearances } from "@/game/appearance";
+import { MapTab, OriginPicker } from "@/features/travel/Globe";
+import { ageStage } from "@/game/ages";
+import { FAMILY_SITUATIONS, addChild, childrenOf, generateFamily, randomSituation } from "@/game/family";
+import { LiveClock } from "@/features/play/Clock";
+import { blockAt, energyOf, fmtHour, freeHoursOf, mustStops, routineFor, spendTime } from "@/game/schedule";
+import { ACTIONS, MAIN_ACTION_DAYS, cooldownLeft, durationLabel } from "@/game/actionMeta";
+import { BeatModal, OpeningModal, pickBeat, preloadBeats, type Beat } from "@/features/story/beats";
+import { OutfitDay } from "@/features/profile/Outfits";
+import { Ceremonies } from "@/features/story/Ceremonies";
+import { CareerTab } from "@/features/career/Careers";
+import { Football, FreeChat, Intimacy, NpcLife, WorkScene } from "@/features/story/Scenes";
+import { Phone, Profile } from "@/features/profile/PhoneProfile";
+import { Timeline, makeCheckpoint } from "@/features/timeline/Saves";
+import { Avatar2D, PRESET_AGES, PlayerPortrait } from "@/components/Avatar2D";
+import { ALL_COUNTRIES } from "@/data/geo/geo";
+import type { PlaceRef } from "@/data/geo/cities";
 /* Shell-first: danh sách địa điểm vẽ ngay; cảnh 3D chỉ tải khi được chọn */
-import { DocumentsTab } from "./Travel";
-import { AssetPacks, AvatarPicker, BackgroundGallery, StickerStudio } from "./Library2D";
-import { LIVE } from "./bg";
-import { CAREERS, DATING, EDU, LEVELS, LIFE, TRAITS, type Rating, type Scenario } from "./data";
+import { DocumentsTab } from "@/features/travel/Travel";
+import { AssetPacks, AvatarPicker, BackgroundGallery, StickerStudio } from "@/features/library/Library2D";
+import { LIVE } from "@/art/bg";
+import { CAREERS, DATING, EDU, LEVELS, LIFE, TRAITS, type Rating, type Scenario } from "@/data/content";
 import {
 STAGES, ageBlock, oncePer, sanitizeLife, ageUp, applyChoice, applyFx, careerOf, clamp, countryOf, eligible, fxText, genNpc,
 DIFFICULTIES, WEALTH_CLASSES, ageRulesOf, randomWealthClass, diffOf, ensureExtra, uid, type Difficulty, legacyText, log, mainRel, fertility, gameDay, dayLabel, twinsChance, moneyFmt, pick, pickEvent, ri, salaryOf, settleMonths, migrateSave, type Game, type Npc, type UpdateFn,
-} from "./engine";
-const AssetsTab = lazy(() => import("./Detail").then(m => ({ default: m.AssetsTab })));
+} from "@/game/engine";
+const AssetsTab = lazy(() => import("@/features/property/Detail").then(m => ({ default: m.AssetsTab })));
 /* Hiệu năng: hub nặng (catalog 713 SKU, địa điểm, BĐS, thuyền…) chỉ tải
    khi mở — màn chính và cuộc sống không gánh chúng. */
-const Shopping = lazy(() => import("./Shopping").then(m => ({ default: m.Shopping })));
-const Cruise = lazy(() => import("./Cruise").then(m => ({ default: m.Cruise })));
-const Activities = lazy(() => import("./Activities").then(m => ({ default: m.Activities })));
-const FamilyTab = lazy(() => import("./FamilyTab").then(m => ({ default: m.FamilyTab })));
-const RelationsTab = lazy(() => import("./Relations").then(m => ({ default: m.RelationsTab })));
-const Procedures = lazy(() => import("./Procedures").then(m => ({ default: m.Procedures })));
-const LifeHistory = lazy(() => import("./History").then(m => ({ default: m.LifeHistory })));
-const RealEstate = lazy(() => import("./Estates").then(m => ({ default: m.RealEstate })));
-const Payroll = lazy(() => import("./Estates").then(m => ({ default: m.Payroll })));
-const School = lazy(() => import("./Estates").then(m => ({ default: m.School })));
-const SkillsTab = lazy(() => import("./Places").then(m => ({ default: m.SkillsTab })));
-const ExploreShell = lazy(() => import("./ExploreShell").then(m => ({ default: m.ExploreShell })));
+const Shopping = lazy(() => import("@/features/property/Shopping").then(m => ({ default: m.Shopping })));
+const Cruise = lazy(() => import("@/features/travel/Cruise").then(m => ({ default: m.Cruise })));
+const Activities = lazy(() => import("@/features/finance/Activities").then(m => ({ default: m.Activities })));
+const FamilyTab = lazy(() => import("@/features/relationships/FamilyTab").then(m => ({ default: m.FamilyTab })));
+const RelationsTab = lazy(() => import("@/features/relationships/Relations").then(m => ({ default: m.RelationsTab })));
+const Procedures = lazy(() => import("@/features/profile/Procedures").then(m => ({ default: m.Procedures })));
+const LifeHistory = lazy(() => import("@/features/profile/History").then(m => ({ default: m.LifeHistory })));
+const RealEstate = lazy(() => import("@/features/property/Estates").then(m => ({ default: m.RealEstate })));
+const Payroll = lazy(() => import("@/features/property/Estates").then(m => ({ default: m.Payroll })));
+const School = lazy(() => import("@/features/property/Estates").then(m => ({ default: m.School })));
+const SkillsTab = lazy(() => import("@/features/explore/Places").then(m => ({ default: m.SkillsTab })));
+const ExploreShell = lazy(() => import("@/features/explore/ExploreShell").then(m => ({ default: m.ExploreShell })));
 const TabFallback = () => <main className="px-4 pt-10"><p role="status" className="animate-pulse text-sm font-bold text-[var(--dim)]">Đang mở…</p></main>;
 
 const STAT_META: [keyof Game["stats"], string, string][] = [
