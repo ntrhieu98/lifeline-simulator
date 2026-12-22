@@ -6,13 +6,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
+
+env:
+  ASSET_TAG: assets-v1
+  ASSET_ZIP: lifeline-assets-v1.zip
+  ASSET_SHA256: ab0d4dc77eb62235c548f9875d31bb3fe2c151ce2c06b0e1f0e2562509a02012
 
 jobs:
   deploy:
@@ -23,31 +28,69 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Prepare site
-        shell: bash
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+      - name: Get asset pack (bootstrap Release on first run)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          rm -rf _site
-          mkdir -p _site
-          if [ -f dist/index.html ]; then
-            cp -R dist/. _site/
-          elif [ -f site/index.html ]; then
-            cp -R site/. _site/
+          if gh release view "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET_ZIP.part-*" --pattern "$ASSET_ZIP.sha256"
           else
-            echo "No deployable site found in dist/ or site/." >&2
-            exit 1
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-00" "https://muse.ai/files/1350310551502959/1698017115352531/txg76rqu8h643dwzq5wbfwld/lifeline-assets-v1.zip.part-00"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-01" "https://muse.ai/files/1350310551502959/1649562736383265/zqyghor8d050qmk3eejdoxmu/lifeline-assets-v1.zip.part-01"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-02" "https://muse.ai/files/1350310551502959/1040652895762548/mifmdqg4xl4rky715u13ipgd/lifeline-assets-v1.zip.part-02"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-03" "https://muse.ai/files/1350310551502959/2145063302828146/cfcbr6hntokjp62nwonhl3md/lifeline-assets-v1.zip.part-03"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-04" "https://muse.ai/files/1350310551502959/29524417167212896/rt6zz3cwphui1qf2ikq2a5gx/lifeline-assets-v1.zip.part-04"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-05" "https://muse.ai/files/1350310551502959/1489051963427141/b17d6um19z7lcjoqmf0qywza/lifeline-assets-v1.zip.part-05"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-06" "https://muse.ai/files/1350310551502959/1687913672888290/wzn9hcyb21z3wejfbflhnqtn/lifeline-assets-v1.zip.part-06"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-07" "https://muse.ai/files/1350310551502959/1198240579616647/nf4i45ux0exiihqoz1b4v0pw/lifeline-assets-v1.zip.part-07"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-08" "https://muse.ai/files/1350310551502959/1646893456700651/12iuxgeunqrzap5uo3ybbijo/lifeline-assets-v1.zip.part-08"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-09" "https://muse.ai/files/1350310551502959/1555455003151589/tw9lnm0gog0nlj7g2wv8i10e/lifeline-assets-v1.zip.part-09"
+            curl -fL --retry 3 -o "lifeline-assets-v1.zip.sha256" "https://muse.ai/files/1350310551502959/1158331290162865/phzb12llngrl0pmu0mx4x13a/lifeline-assets-v1.zip.sha256"
+            cat "$ASSET_ZIP".part-* > "$ASSET_ZIP"
+            echo "$ASSET_SHA256  $ASSET_ZIP" | sha256sum --check --strict
+            gh release create "$ASSET_TAG" "$ASSET_ZIP".part-* "$ASSET_ZIP.sha256" --repo "$GITHUB_REPOSITORY" --title "Asset pack v1" --notes "Runtime asset pack for Một Đời · Lifeline (3,226 files). Art CC BY-NC-SA 4.0; GeoNames CC BY 4.0."
           fi
-          touch _site/.nojekyll
-
+          cat "$ASSET_ZIP".part-* > "$ASSET_ZIP"
+          rm -f "$ASSET_ZIP".part-*
+      - name: Verify asset pack SHA-256
+        run: |
+          set -euo pipefail
+          echo "$ASSET_SHA256  $ASSET_ZIP" | sha256sum --check --strict
+          sha256sum --check --strict "$ASSET_ZIP.sha256"
+      - name: Extract asset pack
+        run: |
+          set -euo pipefail
+          unzip -q -o "$ASSET_ZIP"
+          rm -f "$ASSET_ZIP" "$ASSET_ZIP.sha256"
+      - name: Validate asset manifest (full, no missing allowed)
+        run: bun run assets:validate
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Test
+        run: bun run test
+      - name: Build game
+        run: bun run build
+        env:
+          VITE_BASE: /lifeline-simulator/
+      - name: SPA fallback and nojekyll
+        run: |
+          set -euo pipefail
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+          du -sh dist
       - name: Configure Pages
         uses: actions/configure-pages@v5
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
-
+          path: dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
