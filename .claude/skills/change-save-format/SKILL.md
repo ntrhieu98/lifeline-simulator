@@ -36,7 +36,7 @@ if (from < 4) {
 
 ## 3. Check every way in
 
-Saves enter through the menu, file import, checkpoint revert and full backup restore. Each must reach `migrateSave()`; search `src/features/menu/MainMenu.tsx` and `src/features/timeline/Saves.tsx` for it. `serializeGame()` in `localdb.ts` shortens long lists in large saves, so a new list that keeps growing needs a limit.
+Saves enter through the menu, file import, checkpoint revert and full backup restore. Each must reach `migrateSave()`; search `src/App.tsx` and `src/features/timeline/Saves.tsx` for it. `serializeGame()` in `localdb.ts` shortens long lists in large saves, so a new list that keeps growing needs a limit.
 
 ## 4. Test
 
