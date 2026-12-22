@@ -6,10 +6,10 @@ import { btn } from "@/components/ui";
 import { CAREERS } from "@/data/content";
 import type { Game } from "@/game/types";
 
-export function MainMenu({ saves, loading, onNew, onLoad, onDelete, onImport, setNotice }: {
+export function MainMenu({ saves, loading, onNew, onLoad, onDelete, onImport, onRestoreBackup, setNotice }: {
   saves: { id: number; title: string; state: string; updated_at: string }[]; loading: boolean;
   onNew: () => void; onLoad: (s: { id: number; state: string }) => void; onDelete: (id: number) => void;
-  onImport: (g: Game) => void; setNotice: (s: string) => void;
+  onImport: (g: Game) => void; onRestoreBackup: (raw: { saves?: unknown[]; checkpoints?: unknown[]; packs?: unknown[] }) => Promise<void>; setNotice: (s: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
@@ -58,17 +58,22 @@ export function MainMenu({ saves, loading, onNew, onLoad, onDelete, onImport, se
           </div>
         ))}
         <button type="button" onClick={() => fileRef.current?.click()} className={`${btn} border border-[var(--border)] bg-[var(--surface)] text-sm`}>
-          <Upload size={16} /> Nhập nhân vật từ file .lifechar
+          <Upload size={16} /> Nhập bản lưu (.lifesave / sao lưu)
         </button>
-        <input ref={fileRef} type="file" accept=".lifechar,.json,application/json" className="hidden" aria-label="Chọn file nhân vật"
+        <input ref={fileRef} type="file" accept=".lifesave,.lifechar,.json,application/json" className="hidden" aria-label="Chọn file bản lưu"
           onChange={async e => {
             const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
             try {
-              const j = JSON.parse(await f.text()) as Game & { character?: { appearance?: unknown } };
-              if (j.character?.appearance && !j.stats) { setNotice("Đây là file TẠO HÌNH .lifechar (chỉ diện mạo, không có cuộc đời). Mở một cuộc đời rồi vào Thư viện 2D → Asset pack để áp tạo hình này; còn ở đây cần file bản lưu đầy đủ xuất từ mục Thêm."); return; }
-              if (!j.name || !j.stats || typeof j.age !== "number") throw new Error();
-              onImport(j); // start() tự migrateSave + sanitize
-            } catch { setNotice("File .lifechar không hợp lệ — cần bản lưu đầy đủ xuất từ mục Thêm của Một Đời."); }
+              const raw = JSON.parse(await f.text()) as { format?: string; game?: Game; character?: { appearance?: unknown }; saves?: unknown[]; checkpoints?: unknown[]; packs?: unknown[] } & Game;
+              if (raw.format === "mot-doi-backup") {
+                await onRestoreBackup(raw);
+                return;
+              }
+              const candidate = (raw.game ?? raw) as Game;
+              if (raw.character?.appearance && !candidate.stats) { setNotice("Đây là file TẠO HÌNH .lifechar (chỉ diện mạo, không có cuộc đời). Mở một cuộc đời rồi vào Thư viện 2D → Asset pack để áp tạo hình này; còn ở đây cần file bản lưu .lifesave hoặc file sao lưu toàn bộ."); return; }
+              if (!candidate.name || !candidate.stats || !candidate.country || typeof candidate.age !== "number") throw new Error();
+              onImport(candidate); // start() tự migrateSave + sanitize
+            } catch { setNotice("File không hợp lệ — cần file bản lưu .lifesave hoặc file sao lưu mot-doi-backup xuất từ mục Thêm."); }
           }} />
         <p className="px-1 pt-2 text-xs leading-relaxed text-[var(--dim)]">
           Game gốc lấy cảm hứng từ cơ chế mô phỏng cuộc đời. Nội dung người lớn có sẵn khi nhân vật và NPC đều trưởng thành và đồng thuận, dưới 18 khóa tuyệt đối — thể hiện fade-to-black, tập trung vào lựa chọn và hệ quả.

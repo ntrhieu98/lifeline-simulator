@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, Shuffle, Sparkles } from "lucide-react";
+import { PRESET_AGES } from "@/components/avatar2dParts";
 import { type CameraView, Character3D } from "@/components/Character3D";
 import { btn } from "@/components/ui";
 import { EDU, type Rating, TRAITS } from "@/data/content";
@@ -39,8 +40,8 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
   const [traits, setTraits] = useState<string[]>(["Tham vọng", "Hài hước"]);
   const [stats, setStats] = useState({ happy: 68, health: 78, smart: 66, looks: 70 });
   const [edu, setEdu] = useState(3);
-  const rating: Rating = "adult";
-  const verified = true;
+  const rating: Rating = "safe";
+  const verified = false;
   const [avatar, setAvatar] = useState("");
   const [err, setErr] = useState("");
   const ageNum = parseInt(ageText, 10);
@@ -53,6 +54,12 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
   const [wealthClass, setWealthClass] = useState(() => randomWealthClass());
   const [locks, setLocks] = useState<string[]>([]);
   const [undoSnap, setUndoSnap] = useState<string | null>(null);
+  useEffect(() => {
+    for (const [, src] of PRESET_AGES) {
+      const img = new Image();
+      img.src = src;
+    }
+  }, []);
   const snap = () => JSON.stringify({ female, attractedTo, code, city, place, name, a, traits, stats, situation, wealthClass });
   const restore = (j: string) => { const x = JSON.parse(j); setFemale(x.female); setAttractedTo(x.attractedTo); setCode(x.code); setCity(x.city); setPlace(x.place); setName(x.name); setA(x.a); setTraits(x.traits); setStats(x.stats); setSituation(x.situation); if (x.wealthClass) setWealthClass(x.wealthClass); };
   const randPlace = () => { const nc = pick(ALL_COUNTRIES.filter(x => (x.cityCount ?? 0) > 0)); setCode(nc.code); setCity(pick(nc.cities)); setPlace(null); return nc; };
@@ -81,7 +88,6 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
 
   const start = () => {
     if (!name.trim()) { setErr("Hãy đặt tên cho nhân vật."); return; }
-    if (rating === "adult" && !verified) { setErr("Cần xác nhận bạn đủ 18 tuổi để bật pack Người lớn."); return; }
     if (mode === "custom" && !ageValid) { setErr("Tuổi bắt đầu phải từ 0 đến dưới 50 (tối đa 49). Hãy nhập lại số tuổi."); return; }
     const g = createLife({
       name: name.trim(), female, attractedTo, age: realAge, bornInGame: mode === "birth", country: code, city, place,
@@ -100,13 +106,15 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
             wealth={1} height={window.innerWidth >= 768 ? Math.max(400, Math.min(520, window.innerHeight - 210)) : 248} studio pose={pose} view={view} />
         </div>
         <div className="px-4 pt-2.5 lg:px-1">
-          <label className="flex items-center gap-3 text-xs font-bold">
-            <span className="shrink-0">Xem lớn lên</span>
-            <input aria-label="Xem trước nhân vật lớn lên theo tuổi 0 đến 85, không phải tuổi bắt đầu" type="range" min={0} max={85}
-              value={previewAge ?? realAge} onChange={e => setPreviewAge(+e.target.value)} className="min-w-0 flex-1" />
-            <span className="num shrink-0">{previewAge ?? realAge} tuổi · {ageStage(previewAge ?? realAge)[1]}</span>
-            {previewAge !== null && <button type="button" onClick={() => setPreviewAge(null)} className="min-h-8 shrink-0 rounded-full bg-white/10 px-2.5 text-[11px]">Tuổi thật</button>}
-          </label>
+          <div className="flex min-h-8 items-center justify-between gap-2 text-xs font-bold">
+            <label htmlFor="preview-age-slider" className="shrink-0">Xem lớn lên</label>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="num truncate text-right">{previewAge ?? realAge} tuổi · {ageStage(previewAge ?? realAge)[1]}</span>
+              {previewAge !== null && <button type="button" onClick={() => setPreviewAge(null)} className="min-h-7 shrink-0 rounded-full bg-white/10 px-2.5 text-[11px]">Tuổi thật</button>}
+            </span>
+          </div>
+          <input id="preview-age-slider" aria-label="Xem trước nhân vật lớn lên theo tuổi 0 đến 85, không phải tuổi bắt đầu" type="range" min={0} max={85}
+            value={previewAge ?? realAge} onChange={e => setPreviewAge(+e.target.value)} className="mt-1 w-full" />
           <p className="pt-1 text-[11px] text-[var(--dim)]">{ageStage(previewAge ?? realAge)[2]}. Chỉ xem trước — tuổi bắt đầu vẫn là 0 hoặc số bạn nhập 0–49.</p>
         </div>
         
@@ -274,7 +282,7 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
             </select>
           </label>
         )}
-        <p className="pt-3 text-xs text-[var(--dim)]">Nội dung người lớn có sẵn trong game khi nhân vật và NPC đều từ 18 tuổi và đồng thuận (fade-to-black); dưới 18 khóa tuyệt đối.</p>
+        <p className="pt-3 text-xs text-[var(--dim)]">Mặc định bắt đầu ở chế độ an toàn. Nội dung người lớn chỉ bật sau khi bạn tự xác nhận đủ 18 tuổi trong Cài đặt hoặc Living Diorama, và luôn khóa cứng khi nhân vật hoặc NPC dưới 18.</p>
 
         <label className={`${btn} mt-5 cursor-pointer border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm`}>
           <Camera size={16} /> {avatar ? "Đã có ảnh chân dung — chọn ảnh khác" : "Tải ảnh chân dung của riêng bạn (tùy chọn)"}

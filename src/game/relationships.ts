@@ -47,4 +47,7 @@ export function fertility(g: Game, npc: Npc, method: "none" | "condom" | "pill" 
   return { pct: Math.round(pct * 10) / 10, note: `tuổi ${age}, ${cycle > 1 ? "gần ngày rụng trứng" : cycle < .6 ? "ngoài cửa sổ thụ thai" : "chu kỳ thường"}, sức khỏe ${g.stats.health}/100` };
 }
 export const twinsChance = (age: number) => age >= 35 ? .04 : .025;
-export const mainRel = (g: Game) => g.rels.filter(r => !r.ex).sort((a, b) => b.stage - a.stage || b.commit - a.commit)[0];
+export const isEndedRel = (n: { ex?: boolean; endReason?: string }) => Boolean(n.ex || n.endReason);
+export const isDeceasedRel = (n: { endReason?: string; note?: string }) =>
+  n.endReason === "deceased" || /qua đời/i.test(n.note ?? "");
+export const mainRel = (g: Game) => g.rels.filter(r => !isEndedRel(r)).sort((a, b) => b.stage - a.stage || b.commit - a.commit)[0];

@@ -125,3 +125,13 @@ Read the matching file in `.claude/skills/` before you start:
 - Keep each change to one system. If the request is unclear or changes game balance, ask first.
 - Do not claim something works unless you ran it. Say what you checked and what you did not.
 - See `CONTRIBUTING.md` for pull request rules.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `ntrhieu98/lifeline-simulator` via the `gh` CLI (PRs as a request surface: no). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.

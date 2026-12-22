@@ -6,11 +6,16 @@ import type { Appearance } from "./appearance";
 
 export interface Stats { happy: number; health: number; smart: number; looks: number; stress: number; fame: number; social: number }
 
+export type RelationshipEndReason = "breakup" | "divorce" | "deceased";
+
 export interface Npc {
   id: string; name: string; age: number; female: boolean; country: string; city: string; job: string;
   personality: string; green: string; red: string; looks: number; stage: number;
   attraction: number; trust: number; intimacy: number; compat: number; jealousy: number; commit: number;
   appearance: Appearance; ex?: boolean;
+  /** Structured reason a relationship ended; replaces overloading `ex`. */
+  endReason?: RelationshipEndReason;
+  deceasedYear?: number;
   goal?: string; fear?: string; secret?: string; respect?: number; gratitude?: number; resentment?: number;
   kind?: "yêu" | "bạn" | "công việc" | "quen" | "fwb"; affair?: boolean; mood?: string; lastMemory?: string;
   source?: string; metYear?: number; distance?: string; reason?: string; interests?: string[];
@@ -41,7 +46,7 @@ export interface Game {
   travelLog?: { year: number; kind: string; place: PlaceRef }[];
   familyTree?: FamilyTree; birthInfo?: { weightKg: number; lengthCm: number; date: string };
   /** Vật phẩm/nhà ở chi tiết (Detail.tsx). */
-  inventory?: { id: string; catalogId: string; name: string; kind: string; year: number; price: number; color: string; condition: number; km?: number; battery?: number; plate?: string; upgrades: string[] }[];
+  inventory?: { id: string; catalogId: string; name: string; kind: string; year: number; price: number; color: string; condition: number; km?: number; battery?: number; plate?: string; upgrades: string[]; debt?: number }[];
   home?: { id: string; style: string; condition: number; boughtYear: number; rented: boolean; decor: string[] };
   /** Đồng hồ realtime từ 01/01/2026 + hoạt động đời thực (Activities.tsx). */
   clock?: { day: number; hour: number; min?: number; sec?: number };
@@ -117,5 +122,9 @@ export interface Game {
 }
 export type Difficulty = "de" | "thuong" | "kho" | "sinh-ton";
 
+/** Result returned by an action handler inside `update()`. Structured `{ ok, msg }`
+ *  avoids brittle regex matching on Vietnamese prose; plain strings remain supported. */
+export type ActionReturn = string | void | { ok: boolean; msg: string };
+
 /** Cầu nối cho các tab tương tác: sửa game qua một cửa duy nhất, trừ lượt nếu cần. */
-export type UpdateFn = (fn: (g: Game) => string | void, opts?: { cost?: number; silent?: boolean; hours?: number; act?: string; days?: number; tx?: string }) => boolean;
+export type UpdateFn = (fn: (g: Game) => ActionReturn, opts?: { cost?: number; silent?: boolean; hours?: number; act?: string; days?: number; tx?: string }) => boolean;

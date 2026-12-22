@@ -70,8 +70,13 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
   const revertTo = async (id: number, targetLabel: string) => {
     setBusy(true);
     try {
-      // undo revert: chụp hiện tại trước khi quay lại
-      await makeCheckpoint(game, "milestone", `Trước khi quay lại · ${game.age} tuổi (${game.year})`, "Tự động tạo để hoàn tác lần revert này.");
+      // undo revert: chụp hiện tại trước khi quay lại; thất bại thì hủy hẳn để tránh mất save
+      const saved = await makeCheckpoint(game, "milestone", `Trước khi quay lại · ${game.age} tuổi (${game.year})`, "Tự động tạo để hoàn tác lần revert này.");
+      if (!saved) {
+        setNotice("Không thể lưu bản sao lưu hiện tại (bộ nhớ trình duyệt có thể đã đầy). Đã hủy quay lại để bảo vệ save.");
+        setBusy(false);
+        return;
+      }
       const r = await api.getCheckpoint({ id });
       const { game: g } = migrateSave(JSON.parse(r.state)); // checkpoint cũ mọi phiên bản đều quay lại được
       const branch = `Nhánh từ ${g.year} · ${new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}`;
@@ -157,7 +162,11 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
       if (raw.character && !(raw.game ?? raw).country) { setNotice("Đây là file tạo hình .lifechar (chỉ có ngoại hình), không phải bản lưu cuộc đời. Hãy áp nó ở Thư viện 2D → Asset pack trong một cuộc đời đang chơi. Save hiện tại không bị đụng vào."); return; }
       if (!(raw.game ?? raw).country) throw new Error("thiếu trường bắt buộc (country)");
       const { game: g, notes: migNotes } = migrateSave(raw.game ?? raw);
-      await makeCheckpoint(game, "milestone", `Trước khi import · ${game.age} tuổi`);
+      const saved = await makeCheckpoint(game, "milestone", `Trước khi import · ${game.age} tuổi`);
+      if (!saved) {
+        setNotice("Không thể lưu bản sao lưu hiện tại (bộ nhớ trình duyệt có thể đã đầy). Đã hủy import để bảo vệ save.");
+        return;
+      }
       g.lifeId = lifeId; g.branch = `Nhánh import ${g.year}`;
       setGame(g); refresh();
       setNotice(`Đã import ${g.name}, ${g.age} tuổi${migNotes.length ? ` — nâng cấp: ${migNotes.join(" · ")}` : ""}. Bản trước import vẫn còn trong dòng thời gian.`);

@@ -8,7 +8,7 @@ import { FreeChat, Intimacy, NpcLife } from "@/features/story/Scenes";
 import { ageBlock } from "@/game/ageRules";
 import { gameDay } from "@/game/calendar";
 import { countryOf } from "@/game/lookup";
-import { fertility, STAGES } from "@/game/relationships";
+import { fertility, isDeceasedRel, isEndedRel, STAGES } from "@/game/relationships";
 import { applyFx } from "@/game/stats";
 import type { Game, Npc, UpdateFn } from "@/game/types";
 import { DialogueCard } from "./DialogueCard";
@@ -16,7 +16,9 @@ import { DialogueCard } from "./DialogueCard";
 export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc: Npc; onClose: () => void; act: (id: string, k: string) => void; update: UpdateFn }) {
   const [pending, setPending] = useState<string | null>(null);
   const [reply, setReply] = useState("");
-  const canSex = game.rating === "adult" && game.ageVerified && game.age >= 18 && npc.age >= 18 && npc.stage >= 2;
+  const ended = isEndedRel(npc);
+  const deceased = isDeceasedRel(npc);
+  const canSex = !ended && game.rating === "adult" && game.ageVerified && game.age >= 18 && npc.age >= 18 && npc.stage >= 2;
   const B = ({ k, t, hot, show = true }: { k: string; t: string; hot?: boolean; show?: boolean }) => show ? (
     <button type="button" onClick={() => { setReply(""); setPending(k); }} disabled={game.actionsLeft <= 0}
       className={`min-h-12 rounded-2xl px-3 text-sm font-bold disabled:opacity-40 ${hot ? "bg-[var(--coral)] text-black" : "bg-[var(--surface2)] border border-[var(--border)]"}`}>{t}</button>
@@ -30,7 +32,7 @@ export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc:
         <div className="flex items-start justify-between gap-2">
           <div><h2 className="text-2xl font-black">{npc.name}, {npc.age}</h2>
             <p className="text-sm text-[var(--dim)]">{npc.job} · {npc.city}, {countryOf(npc.country).name} · Ngoại hình {npc.looks}</p></div>
-          <span className="shrink-0 rounded-full bg-[var(--coral)]/15 px-3 py-1.5 text-xs font-bold text-[var(--coral)]">{STAGES[npc.stage]}</span>
+          <span className="shrink-0 rounded-full bg-[var(--coral)]/15 px-3 py-1.5 text-xs font-bold text-[var(--coral)]">{deceased ? "Đã qua đời" : npc.endReason === "divorce" ? "Đã ly hôn" : ended ? "Đã chia tay" : STAGES[npc.stage]}</span>
         </div>
         <p className="py-2.5 text-sm leading-relaxed text-[#c6cddd]">{npc.personality}. Green flag: {npc.green.toLowerCase()}. Cần lưu ý: {npc.red.toLowerCase()}.</p>
         <div className="space-y-1.5">
@@ -74,10 +76,16 @@ export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc:
             update(g => { const n = g.rels.find(r => r.id === npc.id); if (n) { applyFx(g, a.fx, n); n.chats = [...(n.chats ?? []), { t: NPC_QUESTIONS[k] ?? "" }, { t: a.t, me: true }, { t: a.reply }].slice(-30); } }, { silent: true });
             setTimeout(() => act(npc.id, k), 60);
           }} />}
-        <NpcLife game={game} npc={npc} /><FreeChat game={game} npc={npc} update={update} /><Intimacy game={game} npc={npc} update={update} />
+        <NpcLife game={game} npc={npc} />{!deceased && <FreeChat game={game} npc={npc} update={update} />}{!ended && <Intimacy game={game} npc={npc} update={update} />}
         <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-[var(--dim)]">Hành động · mỗi lượt đều có câu hỏi/đáp án · còn {game.actionsLeft} lượt</h3>
+        {deceased ? (
+          <p className="rounded-2xl bg-white/5 p-3 text-sm text-[var(--dim)]">{npc.name} đã qua đời{npc.deceasedYear ? ` năm ${npc.deceasedYear}` : ""}. Ký ức chung vẫn còn lại ở trên.</p>
+        ) : ended ? (
+          <p className="rounded-2xl bg-white/5 p-3 text-sm text-[var(--dim)]">Quan hệ với {npc.name} đã kết thúc ({npc.endReason === "divorce" ? "đã ly hôn" : "đã chia tay"}). Chỉ còn thể nhắn tin trò chuyện bình thường.</p>
+        ) : null}
         <div className="grid grid-cols-2 gap-2">
-          <B k="chat" t={game.age < 10 ? "Chơi cùng qua gia đình" : "Nhắn tin trò chuyện"} />
+          {!deceased && <B k="chat" t={game.age < 10 ? "Chơi cùng qua gia đình" : "Nhắn tin trò chuyện"} />}
+          {!ended && <>
           <B k="coffee" t="Hẹn cà phê" show={game.age >= 13} />
           <B k="date" t={game.age < 18 ? "Đi chơi cùng bạn (trong sáng)" : "Buổi hẹn lãng mạn"} show={game.age >= 15 && (game.age >= 18) === (npc.age >= 18)} />
           <B k="gift" t="Tặng quà đúng gu" show={game.age >= 10} />
@@ -97,6 +105,7 @@ export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc:
           <B k="babyPlan" t="Muốn có con — kế hoạch sinh con" hot show={canSex && npc.stage >= 3} />
           <B k="open" t="Quan hệ mở / threesome 18+ đồng thuận" show={canSex && npc.stage >= 3} />
           <B k="breakup" t={npc.stage >= 5 ? "Ly hôn" : "Chia tay"} />
+          </>}
         </div>
         {game.age >= 18 && npc.age >= 18 && npc.stage < 2 && <p className="pt-3 text-xs text-[var(--dim)]">Thân mật 18+ mở khi hai người đã hẹn hò và có sự đồng thuận rõ ràng.</p>}
         {(game.age < 18 || npc.age < 18) && <p className="pt-3 text-xs text-[var(--dim)]">Đúng vòng đời: dưới 18 chỉ bạn bè cùng lứa, trường lớp và gia đình — hẹn hò người lớn, thân mật, kết hôn và con cái khóa cứng.</p>}

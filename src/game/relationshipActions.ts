@@ -4,7 +4,7 @@ import { dayLabel, gameDay } from "./calendar";
 import { log } from "./log";
 import { countryOf } from "./lookup";
 import { moneyFmt } from "./money";
-import { fertility, mainRel, twinsChance } from "./relationships";
+import { fertility, isDeceasedRel, isEndedRel, mainRel, twinsChance } from "./relationships";
 import { ensureExtra } from "./save";
 import { applyFx, clamp } from "./stats";
 import type { Game } from "./types";
@@ -29,6 +29,9 @@ export function performRelationshipAction(
 ): RelationshipActionResult {
   const c = countryOf(g.country);
   const npc = g.rels.find(r => r.id === id); if (!npc) return { kind: "ignored" };
+  if (isDeceasedRel(npc)) return refuse(`${npc.name} đã qua đời — chỉ có thể lưu giữ ký ức.`);
+  if (kind === "breakup" && isEndedRel(npc)) return refuse(`Quan hệ với ${npc.name} đã kết thúc trước đó rồi.`);
+  if (isEndedRel(npc) && kind !== "chat") return refuse(`Quan hệ với ${npc.name} đã kết thúc — không thể thực hiện hành động này.`);
   // Cooldown theo ngày game: hành động sâu không farm được, UI báo ngày mở lại
   const COOLDOWN: Record<string, number> = { coffee: 1, date: 2, gift: 7, giftItem: 7, trip: 14, official: 14, live: 14, propose: 30, babyPlan: 30, open: 30, money: 14, intro: 30, reconcile: 3, sex: 1, safeSex: 1, riskSex: 7 };
   const cdKey = `${npc.id}:${kind}`, today = gameDay(g);
@@ -59,7 +62,7 @@ export function performRelationshipAction(
       const b = ageBlock(g, "marry");
       if (b) return refuse(b);
       if (npc.age < 18) return refuse(`${npc.name} chưa đủ 18 tuổi — không thể kết hôn.`);
-      if (g.marriage || g.rels.some(x => x.stage >= 5 && !x.ex && x.id !== npc.id)) return refuse("Bạn đang có hôn nhân hợp pháp — phải ly hôn xong mới kết hôn lại được.");
+      if (g.marriage || g.rels.some(x => x.stage >= 5 && !isEndedRel(x) && x.id !== npc.id)) return refuse("Bạn đang có hôn nhân hợp pháp — phải ly hôn xong mới kết hôn lại được.");
     }
     if (["date", "official"].includes(kind) && g.age < 18 && npc.age >= 18) return refuse("Người lớn không hẹn hò với trẻ em — quan hệ này chỉ dừng ở mức quen biết an toàn qua gia đình/trường lớp.");
     if (["date", "official"].includes(kind) && g.age >= 18 && npc.age < 18) return refuse(`${npc.name} chưa đủ 18 tuổi — không hẹn hò.`);
@@ -180,7 +183,9 @@ export function performRelationshipAction(
       break;
     }
     case "breakup": {
-      npc.ex = true; applyFx(g, { happy: -12, stress: 8 }, npc);
+      npc.ex = true;
+      npc.endReason = npc.stage >= 5 ? "divorce" : "breakup";
+      applyFx(g, { happy: -12, stress: 8 }, npc);
       if (npc.stage >= 5) {
         const share = Math.round(Math.max(0, g.money) * .45); g.money -= share; g.marriage = null;
         g.flags = g.flags.filter(f => f !== "married");

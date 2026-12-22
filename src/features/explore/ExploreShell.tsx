@@ -51,6 +51,7 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
   const [detail, setDetail] = useState<DetailKind | null>(null);
   const [locId, setLocId] = useState<SceneKind | null>(null);
   const [diorama, setDiorama] = useState(false);
+  const [confirmDiorama, setConfirmDiorama] = useState(false);
   const [playReady, setPlayReady] = useState(false);
   // Phần thử thách/điện thoại (không 3D) nạp khi rảnh sau khi shell đã vẽ;
   // chọn cảnh thì nạp ngay. Gym/showroom không phải chờ nó.
@@ -67,22 +68,49 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
     setDetail(d.id);
   };
 
+  const openDiorama = () => {
+    if (game.age < 18) {
+      setNotice(`Living Diorama có nội dung 18+ và chỉ mở khi nhân vật đủ 18 tuổi (hiện ${game.age}).`);
+      return;
+    }
+    if (!game.ageVerified || game.rating !== "adult") {
+      setConfirmDiorama(true);
+      return;
+    }
+    setDiorama(true);
+  };
+
   return (
     <main className="pb-4">
       <div className="px-4 pt-4">
         <h2 className="text-xl font-black">Khám phá · {game.city}</h2>
         <p className="text-sm text-[var(--dim)]">Chọn một nơi để vào. Cảnh painted chỉ nạp khi bạn chọn — danh sách này luôn bấm được ngay.</p>
 
-        <button type="button" onClick={() => setDiorama(true)}
+        <button type="button" onClick={openDiorama}
           className="relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[var(--accent)]/60 p-4 text-left active:scale-[.99]">
           <img src={SCENE["home-living-afternoon"]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,12,22,.94)_18%,rgba(10,12,22,.72)_58%,rgba(10,12,22,.25))]" aria-hidden />
           <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--on-accent)]"><Play size={22} /></span>
           <span className="relative min-w-0">
             <b className="block">Living Diorama — SỐNG TIẾP (+1 Quý)</b>
-            <span className="text-xs text-[#c6cddd]">Preset demo desktop/landscape 22–32 tuổi, ~40 lượt: phòng diorama nâng cấp, storylet, NPC có trí nhớ, smart items, nền tảng creator, Life Recap. Cuộc đời thường vẫn mặc định sơ sinh.</span>
+            <span className="text-xs text-[#c6cddd]">Preset demo desktop/landscape 22–32 tuổi, ~40 lượt: phòng diorama nâng cấp, storylet, NPC có trí nhớ, smart items, nền tảng creator, Life Recap. Yêu cầu nhân vật 18+ và xác nhận tuổi người chơi.</span>
           </span>
         </button>
+
+        {confirmDiorama && (
+          <div className="mt-3 rounded-2xl border border-[var(--coral)]/60 bg-[var(--surface)] p-4 text-sm">
+            <b>Xác nhận đủ 18 tuổi để mở Living Diorama</b>
+            <p className="pt-1 text-xs text-[var(--dim)]">Living Diorama có chứa tùy chọn nội dung người lớn (đồng thuận, fade-to-black). Hãy xác nhận bạn (người chơi thật) đủ 18 tuổi.</p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => {
+                update(g => { g.ageVerified = true; g.rating = "adult"; }, { silent: true });
+                setConfirmDiorama(false);
+                setDiorama(true);
+              }} className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-xs font-black text-black">Tôi đủ 18 tuổi — Mở</button>
+              <button type="button" onClick={() => setConfirmDiorama(false)} className="min-h-10 rounded-xl bg-white/10 px-3.5 text-xs font-bold">Chưa đủ 18 / Đóng</button>
+            </div>
+          </div>
+        )}
 
         <button type="button" onClick={() => openDetail(DETAIL[0]!)}
           className="relative mt-4 flex w-full items-center gap-3 overflow-hidden rounded-3xl border-2 border-[var(--teal)]/70 p-4 text-left active:scale-[.99]">

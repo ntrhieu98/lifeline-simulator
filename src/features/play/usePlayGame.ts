@@ -12,7 +12,7 @@ import type { Person } from "@/game/family/types";
 import { continueAsHeir } from "@/game/heirs";
 import { performMainAction } from "@/game/mainActions";
 import { performRelationshipAction } from "@/game/relationshipActions";
-import { repeatGuardKey, runUpdate } from "@/game/runUpdate";
+import { recordLedger, repeatGuardKey, runUpdate } from "@/game/runUpdate";
 import { NO_ACTIONS_LEFT, passTime, skipYears, spendAction } from "@/game/time";
 
 export interface ActiveEvent { s: Scenario; npcId?: string }
@@ -119,22 +119,31 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
   };
   const doAction = (id: string) => {
     const g = clone();
+    const moneyBefore = g.money;
     const result = performMainAction(g, id, Math.random);
     switch (result.kind) {
       case "refused": setNotice(result.notice); return;
-      case "done": setGame(g); setNotice(result.notice); return;
-      case "event": setGame(g); setEvent({ s: result.scenario, npcId: result.npcId }); return;
+      case "done":
+        recordLedger(g, moneyBefore, result.notice, { act: id, cat: "hành động chính" }, Math.random);
+        setGame(g); setNotice(result.notice); return;
+      case "event":
+        recordLedger(g, moneyBefore, result.scenario.title, { act: id, cat: "hành động chính" }, Math.random);
+        setGame(g); setEvent({ s: result.scenario, npcId: result.npcId }); return;
       case "pickEvent": if (!trigger(g, result.prefer)) setNotice(result.emptyNotice); return;
     }
   };
   const relAction = (id: string, kind: string) => {
     const g = clone();
+    const moneyBefore = g.money;
     const result = performRelationshipAction(g, id, kind, Math.random, (at, label) => void makeCheckpoint(at, "milestone", label));
     switch (result.kind) {
       case "ignored": return;
       case "refused": setNotice(result.notice); return;
-      case "event": setGame(g); setNpcId(null); setEvent({ s: result.scenario, npcId: result.npcId }); return;
+      case "event":
+        recordLedger(g, moneyBefore, result.scenario.title, { act: `rel-${kind}`, cat: "quan hệ" }, Math.random);
+        setGame(g); setNpcId(null); setEvent({ s: result.scenario, npcId: result.npcId }); return;
       case "done":
+        recordLedger(g, moneyBefore, result.notice, { act: `rel-${kind}`, cat: "quan hệ" }, Math.random);
         if (result.closeSheet) setNpcId(null);
         setGame(g); setNotice(result.notice); return;
     }

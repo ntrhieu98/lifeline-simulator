@@ -109,12 +109,19 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
                     it.tenant = npc.name; it.leaseYears = 2 + Math.floor(Math.random() * 4);
                     const m = `${npc.name} ký hợp đồng thuê ${p.name}: ${moneyFmt(p.rentYr, c)}/năm, ${it.leaseYears} năm, cọc 2 tháng.`; log(g, m, "money"); return m;
                   }, { act: "estate-rent-out" })}>Tìm khách thuê</button>}
-                  <button type="button" className="min-h-10 rounded-full bg-white/9 px-3 text-xs font-bold" onClick={() => update(g => {
-                    const it = (g.properties ?? []).find(x => x.id === p.id); if (!it) return "";
-                    const cost = Math.round(p.price * .06); if (g.money < cost) return `Sửa nâng cấp cần ${moneyFmt(cost, c)} — chưa đủ.`;
-                    g.money -= cost; it.condition = Math.min(100, it.condition + 25); it.price = Math.round(it.price * 1.12); it.rentYr = Math.round(it.rentYr * 1.15);
-                    const m = `Sửa nâng cấp ${p.name} (${moneyFmt(cost, c)}): tình trạng ${it.condition}/100, giá và tiền thuê đều tăng.`; log(g, m, "money"); return m;
-                  }, { act: "estate-renovate" })}>Sửa nâng cấp</button>
+                  <button type="button" onClick={() => update(g => {
+                    const it = (g.properties ?? []).find(x => x.id === p.id); if (!it) return { ok: false, msg: "Không tìm thấy bất động sản." };
+                    if (it.condition >= 100) return { ok: false, msg: `${p.name} đã ở tình trạng tối đa (100/100) — không cần sửa nâng cấp.` };
+                    const gain = Math.min(25, 100 - it.condition);
+                    const cost = Math.round(it.price * .06);
+                    if (g.money < cost) return { ok: false, msg: `Sửa nâng cấp cần ${moneyFmt(cost, c)} — chưa đủ.` };
+                    g.money -= cost;
+                    it.condition = Math.min(100, it.condition + gain);
+                    // Cap value appreciation below repair cost so renovation cannot print money.
+                    it.price += Math.round(cost * 0.8 * (gain / 25));
+                    it.rentYr = Math.round(it.rentYr * (1 + 0.05 * (gain / 25)));
+                    const m = `Sửa nâng cấp ${p.name} (${moneyFmt(cost, c)}): tình trạng ${it.condition}/100, giá trị và tiền thuê điều chỉnh nhẹ.`; log(g, m, "money"); return { ok: true, msg: m };
+                  }, { act: "estate-renovate" })} className="min-h-10 rounded-full bg-white/9 px-3 text-xs font-bold">Sửa nâng cấp</button>
                   <button type="button" className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-black" onClick={() => update(g => {
                     const yrs = Math.max(0, g.year - p.boughtYear);
                     const sale = Math.round(p.price * Math.pow(1.045, yrs) * (p.condition / 100 * .4 + .7) * (.92 + Math.random() * .16));

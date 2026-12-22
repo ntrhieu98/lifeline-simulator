@@ -61,7 +61,20 @@ export function sanitizeLife(g: Game): string[] {
 }
 
 export function ensureExtra(g: Game) {
-  g.rating = "adult"; g.ageVerified = true; g.use3D = false; // 18+ mặc định; khóa tuyệt đối theo tuổi nhân vật/NPC ở từng hành động
+  if (g.rating !== "safe" && g.rating !== "romance" && g.rating !== "adult") g.rating = "safe";
+  if (typeof g.ageVerified !== "boolean") g.ageVerified = false;
+  g.use3D = false;
+  g.packs ??= [];
+  g.seen ??= [];
+  g.rels ??= [];
+  g.log ??= [];
+  g.flags ??= [];
+  g.assets ??= [];
+  g.pending ??= [];
+  g.memories ??= [];
+  g.habits ??= {};
+  g.inventory ??= [];
+  g.properties ??= [];
   g.visited ??= [`${g.country}:${g.city}`];
   g.streak ??= 0; g.combo ??= 0; g.quest ??= null;
   if (g.phoneYear !== g.year) { g.phoneYear = g.year; g.swipes = 0; g.chats = 0; }
@@ -70,9 +83,9 @@ export function ensureExtra(g: Game) {
   // Khóa gene cho save cũ đúng một lần: người chơi theo seed đời, NPC theo
   // hash tên (đúng mặt họ đang có), họ hàng theo id — từ nay không màn nào
   // tự tính seed khác được nữa.
-  g.appearance.gene ??= g.seed;
-  for (const n of g.rels) n.appearance.gene ??= [...n.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7);
-  for (const p of g.familyTree?.people ?? []) p.appearance.gene ??= [...p.id].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 11);
+  if (g.appearance) g.appearance.gene ??= g.seed;
+  for (const n of g.rels) if (n.appearance) n.appearance.gene ??= [...n.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7);
+  for (const p of g.familyTree?.people ?? []) if (p.appearance) p.appearance.gene ??= [...p.id].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 11);
   const repaired = sanitizeLife(g);
   if (repaired.length) log(g, `Hồ sơ được đưa về đúng vòng đời ${g.age} tuổi: bỏ ${repaired.join("; ")}.`, "year");
   return g;
@@ -90,11 +103,11 @@ export function oncePer(g: Game, key: string) {
     v3 (cooldown từng nút/idempotency/phiếu lương). Dữ liệu bẩn (import tay,
     pack, file sửa) được sửa về trạng thái hợp lệ thay vì crash: số NaN,
     trùng NPC/vé, đồng hồ ngoài năm, ledger thiếu mã. Trả danh sách đã sửa. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
   const g = raw as Game; const notes: string[] = [];
-  if (!g || typeof g !== "object" || !g.name || !g.stats) throw new Error("File lưu không phải một cuộc đời của Một Đời.");
+  if (!g || typeof g !== "object" || !g.name || !g.stats || !g.country) throw new Error("File lưu không phải một cuộc đời của Một Đời.");
   const from = g.saveVersion ?? 0;
   const num = (v: unknown, d: number) => typeof v === "number" && Number.isFinite(v) ? v : d;
   g.age = Math.max(0, Math.min(120, Math.round(num(g.age, 0))));
@@ -104,7 +117,14 @@ export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
   for (const k of Object.keys(g.stats) as (keyof Game["stats"])[]) g.stats[k] = clamp(num(g.stats[k], 50));
   g.rels = Array.isArray(g.rels) ? g.rels : []; g.log = Array.isArray(g.log) ? g.log : [];
   g.flags = Array.isArray(g.flags) ? [...new Set(g.flags)] : [];
-  g.assets = Array.isArray(g.assets) ? g.assets : []; g.pending ??= []; g.memories ??= []; g.habits ??= {};
+  g.assets = Array.isArray(g.assets) ? g.assets : [];
+  g.packs = Array.isArray(g.packs) ? g.packs : [];
+  g.seen = Array.isArray(g.seen) ? g.seen : [];
+  g.inventory = Array.isArray(g.inventory) ? g.inventory : [];
+  g.properties = Array.isArray(g.properties) ? g.properties : [];
+  g.pending = Array.isArray(g.pending) ? g.pending : [];
+  g.memories = Array.isArray(g.memories) ? g.memories : [];
+  g.habits = g.habits && typeof g.habits === "object" ? g.habits : {};
   if (from < 1) { // trước lịch sống: đồng hồ về đầu năm, quota sạch
     g.clock ??= { day: 0, hour: 8, min: 0, sec: 0 }; g.relQuota = undefined; g.energyDay = undefined;
     notes.push("v0→v1: thêm đồng hồ/lịch sống");
@@ -117,6 +137,14 @@ export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
   const seen = new Set<string>(); const relsBefore = g.rels.length;
   g.rels = g.rels.filter(r => r && r.id && r.name && !seen.has(r.id) && (seen.add(r.id), true));
   if (g.rels.length !== relsBefore) notes.push(`bỏ ${relsBefore - g.rels.length} NPC trùng/hỏng`);
+  if (from < 4) {
+    for (const r of g.rels) {
+      if (r.ex && !r.endReason) {
+        r.endReason = /qua đời/i.test(r.note ?? "") ? "deceased" : /ly hôn/i.test(r.note ?? "") ? "divorce" : "breakup";
+      }
+    }
+    notes.push("v3→v4: tách lý do kết thúc quan hệ (chia tay/ly hôn/qua đời)");
+  }
   if (g.tickets) { const ts = new Set<string>(); g.tickets = g.tickets.filter(t => t && t.id && !ts.has(t.id) && (ts.add(t.id), true)); }
   g.ledger = (g.ledger ?? []).filter(r => Number.isFinite(r.delta) && Number.isFinite(r.balance)).slice(-300);
   g.ledger.forEach((r, i) => { r.tx ??= `legacy-${r.year}-${i}`; });
