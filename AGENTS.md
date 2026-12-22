@@ -30,7 +30,12 @@ bun run build
 
 | Kind of code | Location |
 | --- | --- |
-| Game rules | `src/game/`: `engine.ts` (core, aging, save migration), `family.ts`, `schedule.ts`, `mainActions.ts`, `relationshipActions.ts`, `newLife.ts`, `time.ts` |
+| Game types (`Game`, `Npc`, `UpdateFn`) | `src/game/types.ts` |
+| Game rules | `src/game/`, one module per topic, for example `stats.ts` (`applyFx`), `money.ts`, `npc.ts`, `events.ts`, `relationships.ts`, `ageRules.ts`, `mainActions.ts`, `newLife.ts`, `time.ts` |
+| What happens each new year | `src/game/aging/`: `ageUp.ts` calls the steps in order |
+| Family tree, kinship, GEDCOM | `src/game/family/` |
+| Living Diorama rules | `src/game/diorama/` |
+| Save defaults and migration | `src/game/save.ts` |
 | How an action is applied (cooldown, refund, ledger) | `src/game/runUpdate.ts` |
 | Duration, energy, cooldown per action | `src/game/actionMeta.ts` |
 | Story, events, countries, places | `src/data/` (`content.ts`, `contexts.ts`, `storylets.ts`, `beats/`, `geo/`) |
@@ -48,13 +53,15 @@ bun run build
 
 - Do not add game rules or new screens to `src/App.tsx`. It only switches between the menu, create and play screens. Add a new tab in `src/features/play/TabContent.tsx`.
 - Put new game rules in a `.ts` module with no React, DOM or storage access, so tests can call them directly. Components call the rule and show the result.
+- There is no `engine.ts` barrel. Import each name from the module that defines it.
+- The order of the steps in `ageUp()` is part of the rules. Do not reorder them in a refactor.
 - Start a new module instead of growing a file that is already over about 500 lines.
 - Lazy-load new screens, as `src/features/play/lazyScreens.ts` does.
 - Search for an existing helper before writing one.
 
 ## Game state
 
-- In feature screens, change `Game` only through the `update()` prop (`UpdateFn` in `engine.ts`). It clones the state, then handles time, cooldowns, the money ledger and duplicate transactions. Never mutate the `game` prop.
+- In feature screens, change `Game` only through the `update()` prop (`UpdateFn` in `types.ts`). It clones the state, then handles time, cooldowns, the money ledger and duplicate transactions. Never mutate the `game` prop.
 - Give each new action an entry in `ACTIONS` (`actionMeta.ts`) and pass its key as `act`. Pass a stable `tx` for a transaction that must happen only once.
 - Change stats and relationship scores through `applyFx()`, which applies daily caps and difficulty.
 - `update()` refunds a blocked action by matching the Vietnamese text of the returned message (`BLOCKED_MESSAGE` in `runUpdate.ts`). When an action can be refused, make sure its message matches that pattern and that time is refunded.
@@ -62,7 +69,7 @@ bun run build
 ## Randomness
 
 - Do not add `Math.random()` to game rules. Take `rnd: () => number` as a parameter, as `rollOrientation()` does.
-- Create `rnd` with `rng(seed)` from `dioramaCore.ts`. Build the seed from `game.seed` plus something stable, such as the game day and action key, so a reload gives the same result.
+- Create `rnd` with `rng(seed)` from `src/game/random.ts`. Build the seed from `game.seed` plus something stable, such as the game day and action key, so a reload gives the same result.
 - `Math.random()` is fine for purely visual effects.
 
 ## Save compatibility

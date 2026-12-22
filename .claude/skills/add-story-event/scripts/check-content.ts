@@ -3,7 +3,7 @@ import { CONTEXTS } from "../../../../src/data/contexts";
 import { DATING, LIFE, type Scenario } from "../../../../src/data/content";
 import { STORYLETS } from "../../../../src/data/storylets";
 
-// Keep in sync with STAT_KEYS, REL_KEYS and applyFx() in src/game/engine.ts.
+// Keep in sync with STAT_KEYS, REL_KEYS and applyFx() in src/game/stats.ts.
 const FX_KEYS = new Set([
   "happy", "health", "smart", "looks", "stress", "fame", "social",
   "attraction", "trust", "intimacy", "compat", "jealousy", "commit",

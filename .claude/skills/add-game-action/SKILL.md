@@ -12,7 +12,8 @@ An action has three parts: a rule, its timing data, and a button.
 Put it in a `.ts` module with no React, DOM or storage access. It edits the `Game` clone it receives and returns the message shown to the player.
 
 ```ts
-import { applyFx, type Game } from "@/game/engine";
+import { applyFx } from "@/game/stats";
+import type { Game } from "@/game/types";
 
 /** One evening at the pottery class. */
 export function attendPotteryClass(g: Game, rnd: () => number): string {
@@ -32,7 +33,7 @@ export function attendPotteryClass(g: Game, rnd: () => number): string {
   - Stat and relationship values are scaled down (5 becomes 2), reduced on repeats and capped per day.
   - Positive `money` up to 15,000 counts as quick income: it is capped, reduced on repeats, and moves the clock 3 hours.
   - `moneyExact` changes the wallet by exactly that amount. Use it for prices, refunds and announced payouts.
-  - Unknown keys are ignored without an error, so check spelling. Valid keys are `STAT_KEYS` and `REL_KEYS` in `engine.ts`, plus `money` and `moneyExact`.
+  - Unknown keys are ignored without an error, so check spelling. Valid keys are `STAT_KEYS` and `REL_KEYS` in `src/game/stats.ts`, plus `money` and `moneyExact`.
 - Relationship keys work only when you pass the NPC as the third argument.
 
 ## 2. Add timing data
@@ -51,7 +52,7 @@ Use `hours` for something that fits in a day, or `days` for something longer. `c
 onClick={() => update(g => attendPotteryClass(g, rng(seedFor(g))), { act: "pottery-class" })}
 ```
 
-- `rng` is in `dioramaCore.ts`. Build the seed from `g.seed`, `gameDay(g)` and the action key. `seedFor` stands for that helper; reuse one if it exists, otherwise add it next to the rule.
+- `rng` is in `src/game/random.ts`. Build the seed from `g.seed`, `gameDay(g)` and the action key. `seedFor` stands for that helper; reuse one if it exists, otherwise add it next to the rule.
 - If the action can repeat within one day, include a saved counter in the seed. Otherwise every repeat gives the same result.
 - Add `cost: 1` only if the action should use one of the yearly turns.
 - Add a stable `tx` for something that must happen only once, such as claiming a prize.

@@ -32,7 +32,7 @@ Easy to get wrong:
 - Storylet `cooldown` is in years. `monthIn` counts from 0, so January is 0.
 - `memory.kind` of `promise`, `broken` or `debt` brings the event back in a later year. `what` is inserted into a sentence, so write it as a lowercase phrase.
 - `need: "child"` means the player is under 18, not that they have a child. For that, use the storylet condition `hasChild`.
-- Some flags change the game when set, such as `baby`, `married`, `quit` and `divorced`. Check `applyChoice()` in `engine.ts` before choosing a flag name.
+- Some flags change the game when set, such as `baby`, `married`, `quit` and `divorced`. Check `applyChoice()` in `src/game/events.ts` before choosing a flag name.
 - Words in `cat` and `title` such as "casino", "bar" or "công việc" trigger age rules in `eligible()`.
 
 ## 3. Check it

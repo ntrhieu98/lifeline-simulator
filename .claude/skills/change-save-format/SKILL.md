@@ -21,7 +21,7 @@ Players keep their only copy in the browser or an exported file. A save that no 
 
 ## 2. Write the migration step
 
-In `migrateSave()` in `src/game/engine.ts`, add a step after the existing ones. For example, when moving from version 3 to 4:
+In `migrateSave()` in `src/game/save.ts`, add a step after the existing ones. For example, when moving from version 3 to 4:
 
 ```ts
 if (from < 4) {
@@ -36,7 +36,7 @@ if (from < 4) {
 
 ## 3. Check every way in
 
-Saves enter through the menu, file import, checkpoint revert and full backup restore. Each must reach `migrateSave()`; search `src/App.tsx` and `src/features/timeline/Saves.tsx` for it. `serializeGame()` in `localdb.ts` shortens long lists in large saves, so a new list that keeps growing needs a limit.
+Saves enter through the menu, file import, checkpoint revert and full backup restore. Each must reach `migrateSave()`; search `src/features/menu/MainMenu.tsx` and `src/features/timeline/Saves.tsx` for it. `serializeGame()` in `localdb.ts` shortens long lists in large saves, so a new list that keeps growing needs a limit.
 
 ## 4. Test
 
