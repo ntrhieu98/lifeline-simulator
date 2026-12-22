@@ -7,6 +7,8 @@ import { defineConfig, loadEnv } from "vite";
 export default defineConfig(({ mode }) => ({
   base: loadEnv(mode, ".", "").VITE_BASE ?? "/",
   plugins: [react(), tailwindcss()],
+  // Keep in sync with "paths" in tsconfig.json.
+  resolve: { alias: { "@": "/src" } },
   // Game data files Vite does not know by default; they are fetched by URL.
   assetsInclude: ["**/*.geo", "**/*.data"],
   build: {

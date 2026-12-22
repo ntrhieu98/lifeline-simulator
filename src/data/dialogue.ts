@@ -1,0 +1,41 @@
+/** Lượt tương tác có câu hỏi/đáp án: mọi hành động quan trọng đều hỏi trước,
+    NPC phản ứng theo tính cách/ký ức, mỗi đáp án có lợi ích và cái giá. */
+export const TONE_ANSWERS: { id: string; t: string; hint: string; fx: Record<string, number>; reply: string }[] = [
+  { id: "am", t: "Ấm áp, lắng nghe trước", hint: "♥ tin tưởng · chậm", fx: { trust: 5, intimacy: 3, stress: -2 }, reply: "Cảm ơn vì đã thật sự nghe. Ít người làm được vậy." },
+  { id: "hai", t: "Hài hước, phá băng", hint: "✦ sức hút · có thể hụt", fx: { attraction: 5, happy: 3 }, reply: "Haha, được rồi, điểm cộng cho sự duyên dáng." },
+  { id: "thang", t: "Thẳng thắn, rõ ràng", hint: "◆ cam kết · hơi căng", fx: { commit: 5, trust: 3, stress: 3 }, reply: "Thẳng vậy lại dễ. Mình thích biết mình đang ở đâu." },
+  { id: "lang", t: "Lãng mạn, chu đáo", hint: "♥ thân mật · tốn công", fx: { intimacy: 6, attraction: 4, money: -80 }, reply: "…Bạn nhớ cả chi tiết nhỏ đó sao?" },
+  { id: "ranh", t: "Thận trọng, đặt ranh giới", hint: "🛡 an toàn · chậm lại", fx: { trust: 4, jealousy: -4, attraction: -2 }, reply: "Ừ, chậm mà chắc. Mình tôn trọng điều đó." },
+];
+export const NPC_QUESTIONS: Record<string, string> = {
+  chat: "Hôm nay của bạn thế nào — kể thật nhé, đừng kể bản mạng xã hội?",
+  coffee: "Quán này bạn hay tới à? Kể mình một chuyện ít người biết về bạn đi.",
+  date: "Nếu tối nay là một bộ phim, bạn muốn nó thuộc thể loại gì?",
+  gift: "Sao bạn biết mình thích cái này? Bạn để ý mình từ khi nào vậy?",
+  giftItem: "Món này… bạn chọn lâu không? Nó có ý nghĩa gì với bạn?",
+  money: "Bạn chắc chứ? Tiền bạc giữa hai người dễ làm mọi thứ khác đi lắm.",
+  official: "Trước khi trả lời: bạn muốn một mối quan hệ kiểu gì, thật lòng?",
+  live: "Sống chung nghĩa là thấy nhau cả lúc xấu nhất. Bạn sợ điều gì nhất?",
+  propose: "Cả đời là dài lắm. Vì sao là mình, vì sao là bây giờ?",
+  babyPlan: "Một đứa trẻ đổi mọi thứ. Bạn đã nghĩ về tiền, nhà, và những đêm không ngủ chưa?",
+  baby: "Chúng ta sẵn sàng làm cha mẹ theo cách nào?",
+  safeSex: "Mình muốn mọi thứ rõ ràng và an toàn. Bạn thoải mái với điều gì?",
+  pillSex: "Mình đang dùng thuốc đều. Bạn vẫn muốn nói rõ điều gì trước chứ?",
+  riskSex: "Không bảo vệ nghĩa là cả hai cùng chịu hệ quả. Bạn chắc chắn và đồng thuận chứ?",
+  sex: "Chậm thôi nhé — bạn muốn mình biết điều gì trước?",
+  open: "Nếu mở lòng thêm người khác, giới hạn của chúng ta là gì và ai được dừng?",
+  intro: "Gia đình bạn sẽ hỏi mình điều gì đầu tiên, đoán xem?",
+  reconcile: "Điều gì làm bạn đau nhất trong chuyện vừa rồi?",
+  breakup: "Nói thật đi — chúng ta đã hết từ khi nào?",
+  trip: "Chuyến đi này bạn muốn nghỉ ngơi, phiêu lưu, hay trốn cả thế giới?",
+};
+export const FOLLOWUPS = [
+  "Rồi sao nữa? Mình muốn nghe phần thật nhất.",
+  "Điều đó làm bạn sợ điều gì nhất?",
+  "Nếu mình làm bạn thất vọng, bạn muốn mình sửa thế nào?",
+  "Bạn đang cần mình lắng nghe, cho lời khuyên, hay cùng làm gì đó?",
+  "Có điều gì bạn chưa từng nói với ai về chuyện này không?",
+  "Một năm nữa, bạn muốn chúng ta đang ở đâu?",
+  "Tiền bạc, gia đình hay tự do — cái nào đang nặng nhất với bạn?",
+  "Bạn nhớ lần đầu chúng ta gặp nhau thế nào không?",
+];

@@ -8,17 +8,17 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
 
 - **GeoNames** — `src/assets/cities.geo` (237.873 địa danh từ
   cities500 + countryInfo + admin1Codes) và một phần
-  `src/geoCountries.ts` (dân số) dùng dữ liệu của
+  `src/data/geo/geoCountries.ts` (dân số) dùng dữ liệu của
   [GeoNames](https://www.geonames.org/) theo giấy phép
   **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/).
   Nguồn tải: https://download.geonames.org/export/dump/cities500.zip
 - **mledoze/countries** — hồ sơ 250 quốc gia/lãnh thổ trong
-  `src/geoCountries.ts` từ https://github.com/mledoze/countries
+  `src/data/geo/geoCountries.ts` từ https://github.com/mledoze/countries
   (ODbL; kiểm tra lại điều khoản trước khi phát hành thương mại).
 - **World Bank** — GDP PPP/bình quân đầu người (NY.GDP.PCAP.PP.CD)
-  qua API công khai, snapshot 2026-12-21, trong `src/geoCountries.ts`.
+  qua API công khai, snapshot 2026-12-21, trong `src/data/geo/geoCountries.ts`.
 - **Exchange rates** — snapshot từ https://open.er-api.com/v6/latest/USD
-  ngày 2026-12-21, trong `src/geoCountries.ts`.
+  ngày 2026-12-21, trong `src/data/geo/geoCountries.ts`.
 - **NASA Blue Marble** — `src/assets/earth.jpg` (texture địa cầu,
   resize 2048×1024) từ ảnh NASA Blue Marble qua three-globe example
   assets. Ảnh NASA thuộc public domain; xác nhận lại trước khi
