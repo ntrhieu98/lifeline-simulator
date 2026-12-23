@@ -9,8 +9,6 @@ import { countryOf } from "@/game/lookup";
 import { moneyFmt, salaryOf } from "@/game/money";
 import { genNpc } from "@/game/npc";
 import { uid } from "@/game/random";
-import { oncePer } from "@/game/save";
-import { applyFx, fxText } from "@/game/stats";
 import type { Game, UpdateFn } from "@/game/types";
 import { CTX } from "@/components/Character3D";
 import { LIVE } from "@/art/bg";
@@ -179,85 +177,6 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
         </Sheet>
       )}
     </main>
-  );
-}
-
-/* ---------------- Trường học mầm non → tiến sĩ ---------------- */
-const STAGES: [string, number, number, number, string][] = [
-  // bậc, tuổi từ, tuổi đến, edu đạt được (-1 = không đổi), mô tả
-  ["Mầm non", 3, 5, -1, "Chơi, ngủ trưa, học nói và kết bạn đầu tiên"],
-  ["Tiểu học", 6, 10, -1, "Đọc, viết, toán nền, cô giáo chủ nhiệm"],
-  ["THCS", 11, 14, -1, "Môn học tách riêng, thi chuyển cấp"],
-  ["THPT", 15, 17, 1, "Chọn ban, ôn thi tốt nghiệp và đại học"],
-  ["Cao đẳng / nghề", 18, 60, 2, "2–3 năm thực hành, ra nghề sớm, chứng chỉ vào ngành"],
-  ["Đại học", 18, 60, 3, "Cử nhân 4 năm — điều kiện của nhiều nghề chuyên môn"],
-  ["Thạc sĩ", 22, 65, 4, "Chuyên sâu, luận văn, mở cấp quản lý/chuyên khoa"],
-  ["Tiến sĩ", 25, 70, 5, "Nghiên cứu gốc, bảo vệ luận án — học vị cao nhất"],
-];
-export function School({ game, update }: { game: Game; update: UpdateFn }) {
-  const c = countryOf(game.country);
-  return (
-    <section className="mt-4">
-      <h3 className="text-lg font-black">Trường học — mầm non đến tiến sĩ</h3>
-      <p className="pb-2 text-xs text-[var(--dim)]">Bằng cấp hiện tại quyết định nghề nào nhận bạn. Học phí theo quốc gia; điểm trí tuệ cao có học bổng, thiếu tiền có vay học.</p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {STAGES.map(([name, from, to, edu, desc], ix) => {
-          const inAge = game.age >= from && game.age <= to;
-          const needEdu = edu >= 2 ? edu - 1 : 0;
-          const done = edu >= 0 && game.edu >= edu;
-          const fee = edu < 0 ? 0 : costOf(game, [0, 0, 3500, 7000, 12000, 15000][edu] ?? 5000);
-          const scholarship = game.stats.smart >= 75 ? .7 : game.stats.smart >= 60 ? .35 : 0;
-          const pay = Math.round(fee * (1 - scholarship));
-          return (
-            <div key={name} className={`${card} ${inAge ? "border-[var(--accent)]/60" : ""}`}>
-              <b>{ix + 1}. {name}</b> <span className="num text-xs text-[var(--dim)]">{from}–{to} tuổi</span>
-              {done && <span className="ml-2 rounded-full bg-[var(--teal)] px-2 py-0.5 text-[10px] font-black text-black">Đã có bằng</span>}
-              {inAge && !done && <span className="ml-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-black text-black">Đúng tuổi</span>}
-              <p className="pt-1 text-sm text-[var(--dim)]">{desc}</p>
-              {edu >= 2 && <p className="num pt-1 text-xs font-bold">Học phí {moneyFmt(fee, c)}{scholarship ? ` · học bổng ${Math.round(scholarship * 100)}% → đóng ${moneyFmt(pay, c)}` : ""} · cần bậc trước</p>}
-              {inAge && !done && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <button type="button" className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-black" onClick={() => update(g => {
-                    if (edu >= 2 && g.edu < needEdu) return `Chưa đủ bằng bậc trước để vào ${name}.`;
-                    if (edu >= 2) {
-                      // Bằng cấp tốn thời gian thật: 2 kỳ/năm, cao đẳng 5 kỳ,
-                      // đại học 8, thạc sĩ 4, tiến sĩ 8 — không một cú bấm thành tiến sĩ.
-                      const terms = [0, 0, 5, 8, 4, 8][edu] ?? 6;
-                      const termFee = Math.round(pay / terms);
-                      if (!oncePer(g, `edu-term-${g.year}-${g.eduProgress % 2}`) && g.flags.filter(f => f.startsWith(`edu-term-${g.year}-`)).length >= 2)
-                        return "Năm nay đã học đủ 2 kỳ — bằng cấp cần thời gian thật, sang năm học tiếp.";
-                      if (g.eduProgress === 0 && Math.random() >= .55 + g.stats.smart / 250) {
-                        const m = `Thi vào ${name} chưa đậu kỳ này — chưa đóng học phí. Ôn thêm, nâng trí tuệ rồi thi lại.`; applyFx(g, { smart: 2, stress: 2 }); log(g, m); return m;
-                      }
-                      if (g.money < termFee) { g.bank ??= { savings: 0, debt: 0, credit: 650, insured: false, license: false }; g.bank.debt += termFee - Math.max(0, g.money); g.money = Math.min(g.money, 0); }
-                      else g.money -= termFee;
-                      g.eduProgress += 1;
-                      if (g.eduProgress < terms) {
-                        const got = applyFx(g, { smart: 3, stress: 3, social: 1 });
-                        const m = `${name}: xong kỳ ${g.eduProgress}/${terms} (học phí kỳ ${moneyFmt(termFee, c)}${g.money <= 0 ? ", phần thiếu thành vay học" : ""}). Còn ${terms - g.eduProgress} kỳ nữa mới có bằng. ${fxText(got, c, true)}`; log(g, m); return m;
-                      }
-                      g.edu = edu; g.eduProgress = 0;
-                      const got = applyFx(g, { smart: 4, social: 2, happy: 3 });
-                      const m = `Tốt nghiệp ${name} sau ${terms} kỳ học thật! Bằng mới mở thêm nghề chuyên môn. ${fxText(got, c, true)}`; log(g, m, "good"); return m;
-                    }
-                    const got = applyFx(g, { smart: 2, social: 2, happy: 1 });
-                    const m = `Một kỳ ở ${name}: bài kiểm tra, bạn cùng lớp và thầy cô nhớ tên bạn. ${fxText(got, c, true)}`; log(g, m); return m;
-                  }, { act: "school-enroll" })}>{edu >= 2 ? `Thi & học ${name}` : "Đi học kỳ này"}</button>
-                  <button type="button" className="min-h-10 rounded-full bg-white/9 px-3 text-xs font-bold" onClick={() => update(g => {
-                    const teacher = Math.random() >= .75;
-                    const npc = Object.assign(genNpc(g, { age: teacher ? Math.max(24, g.age + 12 + Math.floor(Math.random() * 18)) : Math.max(3, g.age + (Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1)) }),
-                      { contact: true, source: `${name} — ${teacher ? "thầy cô" : "bạn cùng lớp"}`, kind: teacher ? "công việc" as const : "bạn" as const, stage: 1 });
-                    npc.job = teacher ? `Giáo viên ${name.toLowerCase()}` : g.age < 18 ? "Học sinh" : "Sinh viên";
-                    g.rels.push(npc);
-                    const m = teacher ? `${npc.name}, ${npc.job}, nhớ tên bạn và sẵn sàng cố vấn — vai người lớn bảo vệ/chuyên môn, không phải quan hệ lãng mạn.` : `Làm quen ${npc.name} (${npc.age} tuổi, bạn cùng lớp) ở ${name} — đã vào danh bạ.`; log(g, m); return m;
-                  }, { act: "school-people" })}>Gặp bạn học / thầy cô</button>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 

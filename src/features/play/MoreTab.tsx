@@ -148,6 +148,12 @@ export function MoreTab({ game, setGame, setNotice, onMenu, onNew }: {
           className="mt-3 flex min-h-12 w-full items-center justify-between rounded-xl bg-white/6 px-3.5 text-sm font-semibold">
           Chế độ máy yếu (giảm hiệu ứng chuyển động)<span className={game.lowQuality ? "text-[var(--teal)]" : "text-[var(--dim)]"}>{game.lowQuality ? "Bật" : "Tắt"}</span>
         </button>
+        <button type="button" aria-pressed={!!disp.freshStories}
+          onClick={() => setDisplay({ ...disp, freshStories: !disp.freshStories })}
+          className="mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-white/6 px-3.5 py-3 text-left text-sm font-semibold">
+          Giảm lặp chuyện từ các cuộc đời khác đã lưu trên máy
+          <span className={disp.freshStories ? "text-[var(--teal)]" : "text-[var(--dim)]"}>{disp.freshStories ? "Bật" : "Tắt"}</span>
+        </button>
         <div className="mt-4 border-t border-[var(--border)] pt-3" aria-label="Cài đặt hiển thị">
           <p className="pb-2 text-sm font-black">Hiển thị <span className="font-semibold text-[var(--dim)]">— áp ngay, nhớ trên máy này</span></p>
           <div className="grid gap-2.5">

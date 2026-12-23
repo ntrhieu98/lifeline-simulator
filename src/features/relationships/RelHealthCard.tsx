@@ -1,7 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { gameDay } from "@/game/calendar";
-import { log } from "@/game/log";
-import { clamp } from "@/game/stats";
+import { canContact, keepPromise, makePromise, promiseAge } from "@/game/npcMemory";
 import type { Game, Npc, UpdateFn } from "@/game/types";
 import { relHealth } from "./relHealth";
 import { RepairTalk } from "./RepairTalk";
@@ -20,28 +19,26 @@ export function RelHealthCard({ game, r, update, repairOpen, setRepairOpen }: {
       {(r.resentment ?? 0) > 35 && <span className="text-[var(--coral)]"> · giận ngầm {r.resentment}</span>}
       {r.jealousy > 45 && <span className="text-[var(--accent)]"> · ghen {r.jealousy}</span>}</p>
     <p className="pt-1 text-[13px] leading-relaxed text-[#c6cddd]"><b>Bước tiếp theo:</b> {h.next}</p>
-    {r.promise ? (
-      <p className="pt-1.5 text-[13px]"><span className="rounded-full bg-[var(--accent)]/18 px-2.5 py-1 font-bold text-[var(--accent)]">🤝 Đã hứa: {r.promise}</span>{" "}
-        <button type="button" className="min-h-9 rounded-full bg-[var(--teal)] px-3 text-xs font-black text-black"
-          onClick={() => update(g => {
-            const n = g.rels.find(x => x.id === r.id)!; const kept = n.promise; n.promise = undefined; n.promiseDay = undefined;
-            n.trust = clamp(n.trust + 7); n.lastContact = gameDay(g); n.lastMemory = `Bạn giữ lời: ${kept}`;
-            const m = `Bạn giữ lời với ${n.name}: ${kept}. Tin tưởng +7 — người ta nhớ ai giữ lời.`;
-            log(g, m, "love"); return m;
-          }, { act: "rel-promise-keep" })}>Đã giữ lời</button></p>
-    ) : !r.ex && (
-      <p className="flex flex-wrap items-center gap-1.5 pt-1.5">
-        <span className="text-xs font-bold text-[var(--dim)]">Đặt một lời hứa nhỏ:</span>
-        {[`Cafe cuối tuần này`, `Nhắn tin hỏi thăm tuần này`, `Đi ${r.interests?.[0] ?? "dạo"} cùng nhau`].map(t => (
-          <button key={t} type="button" className="min-h-9 rounded-full bg-white/8 px-3 text-xs font-bold"
-            onClick={() => update(g => {
-              const n = g.rels.find(x => x.id === r.id)!; n.promise = t; n.promiseDay = gameDay(g);
-              const m = `Bạn hứa với ${n.name}: ${t}. Lời hứa nằm trên thẻ của họ — giữ lời để tin tưởng tăng, để lâu họ sẽ nhắc.`;
-              log(g, m, "love"); return m;
-            }, { act: "rel-promise" })}>{t}</button>
+    {canContact(r) && (r.promise ? (
+      <div className="mt-3 rounded-xl border border-[var(--border)] p-3">
+        <p className="text-xs font-bold text-[var(--accent)]">
+          {promiseAge(game, r) >= 7 ? "Đang chờ bạn giữ lời" : "Lời hứa"} · {promiseAge(game, r)} ngày
+        </p>
+        <p className="mt-1 break-words font-semibold">{r.promise}</p>
+        <button type="button" className="mt-2 min-h-11 rounded-xl bg-[var(--teal)] px-3 text-sm font-bold text-black"
+          onClick={() => update(g => keepPromise(g, r.id), { act: "rel-promise-keep", repeatKey: `keep:${r.id}` })}>
+          Giữ lời · 1 giờ 30 phút
+        </button>
+      </div>
+    ) : (
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="w-full text-xs font-bold text-[var(--dim)]">Đặt lời hứa · 1 giờ 30 phút</span>
+        {["Cà phê cuối tuần này", "Nhắn tin hỏi thăm tuần này", `Đi ${r.interests?.[0] ?? "dạo"} cùng nhau`].map(t => (
+          <button key={t} type="button" className="min-h-11 rounded-xl bg-white/8 px-3 text-xs font-bold"
+            onClick={() => update(g => makePromise(g, r.id, t), { act: "rel-promise", repeatKey: `promise:${r.id}` })}>{t}</button>
         ))}
-      </p>
-    )}
+      </div>
+    ))}
     <RepairTalk r={r} repairOpen={repairOpen} game={game} setRepairOpen={setRepairOpen} update={update} />
   </div> );
 }

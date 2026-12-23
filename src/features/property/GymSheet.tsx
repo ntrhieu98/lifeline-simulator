@@ -64,9 +64,9 @@ export function GymSheet({ game, update, onClose }: { game: Game; update: Update
           ))}
           <p className="pt-2 text-sm">Đốt khoảng <b className="text-[var(--accent)]">{kcal} kcal</b> · cường độ {Math.round(load / eq.max * 100)}% mức tối đa của máy</p>
         </div>
-        <button type="button" disabled={game.actionsLeft <= 0} onClick={train}
+        <button type="button" onClick={train}
           className="mt-4 min-h-14 w-full rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)] disabled:opacity-40">
-          Tập buổi này (1 lượt)
+          Tập buổi này
         </button>
       </div>
     </Sheet>

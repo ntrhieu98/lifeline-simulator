@@ -12,10 +12,10 @@ export function QuickMoney({ game, workAge, update, D, c }: { game: Game; workAg
   return (
     <section className="mt-5">
       <h3 className="flex items-center gap-2 font-black"><TrendingUp size={18} className="text-[var(--teal)]" /> Kiếm tiền nhanh (không cần đổi nghề)</h3>
-      <p className="text-xs text-[var(--dim)]">Thu nhập biến động, có chi phí ẩn và mệt thật — không phải máy in tiền. Mỗi ca 1 lượt.</p>
+      <p className="text-xs text-[var(--dim)]">Thu nhập biến động, có chi phí ẩn và mệt thật — không phải máy in tiền.</p>
       <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
         {([["Ca shipper giờ cao điểm", "car", 300, { health: -3, stress: 7 }], ["Gia sư buổi tối", "book", 240, { stress: 4, smart: 2 }], ["Live bán hàng 3 giờ", "camera", 380, { stress: 8, fame: 3 }], ["Affiliate: review sản phẩm", "shop", 260, { fame: 3, stress: 4 }], ["Freelance dự án ngắn", "laptop", 520, { stress: 8, smart: 3 }], ["Chụp ảnh sự kiện", "camera", 340, { stress: 5, social: 4 }], ["Phụ quán cuối tuần", "coffee", 180, { health: -2, stress: 5 }], ["Chăm thú cưng nhà giàu", "pet", 160, { happy: 6 }]] as [string, string, number, Record<string, number>][]).map(([t, icon, base, fx]) => (
-          <button key={t} type="button" disabled={game.actionsLeft <= 0} className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left disabled:opacity-40"
+          <button key={t} type="button" className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left disabled:opacity-40"
             onClick={() => update(g => {
               const gross = Math.round(costOf(g, base) * (0.55 + Math.random() * 0.95 + D.luck));
               const hidden = Math.round(gross * 0.16);

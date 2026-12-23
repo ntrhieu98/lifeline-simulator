@@ -1,14 +1,14 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { btn } from "@/components/ui";
-import { CareerTab } from "@/features/career/CareerTab";
 import { Profile } from "@/features/profile/PhoneProfile";
 import { Football, WorkScene } from "@/features/story/Scenes";
 import { Timeline } from "@/features/timeline/Saves";
-import { MapTab } from "@/features/travel/MapTab";
-import { DocumentsTab } from "@/features/travel/Travel";
 import type { Game, UpdateFn } from "@/game/types";
 import { Ledger, WealthForecast } from "./Goals";
 import {
+  MapTab,
+  CareerTab,
+  DocumentsTab,
   Activities,
   AssetsTab,
   Cruise,
@@ -30,11 +30,13 @@ import { TabFallback } from "./TabFallback";
 export function TabContent({ game, setGame, update, setNotice, tab, goTab, placeTarget, doAction, triggerEvent, openNpc, onMenu, onNew }: {
   game: Game; setGame: (g: Game) => void; update: UpdateFn; setNotice: (s: string) => void; tab: string; goTab: (id: string) => void; placeTarget: string | null; doAction: (id: string) => void; triggerEvent: (prefer?: "dating" | "life") => void; openNpc: (id: string) => void; onMenu: () => void; onNew: () => void;
 }) {
+  const [target, setTarget] = useState("");
+  const [practice, setPractice] = useState<{ id: string }>();
   return (
     <>
       <Suspense fallback={<TabFallback />}>
       {tab === "choi" && (
-        <ExploreShell game={game} update={update} doAction={doAction} setNotice={setNotice}
+        <ExploreShell key={placeTarget} game={game} update={update} doAction={doAction} setNotice={setNotice}
           triggerEvent={triggerEvent}
           openNpc={openNpc}
           actions={<MainActions game={game} doAction={doAction} />} goTab={goTab} target={placeTarget} />
@@ -42,12 +44,18 @@ export function TabContent({ game, setGame, update, setNotice, tab, goTab, place
       {tab === "bando" && <MapTab game={game} update={update} setNotice={setNotice} openNpc={openNpc} />}
       {tab === "quanhe" && <RelationsTab game={game} update={update} setNotice={setNotice} openNpc={openNpc} goTab={goTab} doDating={() => doAction("dating")} />}
       {tab === "giapha" && <FamilyTab game={game} update={update} setNotice={setNotice} />}
-      {tab === "nghe" && <><CareerTab game={game} update={update} setNotice={setNotice} goTab={goTab} /><div className="px-4 pb-6"><WorkScene game={game} update={update} /><Football game={game} update={update} /><Payroll game={game} /></div></>}
-      {tab === "kynang" && <><div className="px-4"><School game={game} update={update} /></div><SkillsTab game={game} update={update} /></>}
+      {tab === "nghe" && <><CareerTab onStudy={id => {
+        setTarget(id);
+        setPractice(undefined);
+        goTab("kynang");
+      }} game={game} update={update} setNotice={setNotice} goTab={goTab} /><div className="px-4 pb-6"><WorkScene game={game} update={update} /><Football game={game} update={update} /><Payroll game={game} /></div></>}
+      {tab === "kynang" && <><div className="px-4"><School game={game} update={update}
+        target={target} setTarget={setTarget} train={id => setPractice({ id })} /></div>
+        <SkillsTab game={game} update={update} practice={practice} onFocus={() => setPractice(undefined)} /></>}
       {tab === "shopping" && <Shopping game={game} update={update} setNotice={setNotice} goTab={goTab} />}
       {tab === "bds" && <RealEstate game={game} update={update} />}
       {tab === "profile" && <Profile game={game} goTab={goTab} />}
-      {tab === "lichsu" && <LifeHistory game={game} goTab={goTab} />}
+      {tab === "lichsu" && <LifeHistory game={game} update={update} goTab={goTab} />}
       {tab === "thutuc" && <Procedures game={game} update={update} goTab={goTab} />}
       {tab === "dong-thoi-gian" && <Timeline game={game} setGame={setGame} setNotice={setNotice} />}
       {tab === "taisan" && (

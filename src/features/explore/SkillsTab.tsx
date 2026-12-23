@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GraduationCap } from "lucide-react";
 import { Bar, card, Chips, Locked, Tile } from "@/components/ui";
 import { CAREERS } from "@/data/content";
@@ -26,9 +26,21 @@ const SYNERGY: [string, string, string][] = [
   ["y", "giao-tiep", "Y + giao tiếp: bệnh nhân tin, đồng nghiệp nể"],
 ];
 
-export function SkillsTab({ game, update }: { game: Game; update: UpdateFn }) {
+export function SkillsTab({ game, update, practice, onFocus }: { game: Game; update: UpdateFn; practice?: { id: string }; onFocus: () => void }) {
   const c = countryOf(game.country);
   const [kind, setKind] = useState("Tất cả");
+  useEffect(() => {
+    if (!practice) return;
+    const skill = SKILLS.find(s => s.id === practice.id);
+    if (skill && kind !== "Tất cả" && kind !== skill.kind) {
+      setKind(skill.kind);
+      return;
+    }
+    const entry = document.getElementById(`skill-${practice.id}`);
+    entry?.focus({ preventScroll: true });
+    entry?.scrollIntoView({ block: "center" });
+    onFocus();
+  }, [practice, kind, onFocus]);
   const vals = SKILLS.map(s => ({ s, v: game.skills?.[s.id] ?? 0 })).sort((a, b) => b.v - a.v);
   const top = vals.filter(x => x.v > 0).slice(0, 3);
   const total = vals.reduce((a, x) => a + x.v, 0);
@@ -61,7 +73,7 @@ export function SkillsTab({ game, update }: { game: Game; update: UpdateFn }) {
           const v = game.skills?.[s.id] ?? 0;
           const cost = game.age < 18 ? 0 : costOf(game, s.cost);
           return (
-            <article key={s.id} className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <article key={s.id} id={`skill-${s.id}`} tabIndex={-1} className="focus:outline-2 focus:outline-[var(--teal)] rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-start gap-3">
                 <Tile icon={s.icon} id={s.id} />
                 <div className="min-w-0 flex-1">
@@ -82,7 +94,7 @@ export function SkillsTab({ game, update }: { game: Game; update: UpdateFn }) {
               {game.age < s.minAge
                 ? <div className="pt-2"><Locked text={`Mở từ ${s.minAge} tuổi (hiện ${game.age}).`} /></div>
                 : <div className="mt-3 space-y-2">
-                  <button type="button" disabled={game.actionsLeft <= 0} className="min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-40"
+                  <button type="button" className="min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-40"
                     onClick={() => update(g => {
                       if (g.money < cost) return `Khóa ${s.name} cần ${moneyFmt(cost, c)}.`;
                       g.money -= cost; g.skills ??= {};
@@ -94,9 +106,9 @@ export function SkillsTab({ game, update }: { game: Game; update: UpdateFn }) {
                       const m = `${s.name} tại ${s.where}: ${v} → ${g.skills[s.id]}/100 (${skillLevel(g.skills[s.id]!)})${cost ? `, −${moneyFmt(cost, c)}` : ", gia đình lo học phí"}.`;
                       log(g, m); return m;
                     }, { act: "skill-course", cost: 1 })}>
-                    Học {s.name}{cost ? ` · ${moneyFmt(cost, c)}` : " · gia đình lo"} (1 lượt)</button>
+                    Học {s.name}{cost ? ` · ${moneyFmt(cost, c)}` : " · gia đình lo"}</button>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" disabled={game.actionsLeft <= 0} className="min-h-11 rounded-xl bg-white/9 px-2 text-[13px] font-bold disabled:opacity-40"
+                    <button type="button" className="min-h-11 rounded-xl bg-white/9 px-2 text-[13px] font-bold disabled:opacity-40"
                       onClick={() => update(g => {
                         g.skills ??= {};
                         const cur = g.skills[s.id] ?? 0;
@@ -108,7 +120,7 @@ export function SkillsTab({ game, update }: { game: Game; update: UpdateFn }) {
                         log(g, m); return m;
                       }, { act: "skill-practice", cost: 1 })}>
                       Tự luyện · miễn phí, +1–3</button>
-                    <button type="button" disabled={game.actionsLeft <= 0 || v < 45 || game.age < 16} className="min-h-11 rounded-xl bg-[var(--teal)]/18 px-2 text-[13px] font-black text-[var(--teal)] disabled:opacity-40"
+                    <button type="button" disabled={v < 45 || game.age < 16} className="min-h-11 rounded-xl bg-[var(--teal)]/18 px-2 text-[13px] font-black text-[var(--teal)] disabled:opacity-40"
                       onClick={() => update(g => {
                         const cur = g.skills?.[s.id] ?? 0;
                         if (cur < 45) return `Dạy kèm ${s.name} cần thành thạo ≥45 (hiện ${cur}). Học viên trả tiền cho người giỏi thật.`;

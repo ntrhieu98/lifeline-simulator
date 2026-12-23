@@ -61,7 +61,7 @@ export function LifeGoals({ game, update, goTab }: { game: Game; update: UpdateF
         {!!(game.goalsDone?.length) && <span className="num flex items-center gap-1 rounded-full bg-[var(--accent)]/15 px-2.5 py-1 text-[11px] font-black text-[var(--accent)]"><Trophy size={12} /> {game.goalsDone!.length} mốc đã đạt</span>}
       </div>
       <p className="pt-1 text-xs text-[var(--dim)]">
-        {game.actionsLeft > 0 ? `Còn ${game.actionsLeft} lượt năm ${game.year}. Ba việc đáng làm nhất theo đúng hoàn cảnh của bạn:` : "Hết lượt năm nay — tăng tuổi để mở năm mới, mục tiêu vẫn chờ bạn."}
+        Những mục tiêu phù hợp với hoàn cảnh hiện tại của bạn
       </p>
       <div className="mt-3 space-y-2">
         {shown.map(x => {

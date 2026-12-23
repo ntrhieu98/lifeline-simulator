@@ -128,9 +128,9 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
             <b className="text-sm">{room.name} — trong phòng có:</b>
             <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
               {(ROOM_ITEMS[room.kind] ?? ROOM_ITEMS.laundry!).map(([t, d]) => (
-                <button key={t} type="button" disabled={game.actionsLeft <= 0 || current.id !== home.id} onClick={() => { act(`${t} — ${d.toLowerCase()}`); onClose(); }}
+                <button key={t} type="button" disabled={current.id !== home.id} onClick={() => { act(`${t} — ${d.toLowerCase()}`); onClose(); }}
                   className="rounded-xl bg-white/[.05] px-3 py-2.5 text-left text-[13px] disabled:opacity-55">
-                  <b className="block">{t}</b><span className="text-xs text-[var(--dim)]">{d}{current.id === home.id ? " · bấm để dùng (1 lượt)" : ""}</span>
+                  <b className="block">{t}</b><span className="text-xs text-[var(--dim)]">{d}{current.id === home.id ? " · bấm để dùng" : ""}</span>
                 </button>
               ))}
             </div>
@@ -150,9 +150,9 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
         </div>
         {current.id !== home.id ? (
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" disabled={game.age < 18 || game.actionsLeft <= 0} onClick={() => moveIn(true)}
+            <button type="button" disabled={game.age < 18} onClick={() => moveIn(true)}
               className="min-h-13 rounded-2xl bg-white px-3 font-bold text-black disabled:opacity-40">Thuê {moneyFmt(rent, c)}/tháng</button>
-            <button type="button" disabled={game.age < 18 || game.actionsLeft <= 0 || !price} onClick={() => moveIn(false)}
+            <button type="button" disabled={game.age < 18 || !price} onClick={() => moveIn(false)}
               className="min-h-13 rounded-2xl bg-[var(--accent)] px-3 font-bold text-[var(--on-accent)] disabled:opacity-40">Mua · vay 70%</button>
           </div>
         ) : (

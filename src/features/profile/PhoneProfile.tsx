@@ -68,7 +68,7 @@ export function Profile({ game, goTab }: { game: Game; goTab: (t: string) => voi
         <p className="text-sm text-[#c6cddd]">{DIFFICULTIES[game.difficulty ?? "thuong"].desc}</p>
         <div className="num mt-2 grid grid-cols-2 gap-1.5 text-xs font-semibold sm:grid-cols-4">
           {[["Chi phí sống", `×${D.living}`], ["Lương", `×${D.salary}`], ["Thuế", `${Math.round(D.tax * 100)}%`], ["Giá cả", `×${D.price}`],
-            ["Sa thải", `×${D.layoff}`], ["Bệnh tật", `×${D.disease}`], ["Quan hệ nguội", `×${D.relDecay}`], ["Lượt/năm", String(D.actions)]].map(([k, v]) => (
+            ["Sa thải", `×${D.layoff}`], ["Bệnh tật", `×${D.disease}`], ["Quan hệ nguội", `×${D.relDecay}`]].map(([k, v]) => (
             <span key={k} className="rounded-xl bg-white/6 px-2.5 py-2">{k} <b className="text-[var(--accent)]">{v}</b></span>))}
         </div>
       </section>
@@ -251,7 +251,7 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
                     <PlayerPortrait appearance={game.appearance} age={game.age} female={game.female} seed={game.seed} size={54} custom={game.avatar || undefined} />
                     <div><b>{game.name}</b><p className="num text-xs text-[var(--dim)]">{(game.social?.followers ?? ri(200, 900)).toLocaleString("vi-VN")} người theo dõi · {game.social?.posts ?? 0} bài · danh tiếng {game.stats.fame}</p></div>
                   </div>
-                  <button type="button" disabled={game.actionsLeft <= 0} className={`${btn} mt-4 bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40`}
+                  <button type="button" className={`${btn} mt-4 bg-[var(--accent)] text-[var(--on-accent)] disabled:opacity-40`}
                     onClick={() => update(g => {
                       g.social ??= { followers: 420, posts: 0, unread: 0, chats: [] };
                       const viral = Math.random() < 0.14 + g.stats.fame / 500 + diffOf(g).luck;
@@ -260,7 +260,7 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
                       applyFx(g, viral ? { fame: 9, happy: 9, money: ri(300, 2400), stress: 5 } : { fame: 2, happy: 4, stress: 2 });
                       const m = viral ? `Bài đăng viral! +${gain.toLocaleString("vi-VN")} follower, nhãn hàng bắt đầu nhắn tin.` : `Đăng một khoảnh khắc thật ở ${g.city}: +${gain} follower. Chậm mà thật.`;
                       log(g, m); return m;
-                    }, { act: "post", cost: 1 })}>Đăng bài / video (1 lượt)</button>
+                    }, { act: "post", cost: 1 })}>Đăng bài / video</button>
                   <div className="mt-4 space-y-2.5">
                     {game.log.slice(0, 5).map((l, i) => (
                       <article key={i} className="rounded-3xl bg-[var(--surface)] p-3.5">
@@ -292,7 +292,7 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
               )}
               {app === "lich" && (
                 <div className="space-y-2 text-sm">
-                  {[["Sinh nhật", game.birthInfo?.date ?? ""], ["Lượt hành động năm nay", `${game.actionsLeft}`],
+                  {[["Sinh nhật", game.birthInfo?.date ?? ""],
                     ["Bệnh cần khám", game.medical?.conditions?.map(x => x.name).join(", ") || "Không"],
                     ["Passport hết hạn", game.docs?.passport ? String(game.docs.passport.expires) : "Chưa có passport"],
                     ["Vé sắp đi", (game.tickets ?? []).filter(t => !t.used).map(t => t.to).join(", ") || "Không"],

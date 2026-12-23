@@ -4,6 +4,7 @@ import { settleCareer, settleLivingCosts } from "../src/game/aging/income";
 import { checkMortality } from "../src/game/aging/mortality";
 import { continueAsHeir } from "../src/game/heirs";
 import { performRelationshipAction } from "../src/game/relationshipActions";
+import { saveWeek } from "@/game/routines";
 import { runUpdate } from "../src/game/runUpdate";
 import { addNpc, makeLife } from "./helpers/life";
 
@@ -27,9 +28,25 @@ test("continueAsHeir resets personal state while keeping lineage state", () => {
     ],
   };
 
-  continueAsHeir(g, g.familyTree.people[1]!);
+  g.skills = { music: 90 };
+  g.certs = ["cert"];
+  g.avatar = "parent-portrait";
+  g.visited = ["JP:Tokyo"];
+  g.tickets = [{ id: "ticket", to: "Tokyo", country: "JP", mode: "flight", price: 500, year: g.year, detail: "" }];
+  const heir = g.familyTree.people[1];
+  if (!heir) throw new Error("Expected a child");
+  expect(saveWeek(g, Array.from({ length: 7 }, () => "family" as const), 20).ok).toBe(true);
+  continueAsHeir(g, heir);
+  expect(g.weeklyPlan).toBeUndefined();
 
   expect(g.name).toBe("Con");
+  expect(g.traits).toEqual(heir.traits);
+  expect(g.avatar).toBe("");
+  expect(g.birthInfo).toBeUndefined();
+  expect(g.skills).toEqual({});
+  expect(g.certs).toEqual([]);
+  expect(g.visited).toEqual(["VN:Hà Nội"]);
+  expect(g.tickets).toEqual([]);
   expect(g.flags).toEqual([]);
   expect(g.medical).toBeUndefined();
   expect(g.crime).toBeUndefined();

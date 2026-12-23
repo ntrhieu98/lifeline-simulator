@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { Sheet } from "@/components/ui";
 import { gameDay } from "@/game/calendar";
 import { log } from "@/game/log";
+import { hasNpcPartner } from "@/game/npcFamilies";
 import { pick } from "@/game/random";
 import { applyFx } from "@/game/stats";
 import type { Game, Npc, UpdateFn } from "@/game/types";
@@ -35,7 +36,7 @@ export function ChatSheet({ chatNpc, setChatId, game, adultOk, update }: {
           ["Hài hước nhẹ", "Một câu đùa vừa đủ, không cố quá.", pick(["😂 Được đó. Bạn ngoài đời cũng vậy hả?", "Thôi được, bạn thắng vòng mở đầu."]), { attraction: 8, trust: 3 }],
           ["Mời cafe cuối tuần", `Cuối tuần này cafe ở ${game.city} không? Quán yên, mình biết chỗ hay.`, pick(["Được! Thứ Bảy nhé. Đừng đến trễ đó.", "Tuần này mình bận, tuần sau thì ok. Nhắc mình nhé?"]), { attraction: 7, trust: 7 }],
           ...(chatNpc.oneNight ? [["Sáng hôm sau: nhắn tử tế", "Tối qua vui thật. Bạn về nhà ổn chứ? Mình muốn gặp lại — lần này là cafe ban ngày.", pick(["Mình cũng nghĩ vậy đó. Cafe nhé, lần này nói chuyện thật.", "Cảm ơn bạn đã tử tế. Mình cần chút thời gian, nhưng đừng biến mất."]), { trust: 10, intimacy: 5 }] as [string, string, string, Record<string, number>]] : []),
-          ...(adultOk && chatNpc.age >= 18 && chatNpc.intimacy > 35 ? [["Thả thính 18+ (đồng thuận)", "Mình nghĩ về bạn hơi nhiều tối nay…", pick(["Vậy thì đừng chỉ nghĩ. Cuối tuần này nhé? 🌙", "Hư đó. Nhưng mình thích sự thẳng thắn này."]), { attraction: 9, intimacy: 8 }] as [string, string, string, Record<string, number>]] : []),
+          ...(adultOk && !hasNpcPartner(game, chatNpc.id) && chatNpc.age >= 18 && chatNpc.intimacy > 35 ? [["Thả thính 18+ (đồng thuận)", "Mình nghĩ về bạn hơi nhiều tối nay…", pick(["Vậy thì đừng chỉ nghĩ. Cuối tuần này nhé? 🌙", "Hư đó. Nhưng mình thích sự thẳng thắn này."]), { attraction: 9, intimacy: 8 }] as [string, string, string, Record<string, number>]] : []),
           ...(chatNpc.lastMemory ? [["Nhắc lại ký ức chung", `Mình vẫn nhớ ${chatNpc.lastMemory}. Hôm đó vui thật.`, pick(["Bạn nhớ cả chuyện đó sao? …Mình cũng vậy.", "Đó là một trong những ngày mình thích nhất đó."]), { trust: 8, intimacy: 5 }] as [string, string, string, Record<string, number>]] : []),
           ...(chatNpc.goal ? [["Hỏi về mục tiêu của họ", `Dạo này chuyện “${chatNpc.goal}” tới đâu rồi? Mình cổ vũ thật lòng đó.`, pick(["Cảm ơn bạn đã nhớ. Đang tiến triển, chậm mà chắc.", "Bạn là người hiếm hoi hỏi mà không phán xét."]), { trust: 8, attraction: 4 }] as [string, string, string, Record<string, number>]] : []),
           ...(chatNpc.promise ? [["Chốt lời hứa đã đặt", `Về lời hứa “${chatNpc.promise}” — mình chốt lịch cụ thể nhé, không để trôi nữa.`, pick(["Ừ, chốt đi. Mình thích người nói là làm.", "Được. Lần này mình tin bạn đó."]), { trust: 7 }] as [string, string, string, Record<string, number>]] : []),

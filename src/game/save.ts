@@ -1,3 +1,11 @@
+import { restorePastimes } from "./pastimes";
+import { restoreLegacy } from "./legacyAlbum";
+import { restoreBudget, trimLedger } from "./monthlyBudget";
+import { restoreSpecialization } from "./careerTasks";
+import { restoreNpcFamilies } from "./npcFamilies";
+import { initialNpcLife, restoreNpcLife } from "./npcLife";
+import { restoreBusiness } from "./business";
+import { emptyPlan, restorePlan } from "./weeklyPlan";
 import { generateFamily } from "@/game/family/generate";
 import { ageRulesOf } from "./ageRules";
 import { log } from "./log";
@@ -66,13 +74,27 @@ export function ensureExtra(g: Game) {
   g.use3D = false;
   g.packs ??= [];
   g.seen ??= [];
+  g.eduProgress ??= 0;
+  if (g.career) g.career.specialization ??= { progress: {} };
+  g.recentStories ??= [];
   g.rels ??= [];
+  g.npcFamilies ??= [];
+  for (const n of g.rels) n.life ??= initialNpcLife(n);
   g.log ??= [];
   g.flags ??= [];
   g.assets ??= [];
   g.pending ??= [];
   g.memories ??= [];
   g.habits ??= {};
+  g.archivedMonths ??= [];
+  g.payrollHistory ??= [];
+  g.pastimes ??= {};
+  g.album ??= [];
+  g.generation ??= 1;
+  g.challenge ??= null;
+  g.venture ??= null;
+  g.business ??= null;
+  g.weeklyPlan ??= emptyPlan(g);
   g.inventory ??= [];
   g.properties ??= [];
   g.visited ??= [`${g.country}:${g.city}`];
@@ -112,18 +134,25 @@ export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
   const num = (v: unknown, d: number) => typeof v === "number" && Number.isFinite(v) ? v : d;
   g.age = Math.max(0, Math.min(120, Math.round(num(g.age, 0))));
   g.year = Math.round(num(g.year, 2026)); g.money = Math.round(num(g.money, 0));
-  g.actionsLeft = Math.max(0, Math.round(num(g.actionsLeft, 12)));
   g.children = Math.max(0, Math.round(num(g.children, 0)));
   for (const k of Object.keys(g.stats) as (keyof Game["stats"])[]) g.stats[k] = clamp(num(g.stats[k], 50));
   g.rels = Array.isArray(g.rels) ? g.rels : []; g.log = Array.isArray(g.log) ? g.log : [];
   g.flags = Array.isArray(g.flags) ? [...new Set(g.flags)] : [];
   g.assets = Array.isArray(g.assets) ? g.assets : [];
   g.packs = Array.isArray(g.packs) ? g.packs : [];
+  g.recentStories = Array.isArray(g.recentStories)
+    ? g.recentStories.filter(x => x && typeof x.id === "string" && typeof x.cat === "string" && Number.isInteger(x.day)).slice(-90)
+    : [];
   g.seen = Array.isArray(g.seen) ? g.seen : [];
   g.inventory = Array.isArray(g.inventory) ? g.inventory : [];
   g.properties = Array.isArray(g.properties) ? g.properties : [];
   g.pending = Array.isArray(g.pending) ? g.pending : [];
   g.memories = Array.isArray(g.memories) ? g.memories : [];
+  for (const memory of g.memories) {
+    if (!memory || memory.arc) continue;
+    if (memory.who === "Cô hàng xóm" && memory.what === "bát chè đậu xanh tối muộn") memory.arc = "neighbor";
+    if (memory.who === "Học sinh học bổng" && memory.what === "lá thư tay đầu tiên") memory.arc = "scholarship";
+  }
   g.habits = g.habits && typeof g.habits === "object" ? g.habits : {};
   if (from < 1) { // trước lịch sống: đồng hồ về đầu năm, quota sạch
     g.clock ??= { day: 0, hour: 8, min: 0, sec: 0 }; g.relQuota = undefined; g.energyDay = undefined;
@@ -136,6 +165,7 @@ export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
   g.clock = { day: Math.max(0, Math.min(364, Math.round(num(c.day, 0)))), hour: Math.max(0, Math.min(23, Math.round(num(c.hour, 8)))), min: Math.max(0, Math.min(59, Math.round(num(c.min, 0)))), sec: 0 };
   const seen = new Set<string>(); const relsBefore = g.rels.length;
   g.rels = g.rels.filter(r => r && r.id && r.name && !seen.has(r.id) && (seen.add(r.id), true));
+  for (const n of g.rels) restoreNpcLife(n);
   if (g.rels.length !== relsBefore) notes.push(`bỏ ${relsBefore - g.rels.length} NPC trùng/hỏng`);
   if (from < 4) {
     for (const r of g.rels) {
@@ -146,11 +176,19 @@ export function migrateSave(raw: unknown): { game: Game; notes: string[] } {
     notes.push("v3→v4: tách lý do kết thúc quan hệ (chia tay/ly hôn/qua đời)");
   }
   if (g.tickets) { const ts = new Set<string>(); g.tickets = g.tickets.filter(t => t && t.id && !ts.has(t.id) && (ts.add(t.id), true)); }
-  g.ledger = (g.ledger ?? []).filter(r => Number.isFinite(r.delta) && Number.isFinite(r.balance)).slice(-300);
+  g.ledger = Array.isArray(g.ledger) ? g.ledger.filter(r => r && Number.isFinite(r.delta) && Number.isFinite(r.balance)) : [];
   g.ledger.forEach((r, i) => { r.tx ??= `legacy-${r.year}-${i}`; });
   g.actCd = Object.fromEntries(Object.entries(g.actCd ?? {}).filter(([, v]) => Number.isFinite(v)));
   g.txDone = [...new Set(g.txDone ?? [])].slice(-400);
   if (g.bank) { g.bank.debt = Math.max(0, Math.round(num(g.bank.debt, 0))); g.bank.savings = Math.max(0, Math.round(num(g.bank.savings, 0))); }
+  restoreNpcFamilies(g);
+  restoreSpecialization(g);
+  restorePastimes(g);
+  restoreLegacy(g);
+  restoreBudget(g);
+  trimLedger(g);
+  g.business = restoreBusiness(g);
+  g.weeklyPlan = restorePlan(g);
   g.saveVersion = SAVE_VERSION;
   ensureExtra(g);
   return { game: g, notes };

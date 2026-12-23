@@ -14,7 +14,8 @@ import { pick, ri } from "@/game/random";
 import { applyFx, clamp } from "@/game/stats";
 import type { Game, UpdateFn } from "@/game/types";
 import { nameFor } from "@/game/family/heritage";
-import { skillOf, xpNeed } from "@/data/lifeData";
+import { promotionStatus } from "@/game/promotion";
+import { skillOf } from "@/data/lifeData";
 import { Bar, Chips, Sheet, btn, card } from "@/components/ui";
 
 export const profileScore = (g: Game, j: Career) => {
@@ -196,12 +197,11 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
         <button type="button" disabled={kpi < 20} className={`${btn} mt-3 bg-white text-black disabled:opacity-40`}
           onClick={() => update(g => {
             if (!g.career) return;
-            const rival = Math.max(...(g.company?.staff.filter(s => s.level === g.career!.level).map(s => s.perf) ?? [55]), 50);
-            const total = Math.round((g.career.kpi ?? 0) * 0.6 + g.career.perf * 0.4);
+            const review = promotionStatus(g);
+            if (!review) return;
+            const { rival, total, skillNeed, skillHave } = review;
             let m = "";
-            const skillNeed = job.skill ? 30 + g.career.level * 10 : 0;
-            const skillHave = job.skill ? (g.skills?.[job.skill] ?? 0) : 99;
-            if (total >= 76 && (g.career.xp ?? 0) >= xpNeed(g.career.level) * 0.6 && g.career.level < 5 && total >= rival - 6 && skillHave >= skillNeed) {
+            if (review.reviewReady) {
               g.career.level += 1; g.career.xp = 0; g.career.pip = false;
               const bonus = Math.round(salaryOf(g) * 0.16); g.money += bonus;
               m = `🏆 Đánh giá ${total}/100, thắng cạnh tranh đồng cấp (đối thủ mạnh nhất ${rival}): THĂNG CHỨC ${LEVELS[g.career.level]}, thưởng ${moneyFmt(bonus, c)}, lương mới ${moneyFmt(salaryOf(g), c)}/năm.`;
@@ -230,7 +230,7 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
         <h3 className="flex items-center gap-2 font-black"><Clapperboard size={18} className="text-[var(--coral)]" /> {job.id === "actor" ? "Casting & phim" : job.id === "singer" ? "Album & show" : "Dự án lớn"}</h3>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {offers.map(([name, d]) => (
-            <button key={name} type="button" disabled={game.actionsLeft <= 0 || done.has(name)}
+            <button key={name} type="button" disabled={done.has(name)}
               className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left disabled:opacity-45"
               onClick={() => update(g => {
                 if (!g.career) return;
@@ -248,7 +248,7 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
                 log(g, m, "year"); return m;
               }, { act: "job-project", cost: 1 })}>
               <b className="text-sm">{name}{done.has(name) ? " ✓" : ""}</b>
-              <span className="block text-xs text-[var(--dim)]">{d} · 1 lượt · KPI/XP/danh tiếng theo kỹ năng thật</span>
+              <span className="block text-xs text-[var(--dim)]">{d} · KPI/XP/danh tiếng theo kỹ năng thật</span>
             </button>
           ))}
         </div>
@@ -292,7 +292,7 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
               ["Cà phê, xây quan hệ", `“Ở công ty này, người ta thăng chức bằng việc và bằng người tin mình.”`, { social: 8, happy: 5 }, 4, 14],
               ["Hợp tác dự án chung", `“Chia việc rõ nhé. Tôi ghét mập mờ, quý người đúng hẹn.”`, { stress: 6 }, 14, 10],
               ["Cạnh tranh lành mạnh vị trí trên", `“Vị trí đó tôi cũng muốn. Để KPI nói chuyện.”`, { stress: 8 }, 8, -6]] as [string, string, Record<string, number>, number, number][]).map(([t, line, fx, xp, rel]) => (
-              <button key={t} type="button" disabled={game.actionsLeft <= 0} className="min-h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-left text-sm font-bold disabled:opacity-40"
+              <button key={t} type="button" className="min-h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-left text-sm font-bold disabled:opacity-40"
                 onClick={() => { setSel(null); update(g => {
                   const s = g.company!.staff.find(x => x.name === person.name)!; s.rel = clamp(s.rel + rel);
                   if (g.career) { g.career.xp = (g.career.xp ?? 0) + xp; g.career.kpi = clamp((g.career.kpi ?? 0) + Math.round(xp / 2)); }

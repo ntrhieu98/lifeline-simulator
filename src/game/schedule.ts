@@ -5,16 +5,21 @@
 // ấy tự dời sang khe rảnh đầu tiên của ngày hôm sau — không ai sống
 // 30 tiếng một ngày, và nhảy thời gian không nhân bản được một ngày.
 import { CAREERS } from "@/data/content";
-import type { Game } from "./types";
+import { HABITS } from "./weeklyPlan";
+import type { Game, Habit } from "./types";
 
-export interface Block { from: number; to: number; label: string; kind: "ngủ" | "học" | "làm" | "nhà" | "rảnh" }
+export interface Block { from: number; to: number; label: string; habit?: Habit; kind: "ngủ" | "học" | "làm" | "nhà" | "rảnh" }
 const B = (from: number, to: number, label: string, kind: Block["kind"]): Block => ({ from, to, label, kind });
 
 export const weekdayOf = (g: Game, day: number) => new Date(Date.UTC(g.year, 0, 1) + day * 86400000).getUTCDay();
-export const fmtHour = (h: number) => `${String(Math.floor(h) % 24).padStart(2, "0")}:${h % 1 >= .5 ? "30" : "00"}`;
+export function fmtHour(hour: number): string {
+  const minutes = Math.round(hour * 60);
+  const hh = Math.floor(minutes / 60) % 24;
+  return `${String(hh).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
 
 /** Một ngày thật của nhân vật: routine chiếm 80–92%, rảnh là của người chơi. */
-export function routineFor(g: Game, day = g.clock?.day ?? 0): Block[] {
+function fixedBlocks(g: Game, day: number): Block[] {
   const wd = weekdayOf(g, day), weekend = wd === 0 || wd === 6, a = g.age;
   const kids = g.children > 0 && a >= 18;
   const blocks: Block[] = [];
@@ -68,8 +73,27 @@ export function routineFor(g: Game, day = g.clock?.day ?? 0): Block[] {
   return blocks.filter(x => x.to > x.from).sort((x, y) => x.from - y.from);
 }
 
-export const freeHoursOf = (g: Game, day = g.clock?.day ?? 0) =>
-  routineFor(g, day).filter(x => x.kind === "rảnh").reduce((s, x) => s + x.to - x.from, 0);
+export function routineFor(g: Game, day = g.clock?.day ?? 0): Block[] {
+  const blocks = fixedBlocks(g, day);
+  const id = g.weeklyPlan?.week[weekdayOf(g, day)];
+  if (!id || g.age < HABITS[id].minAge || (g.crime?.prisonYears ?? 0) > 0) return blocks;
+  const index = blocks.findIndex(block => block.kind === "rảnh" && block.to - block.from >= 1);
+  const free = blocks[index];
+  if (!free) return blocks;
+  const end = free.from + 1;
+  const reserved: Block = { from: free.from, to: end, label: HABITS[id].label, kind: "nhà", habit: id };
+  blocks.splice(index, 1, reserved);
+  if (end < free.to) blocks.splice(index + 1, 0, { ...free, from: end });
+  return blocks;
+}
+
+export function freeHoursOf(g: Game, day = g.clock?.day ?? 0, from = 0) {
+  return routineFor(g, day).reduce((total, block) => {
+    if (block.kind !== "rảnh") return total;
+    return total + Math.max(0, block.to - Math.max(from, block.from));
+  }, 0);
+}
+
 export const blockAt = (g: Game, hour: number, day = g.clock?.day ?? 0) =>
   routineFor(g, day).find(x => hour >= x.from && hour < x.to);
 
@@ -78,39 +102,52 @@ export const maxEnergy = (g: Game) => Math.max(35, Math.min(110,
   78 + (g.age >= 18 && g.age < 40 ? 14 : g.age >= 62 ? -18 : g.age < 12 ? -6 : 0)
   + Math.round((g.stats.health - 60) / 4) - Math.round(Math.max(0, g.stats.stress - 55) / 3)
   - (g.medical?.conditions?.reduce((s, x) => s + x.sev * 5, 0) ?? 0) - (g.pregnancy ? 12 : 0)));
-export const energyOf = (g: Game) => {
-  const day = g.clock?.day ?? 0;
+export const energyOf = (g: Game, day = g.clock?.day ?? 0) => {
   return { max: maxEnergy(g), used: g.energyDay?.day === day ? g.energyDay.used : 0,
     hours: g.energyDay?.day === day ? g.energyDay.hours : 0 };
 };
 
-/** Chen một hành động vào đời thật: đang giờ học/làm thì chờ tan ca,
-    hết giờ rảnh/kiệt sức thì dời sang ngày mai. Trả ghi chú nếu bị dời. */
-export function spendTime(g: Game, hours = 1.5, energyMul = 1): string {
-  const c = g.clock ?? { day: 0, hour: 8, min: 0, sec: 0 };
-  let day = c.day, now = c.hour + (c.min ?? 0) / 60, note = "";
-  const cost = Math.round(hours * 9 * energyMul); // gym vắt sức gấp đôi ngồi cafe cùng độ dài
-  for (let hop = 0; hop < 4; hop++) {
-    const free = routineFor(g, day).filter(x => x.kind === "rảnh");
-    const used = g.energyDay?.day === day ? g.energyDay.used : 0;
-    const tired = used + cost > maxEnergy(g);
-    const slot = free.find(x => Math.max(now, x.from) + hours <= x.to + .01);
-    if (slot && !tired) {
-      const start = Math.max(now, slot.from);
-      if (start > now + .6 && hop === 0) note = ` (chờ tới giờ rảnh ${fmtHour(start)} mới làm được — trước đó là ${blockAt(g, now, day)?.label.toLowerCase() ?? "lịch cố định"})`;
-      const end = start + hours;
-      g.clock = { day, hour: Math.min(23, Math.floor(end)), min: Math.round((end % 1) * 60) % 60, sec: 0 };
-      g.energyDay = { day, used: used + cost, hours: (g.energyDay?.day === day ? g.energyDay.hours : 0) + hours };
-      return note;
-    }
-    if (day >= 364) { // hết năm: không dời qua sinh nhật, việc nén vào tối cuối năm
-      g.clock = { day: 364, hour: 20, min: 0, sec: 0 };
-      return " (cuối năm rồi — bấm Tăng tuổi khi sẵn sàng)";
-    }
-    day += 1; now = 0;
-    note = tired ? " (kiệt sức hôm nay — ngủ một giấc, mai làm tiếp)" : " (hôm nay hết giờ rảnh — dời sang ngày mai)";
+/** Search a full weekly cycle before refusing an activity that cannot fit. */
+export function spendTime(g: Game, hours = 1.5, energyMul = 1) {
+  const clock = g.clock ?? { day: 0, hour: 8, min: 0, sec: 0 };
+  const minutes = Math.ceil(hours * 60);
+  const cost = Math.round(hours * 9 * energyMul);
+  if (cost > maxEnergy(g)) {
+    return { ok: false, msg: `Không đủ năng lượng cho hoạt động này. Bạn cần ${cost} điểm.` };
   }
-  return note;
+  const lastDay = Math.min(364, clock.day + 7);
+  for (let day = clock.day; day <= lastDay; day++) {
+    const energy = energyOf(g, day);
+    const blocks = routineFor(g, day);
+    const id = blocks.find(block => block.habit)?.habit;
+    const reserved = id && (g.weeklyPlan?.through ?? 0) < g.year * 365 + day ? HABITS[id].energy : 0;
+    if (energy.used + cost + reserved > energy.max) continue;
+    const now = day === clock.day ? clock.hour * 60 + (clock.min ?? 0) + (clock.sec ? 1 : 0) : 0;
+    const slots = blocks
+      .filter(block => block.kind === "rảnh" && block.to * 60 > now)
+      .map(block => ({ start: Math.max(now, block.from * 60), end: block.to * 60 }));
+    // Prefer one uninterrupted session. Longer activities can span a meal break.
+    const whole = slots.find(slot => slot.end - slot.start >= minutes);
+    let remaining = minutes;
+    for (const slot of whole ? [whole] : slots) {
+      const available = slot.end - slot.start;
+      if (remaining > available) {
+        remaining -= available;
+        continue;
+      }
+      const end = slot.start + remaining;
+      g.clock = { day, hour: Math.floor(end / 60), min: end % 60, sec: 0 };
+      g.energyDay = { day, used: energy.used + cost, hours: energy.hours + hours };
+      const delay = day - clock.day;
+      const msg = delay > 0 ? ` (Xếp vào giờ rảnh sau ${delay} ngày, kết thúc lúc ${fmtHour(end / 60)}.)`
+        : !whole ? " (Chia hoạt động thành các khoảng rảnh trong ngày.)"
+        : slot.start > now ? ` (Bắt đầu lúc ${fmtHour(slot.start / 60)} khi bạn rảnh.)` : "";
+      return { ok: true, msg };
+    }
+  }
+  const msg = lastDay === 364 ? "Không đủ giờ rảnh trước cuối năm. Hãy tăng tuổi để sang năm mới."
+    : "Không đủ giờ rảnh trong tuần tới. Hãy chọn hoạt động ngắn hơn.";
+  return { ok: false, msg };
 }
 
 /** Mốc không được tua qua trong năm này: [ngày trong năm, lý do].

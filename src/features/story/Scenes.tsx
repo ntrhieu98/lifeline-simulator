@@ -6,6 +6,10 @@ import { useState } from "react";
 import { gameDay } from "@/game/calendar";
 import { log } from "@/game/log";
 import { careerOf, countryOf } from "@/game/lookup";
+import { familyOfNpc, otherParent } from "@/game/npcFamilies";
+import { isDeceasedRel } from "@/game/relationships";
+import { activePeer, initialNpcLife } from "@/game/npcLife";
+import { moneyFmt } from "@/game/money";
 import { oncePer } from "@/game/save";
 import { applyFx, clamp, fxText } from "@/game/stats";
 import type { Game, Npc, UpdateFn } from "@/game/types";
@@ -216,38 +220,98 @@ export function Football({ game, update }: { game: Game; update: UpdateFn }) {
   );
 }
 
-/** Hồ sơ đời sống NPC tất định theo tên: nghề/thu nhập/follower/tài sản/nợ/
-    gia đình/lịch sống/ranh giới — cùng người thì cùng hồ sơ mọi surface. */
 export function NpcLife({ game, npc }: { game: Game; npc: Npc }) {
   let h = [...npc.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7) >>> 0;
   const r = (n: number) => { h = (h * 1664525 + 1013904223) >>> 0; return h % n; };
   const c = countryOf(npc.country);
   const famous = /influencer|tiktoker|model|người mẫu|diễn viên|ca sĩ|cầu thủ|creator|streamer|esports/i.test(npc.job);
-  const income = Math.round((9000 + r(90) * 1400 + (famous ? r(40) * 9000 : 0) + Math.max(0, npc.age - 22) * 900) * Math.pow(c.cost, .7));
+  const life = npc.life ?? initialNpcLife(npc);
+  const household = familyOfNpc(game, npc.id);
+  const partner = household && game.rels.find(n => n.id === otherParent(household, npc.id));
+  const source = household?.moveRumor && game.rels.find(n => n.id === household.moveRumor?.sourceId && !n.blocked);
+  const peer = activePeer(game, npc);
+  const relation = life.peer?.status === "partners" ? "Cộng tác" : life.peer?.status === "conflict" ? "Bất hòa" : "Bạn bè";
+  const income = life.income;
+  // Keep the legacy name-based biography stable after replacing estimated pay.
+  r(90);
+  if (famous) r(40);
   const followers = famous ? (20 + r(4800)) * 1000 : (200 + r(8000));
   const homes = ["thuê căn hộ nhỏ", "thuê chung cư trung tâm", "ở cùng gia đình", "căn hộ trả góp", "nhà riêng", "penthouse thuê dài hạn"];
   const vehicles = ["xe máy phổ thông", "xe tay ga cao cấp", "ô tô hạng B trả góp", "SUV", "không xe, đi metro/gọi xe", "xe thể thao (nợ cũng thể thao)"];
   const fams = ["cha mẹ giáo viên, một em gái", "gia đình lao động, tự lập sớm", "nhà có doanh nghiệp nhỏ", "cha mẹ ly hôn, thân với mẹ", "con một, được đầu tư học hành", "gia đình đông anh em ở quê, gửi tiền về nhà"];
   const schedules = ["dậy 6h, gym, làm 9–18h, tối đọc sách", "lịch quay/chụp dày, ngủ muộn", "ca kíp thất thường, quý ngày nghỉ", "remote, cà phê là văn phòng", "tập luyện hai buổi/ngày, ăn theo chế độ", "họp liên tục, cuối tuần tắt điện thoại"];
   const bounds = ["không thích bị kiểm tra điện thoại", "cần không gian riêng mỗi tuần", "thẳng thắn về tiền từ đầu", "không yêu xa quá một năm", "gia đình là ưu tiên không thương lượng", "chậm mà chắc trong thân mật"];
-  const debt = r(4) === 0 ? 0 : Math.round(income * (.2 + r(120) / 100));
+  const housing = homes[Math.min(homes.length - 1, Math.floor(income / 45000) + r(2))];
+  const vehicle = vehicles[r(vehicles.length)];
+  const family = fams[r(fams.length)];
+  const schedule = schedules[r(schedules.length)];
   const rows: [string, string][] = [
     ["Nghề nghiệp", `${npc.job} ở ${npc.city}`],
-    ["Thu nhập ước tính", `${income.toLocaleString("vi-VN")} USD/năm${famous ? " (gồm tài trợ/quảng cáo)" : ""}`],
-    ["Mạng xã hội", `${followers.toLocaleString("vi-VN")} follower${famous ? " · người của công chúng, hẹn hò sẽ có paparazzi" : ""}`],
-    ["Nhà ở / xe", `${homes[Math.min(homes.length - 1, Math.floor(income / 45000) + r(2))]} · ${vehicles[r(vehicles.length)]}`],
-    ["Tài chính", debt ? `nợ khoảng ${debt.toLocaleString("vi-VN")} USD (vay nhà/xe/học), đang trả đều` : "không nợ, có quỹ dự phòng"],
-    ["Gia đình", fams[r(fams.length)]!],
-    ["Lịch sống", schedules[r(schedules.length)]!],
-    ["Ranh giới", bounds[r(bounds.length)]!],
+    ["Mạng xã hội", npc.age < 13 ? "Chưa sử dụng" : `${followers.toLocaleString("vi-VN")} người theo dõi`],
+    ["Nhà ở / xe", npc.age < 18 ? "Ở cùng gia đình" : `${housing} · ${vehicle}`],
+    ["Gia đình", family ?? "Chưa chia sẻ"],
+    ["Lịch sống", npc.age < 18 ? "Sinh hoạt cùng gia đình" : npc.job === "Nghỉ hưu" ? "Nghỉ ngơi, gặp gỡ bạn bè"
+      : npc.job === "Sinh viên" ? "Lên lớp và tự học" : !income ? "Tìm việc" : schedule ?? "Linh hoạt"],
+    ["Ranh giới", bounds[r(bounds.length)] ?? "Chưa chia sẻ"],
   ];
-  void game;
+  if (npc.goal) rows.push(["Mong muốn", npc.goal]);
+  if (npc.fear) rows.push(["Nỗi lo", npc.fear]);
   return (
-    <section className="mt-4">
-      <b className="text-sm">Hồ sơ đời sống</b>
-      <dl className="mt-2 divide-y divide-[var(--border)]/70 rounded-2xl border border-[var(--border)] text-sm">
-        {rows.map(([k, v]) => <div key={k} className="grid grid-cols-[128px_1fr] gap-3 px-3.5 py-2.5"><dt className="font-bold text-[var(--dim)]">{k}</dt><dd className="num min-w-0">{v}</dd></div>)}
+    <section className="mt-4" aria-label="Hồ sơ đời sống">
+      <h3 className="text-base font-bold">Hồ sơ đời sống</h3>
+      <dl className="mt-2 grid grid-cols-3 gap-2 rounded-2xl bg-[var(--surface2)] p-3 text-xs">
+        {[
+          ["Sức khỏe", `${life.health}/100`],
+          ["Thu nhập năm", moneyFmt(income, c)],
+          ["Tiết kiệm", moneyFmt(life.savings, c)],
+        ].map(([label, value]) => (
+          <div key={label} className="min-w-0">
+            <dt className="min-h-8 text-[var(--dim)] sm:min-h-4">{label}</dt>
+            <dd className="num mt-1 break-words text-sm font-bold text-[var(--teal)]">{value}</dd>
+          </div>
+        ))}
       </dl>
+      {household && partner && !partner.blocked && (
+        <div className="mt-3 rounded-xl border border-[var(--border)] p-3 text-sm" aria-label="Gia đình riêng">
+          <p className="font-bold text-[var(--accent)]">
+            {household.married ? "Kết hôn" : "Hẹn hò"} cùng {partner.name}
+          </p>
+          <p className="mt-1 text-[var(--dim)]">
+            Hẹn hò từ {household.since}{household.married && ` · Cưới năm ${household.married}`}
+          </p>
+          {source && (
+            <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
+              {source.name} kể hai người có thể sắp chuyển nhà · Chưa xác nhận
+            </p>
+          )}
+          {household.adopted && <p className="mt-1">Nhận con nuôi năm {household.adopted}</p>}
+          {isDeceasedRel(partner) && <p className="mt-1">{partner.name} đã qua đời.</p>}
+        </div>
+      )}
+      {peer && life.peer && <p className="mt-3 text-sm">
+        <b className="text-[var(--accent)]">{relation} · {peer.name}</b> · quen từ {life.peer.since}
+      </p>}
+      {!!life.history.length && (
+        <ol className="my-3 space-y-2 border-l border-[var(--border)] pl-3 text-sm" aria-label="Mốc cuộc đời">
+          {life.history.slice().reverse().map((entry, i) => (
+            <li key={`${entry.year}-${i}`} className="flex gap-3">
+              <span className="num font-semibold text-[var(--dim)]">{entry.year}</span>
+              <span className="min-w-0 break-words">{entry.text}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <details className="mt-3 rounded-2xl border border-[var(--border)] text-sm">
+        <summary className="cursor-pointer px-3.5 py-3 font-semibold">Công việc, gia đình và đời thường</summary>
+        <dl className="divide-y divide-[var(--border)]/70">
+          {rows.map(([k, v]) => (
+            <div key={k} className="grid grid-cols-[36%_1fr] gap-3 px-3.5 py-2.5">
+              <dt className="font-bold text-[var(--dim)]">{k}</dt>
+              <dd className="min-w-0 break-words">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </section>
   );
 }

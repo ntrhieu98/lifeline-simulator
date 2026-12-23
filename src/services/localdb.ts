@@ -137,9 +137,8 @@ export const local = {
 export function serializeGame(g: unknown): string {
   let s = JSON.stringify(g);
   if (s.length < 1_800_000) return s;
-  const c = JSON.parse(s) as Record<string, unknown> & { log?: unknown[]; ledger?: unknown[]; rels?: { chats?: unknown[] }[]; social?: { chats?: unknown[] } };
+  const c = JSON.parse(s) as Record<string, unknown> & { log?: unknown[]; rels?: { chats?: unknown[] }[]; social?: { chats?: unknown[] } };
   c.log = (c.log ?? []).slice(0, 900);
-  c.ledger = (c.ledger ?? []).slice(-200);
   for (const r of c.rels ?? []) r.chats = (r.chats ?? []).slice(-30);
   if (c.social) c.social.chats = (c.social.chats ?? []).slice(-60);
   s = JSON.stringify(c);

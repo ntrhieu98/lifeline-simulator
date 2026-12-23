@@ -23,8 +23,8 @@ export function DeathScreen({ game, setGame, setNotice, view, setView, onContinu
       {heirs.length > 0 && (
         <div className="mt-8">
           <p className="mb-2 text-sm font-bold">Dòng họ vẫn tiếp tục — chơi tiếp bằng:</p>
-          <div className="space-y-2">
-            {heirs.slice(0, 4).map(h => (
+          <div className="max-h-[50dvh] space-y-2 overflow-y-auto">
+            {heirs.map(h => (
               <button key={h.id} type="button" onClick={() => onContinueAs(h)} className={`${btn} min-h-14 bg-[var(--accent)] text-[var(--on-accent)]`}>
                 {h.name} · {Math.max(0, game.year - h.birthYear)} tuổi · {h.city}
               </button>

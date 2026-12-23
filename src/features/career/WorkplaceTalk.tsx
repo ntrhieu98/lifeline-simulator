@@ -24,14 +24,14 @@ export function WorkplaceTalk({ talk, j, setTalk, game, update, c }: {
           ["Mentor", "“Nghề này mười năm nữa khác lắm. Học thứ máy không làm được.”", { smart: 6 }],
           ["Khách hàng khó", "“Tôi khó tính vì tôi từng bị làm ẩu. Cậu thì khác.”", { social: 6, fame: 3 }],
           ["Đối thủ cạnh tranh", "“Nghe nói cậu sắp lên chức. Chúc may mắn — thật lòng đấy, một nửa.”", { stress: 5, smart: 3 }]] as [string, string, Record<string, number>][]).map(([who, line, fx]) => (
-          <button key={who} type="button" disabled={game.actionsLeft <= 0} className="flex w-full gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5 text-left disabled:opacity-40"
+          <button key={who} type="button" className="flex w-full gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5 text-left disabled:opacity-40"
             onClick={() => { setTalk(null); update(g => { applyFx(g, fx); if (g.career) g.career.xp = (g.career.xp ?? 0) + 6; const m = `${who}: ${line} (+6 XP nghề · ${fxText(fx, c)})`; log(g, m); return m; }, { act: "job-talk", cost: 1 }); }}>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)]/20 font-black text-[var(--accent)]">{who[0]}</span>
             <span><b className="text-sm">{who}</b><span className="block text-sm text-[#c6cddd]">{line}</span></span>
           </button>
         ))}
       </div>
-      <p className="pt-3 text-xs text-[var(--dim)]">Mỗi cuộc trò chuyện 1 lượt. Quan hệ nghề giúp thăng tiến và đỡ bạn khi khủng hoảng.</p>
+      <p className="pt-3 text-xs text-[var(--dim)]">Quan hệ nghề giúp thăng tiến và đỡ bạn khi khủng hoảng.</p>
     </Sheet>
   );
 }

@@ -1,25 +1,26 @@
 import { expect, test } from "bun:test";
 import { performMainAction } from "../src/game/mainActions";
-import { NO_ACTIONS_LEFT } from "../src/game/time";
+import { NOT_ENOUGH_DAYS } from "../src/game/time";
 import { makeLife } from "./helpers/life";
 
 const rnd = () => 0.5;
 
-test("a main action uses one turn, moves the clock and is logged", () => {
+test("a main action advances the clock and is logged without using legacy turns", () => {
   const g = makeLife(30);
   const before = JSON.stringify(g.clock ?? null);
   const result = performMainAction(g, "rest", rnd);
   expect(result.kind).toBe("done");
-  expect(g.actionsLeft).toBe(4);
+  expect(g.actionsLeft).toBe(5);
+  expect(g.clock?.day).toBe(7);
   expect(JSON.stringify(g.clock)).not.toBe(before);
   if (result.kind === "done") expect(g.log[0]?.text).toBe(result.notice);
 });
 
-test("without turns the action is refused and nothing changes", () => {
+test("without enough days the action is refused and nothing changes", () => {
   const g = makeLife(30);
-  g.actionsLeft = 0;
+  g.clock = { day: 363, hour: 10, min: 0, sec: 0 };
   const before = structuredClone(g);
-  expect(performMainAction(g, "rest", rnd)).toEqual({ kind: "refused", notice: NO_ACTIONS_LEFT });
+  expect(performMainAction(g, "rest", rnd)).toEqual({ kind: "refused", notice: NOT_ENOUGH_DAYS });
   expect(g).toEqual(before);
 });
 

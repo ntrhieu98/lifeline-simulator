@@ -1,29 +1,10 @@
 import { EDU, type Career } from "@/data/content";
-import { certOf, skillOf, xpNeed } from "@/data/lifeData";
+import { certOf } from "@/data/lifeData";
 import { ageRulesOf } from "@/game/ageRules";
-import { careerOf, countryOf } from "@/game/lookup";
+import { countryOf } from "@/game/lookup";
 import type { Game } from "@/game/types";
 
 export const ICON_OF: Record<string, string> = { "Công nghệ": "cpu", "Sáng tạo": "camera", "Thương mại": "shop", "Tự do": "laptop", "Gig work": "car", "Kỹ thuật": "tool", "Y tế": "med", "Tài chính": "coins", "Khởi nghiệp": "crown", "Giáo dục": "edu", "Chuyên nghiệp": "scale", "Nhà nước": "bank", "Thể thao": "trophy", "Nghệ thuật": "mic", "Dịch vụ": "coffee", "Nông nghiệp": "leaf" };
-
-/** Cổng thăng chức qua nhiệm vụ/training: đủ 100% XP + hiệu suất ≥58 +
-    kỹ năng đạt ngưỡng bậc. Lộ trình thứ hai là đánh giá kỳ (CareerDeep):
-    tổng KPI/hiệu suất ≥76, XP ≥60%, kỹ năng đạt ngưỡng và không thua xa
-    đối thủ cùng cấp — hai lộ trình đều ghi rõ điều kiện trên màn hình.
-    Trả null khi đủ điều kiện, ngược lại là lý do còn thiếu cụ thể. */
-export function promotionBlock(g: Game): string | null {
-  if (!g.career) return "Chưa có nghề.";
-  const job = careerOf(g.career.id);
-  if (g.career.level >= 5) return "Đã ở đỉnh nghề.";
-  if ((g.career.xp ?? 0) < xpNeed(g.career.level)) return `còn ${xpNeed(g.career.level) - (g.career.xp ?? 0)} XP`;
-  if (g.career.perf < 58) return `hiệu suất ${g.career.perf}/58`;
-  if (job?.skill) {
-    const need = 30 + g.career.level * 10, have = g.skills?.[job.skill] ?? 0;
-    if (have < need) return `${skillOf(job.skill)?.name} ${have}/${need} — học ở Kỹ năng hoặc training`;
-  }
-  if ((g.burnout ?? 20) > 85) return `burnout ${g.burnout}/85 — nghỉ ngơi trước khi nhận vị trí nặng hơn`;
-  return null;
-}
 
 export function jobBlock(g: Game, j: Career): string | null {
   const rules = ageRulesOf(g.country, g.female);

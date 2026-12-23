@@ -102,7 +102,6 @@ export function PlayTab({ game, update, doAction, triggerEvent, setNotice, openN
     update(g => { applyFx(g, fx); log(g, msg, kind); return msg; }, { act: "scene-action", cost: 1 });
 
   const hotspot = (s: Spot) => {
-    if (game.actionsLeft <= 0 && s.id !== "phone") { setNotice("Hết lượt năm nay — điện thoại vẫn mở được, còn lại chờ năm mới."); return; }
     switch (`${locId}:${s.id}`) {
       case "home:phone": setPhone(true); return;
       case "home:laptop": setMini("planner"); return;
@@ -219,7 +218,7 @@ export function PlayTab({ game, update, doAction, triggerEvent, setNotice, openN
 
       <div className="px-4 pt-4">
         <h2 className="font-black">Thử thách & quyết định</h2>
-        <p className="pb-2.5 text-sm text-[var(--dim)]">Mỗi thử thách tốn 1 lượt, có thắng thua thật và nuôi combo của bạn.</p>
+        <p className="pb-2.5 text-sm text-[var(--dim)]">Chiến thắng liên tiếp để tăng chuỗi thành tích.</p>
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
           {([
             ["interview", Briefcase, game.career ? "Phỏng vấn thăng tiến" : "Phỏng vấn xin việc", "3 câu hỏi, một lời mời thật", game.age >= 16],
@@ -228,7 +227,7 @@ export function PlayTab({ game, update, doAction, triggerEvent, setNotice, openN
             ["invest", TrendingUp, "Sàn đầu tư", "Đọc biểu đồ, đặt cược có tính toán", game.age >= 18],
             ["planner", CalendarRange, "Tuần của bạn", "10 điểm năng lượng, 5 mặt trận", true],
           ] as [Mini, typeof Zap, string, string, boolean][]).filter(x => x[4]).map(([id, Icon, t, d]) => (
-            <button key={id} type="button" disabled={game.actionsLeft <= 0} onClick={() => setMini(id)}
+            <button key={id} type="button" onClick={() => setMini(id)}
               className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left transition active:scale-[.98] disabled:opacity-40">
               <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--accent)]/15 text-[var(--accent)]"><Icon size={19} /></span>
               <b className="mt-2 block text-sm leading-tight">{t}</b>

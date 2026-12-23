@@ -1,3 +1,6 @@
+import { finances } from "@/game/business";
+import { stake } from "@/game/monthlyBudget";
+import { Budget } from "./Budget";
 import { useState } from "react";
 import { diffOf } from "@/game/difficulty";
 import { log } from "@/game/log";
@@ -44,9 +47,13 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
     ? Math.round(home.price * homeFactor * Math.pow(1.045, Math.max(0, game.year - game.home.boughtYear)) * (game.home.condition / 100) * 0.55) : 0;
   const savings = game.bank?.savings ?? 0;
   const debt = game.bank?.debt ?? 0;
-  const netWorth = game.money + savings + invValue + portValue + propValue + homeEquity - debt;
+  const businessValue = game.business ? finances(game.business).sale : 0;
+  const ventureValue = game.venture ? stake : 0;
+  const netWorth = businessValue + ventureValue + game.money + savings + invValue + portValue + propValue + homeEquity - debt;
   const allocAll: [string, number, string][] = [
     ["Tiền mặt + tiết kiệm", game.money + savings, "#e8a33d"],
+    ["Doanh nghiệp (thanh lý)", businessValue, "#3ec6b8"],
+    ["Góp vốn (giá vốn)", ventureValue, "#c9a6f2"],
     ["Vật phẩm", invValue, "#3ec6b8"],
     ["Cổ phiếu (giá vốn)", portValue, "#7aa2f7"],
     ["Bất động sản (sau vay)", Math.max(0, propValue), "#c9a6f2"],
@@ -75,6 +82,7 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
             <p className="text-[11px] text-[var(--dim)]">{l}</p><b className="num text-[15px]">{v}</b>
           </div>))}
       </div>
+      <Budget game={game} update={update} more={() => goTab?.("hoatdong")} />
       <section className="mt-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4" aria-label="Bảng cân đối tài sản">
         <b>Bảng cân đối của bạn</b>
         {allocTotal > 0 ? (
@@ -159,10 +167,10 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
                   {o.upgrades.length ? ` · nâng cấp: ${o.upgrades.join(", ")}` : ""}
                 </p>
                 <p className="pt-1.5 text-sm"><b className="text-[var(--teal)]">Dùng để làm gì:</b> {use.use}.</p>
-                <p className="num pt-0.5 text-xs font-bold text-[var(--accent)]">Bấm “{use.action}” (1 lượt): {fxText(use.fx, c)} · tình trạng −3%</p>
+                <p className="num pt-0.5 text-xs font-bold text-[var(--accent)]">Bấm “{use.action}”: {fxText(use.fx, c)} · tình trạng −3%</p>
                 {open && cat && <div className="pt-2"><Specs rows={cat.specs.slice(0, 8)} /></div>}
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <button type="button" disabled={game.actionsLeft <= 0} className="min-h-10 rounded-xl bg-[var(--accent)] px-3.5 text-sm font-black text-[var(--on-accent)] disabled:opacity-40"
+                  <button type="button" className="min-h-10 rounded-xl bg-[var(--accent)] px-3.5 text-sm font-black text-[var(--on-accent)] disabled:opacity-40"
                     onClick={() => {
                       if ((o.kind === "car" || o.kind === "motorbike") && !game.docs?.license) { setNotice("Cần bằng lái trước — vào Hồ sơ giấy tờ để thi."); return; }
                       update(g => { const it = g.inventory!.find(x => x.id === o.id)!; it.condition = clamp(it.condition - 3); if (it.plate && it.km !== undefined) it.km += ri(600, 2400); if (!it.plate && it.battery !== undefined) it.battery = clamp(it.battery - 2); applyFx(g, use.fx); const m = `${use.msg} (${fxText(use.fx, c)})`; log(g, m); return m; }, { act: "item-use", cost: 1 });

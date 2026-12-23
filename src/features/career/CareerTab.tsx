@@ -1,10 +1,10 @@
 // Nghề nghiệp: bản đồ tiến trình, nhiệm vụ + đối thoại NPC, training/chứng
 // chỉ, đánh giá/thăng chức/tăng lương, kiếm tiền nhanh, mặt tối tách riêng.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { GraduationCap, Search, TriangleAlert } from "lucide-react";
 import { btn, card, Chips, Locked, Tile } from "@/components/ui";
 import { CAREERS, EDU, LEVELS, type Career } from "@/data/content";
-import { certOf, JOB_TASKS, skillLevel, skillOf, xpNeed, type JobTask } from "@/data/lifeData";
+import { certOf, skillLevel, skillOf, xpNeed, type JobTask } from "@/data/lifeData";
 import { ageRulesOf } from "@/game/ageRules";
 import { costOf, DIFFICULTIES, diffOf } from "@/game/difficulty";
 import { log } from "@/game/log";
@@ -14,7 +14,9 @@ import { ri } from "@/game/random";
 import { applyFx, clamp } from "@/game/stats";
 import type { Game, UpdateFn } from "@/game/types";
 import { CompanyAndProjects, Interview, makeCompany } from "./CareerDeep";
-import { ICON_OF, jobBlock, promotionBlock } from "./careerRules";
+import { completedTracks, performJobTask, tasksFor, type WorkStyle } from "@/game/careerTasks";
+import { promotionBlock } from "@/game/promotion";
+import { ICON_OF, jobBlock } from "./careerRules";
 import { Certificates } from "./Certificates";
 import { CurrentJob } from "./CurrentJob";
 import { JobCompare } from "./JobCompare";
@@ -22,7 +24,9 @@ import { JobTaskSheet } from "./JobTaskSheet";
 import { QuickMoney } from "./QuickMoney";
 import { WorkplaceTalk } from "./WorkplaceTalk";
 
-export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateFn; setNotice: (s: string) => void; goTab: (t: string) => void }) {
+const BusinessPanel = lazy(() => import("./BusinessPanel"));
+
+export function CareerTab({ game, update, goTab, onStudy }: { onStudy: (id: string) => void; game: Game; update: UpdateFn; setNotice: (s: string) => void; goTab: (t: string) => void }) {
   const c = countryOf(game.country);
   const D = diffOf(game);
   const [field, setField] = useState("Tất cả");
@@ -41,7 +45,11 @@ export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateF
     // Chuyển ngang cùng ngành giữ phần lớn thâm niên; đổi ngành hẳn mới
     // bắt đầu lại — 10 năm dev không thành thực tập sinh data.
     const lateral = prev && g.career ? (prev.field === job.field ? Math.max(0, g.career.level - (skillV >= 35 ? 0 : 1)) : prev.skill && prev.skill === job.skill ? Math.max(0, g.career.level - 1) : 0) : 0;
-    if (g.career) { g.jobHistory ??= []; g.jobHistory.push(`${prev?.name ?? g.career.id} (${g.career.years} năm)`); }
+    if (g.career) {
+      const tracks = completedTracks(g);
+      g.jobHistory ??= [];
+      g.jobHistory.push(`${prev?.name ?? g.career.id} (${g.career.years} năm)${tracks.length ? " · " + tracks.join(", ") : ""}`);
+    }
     g.career = { id: job.id, level: Math.min(5, Math.max(lateral, skillV > 60 && g.age > 27 ? 2 : g.age > 24 && skillV > 35 ? 1 : 0) + bonusLevel), years: 0, perf: 60, xp: lateral ? 30 : 0, tasksDone: 0, kpi: 0,
       company: job.kind === "biz" ? "Công ty của bạn" : job.kind === "freelance" || job.kind === "gig" ? "Tự do / nền tảng" : `${job.place ?? "Doanh nghiệp"} · ${g.city}`,
       fans: job.kind === "creator" || job.kind === "art" ? ri(800, 6000) : undefined, staff: job.kind === "biz" ? ri(2, 6) : undefined };
@@ -51,39 +59,9 @@ export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateF
     log(g, m, "year"); return m;
   }, { act: "job-hire", cost: 1 });
 
-  const doTask = (t: JobTask, style: "het-suc" | "can-bang" | "tu-choi") => {
+  const doTask = (t: JobTask, style: WorkStyle) => {
     setTask(null);
-    update(g => {
-      if (!g.career || !j) return;
-      if (style === "tu-choi") {
-        g.career.perf = clamp(g.career.perf - 2); applyFx(g, { stress: -8, happy: 4 });
-        const m = `Bạn từ chối “${t.t}” để giữ sức. Sếp không vui, nhưng cơ thể cảm ơn — đánh đổi rõ ràng.`;
-        log(g, m); return m;
-      }
-      const skillV = j.skill ? (g.skills?.[j.skill] ?? 0) : 35;
-      const p = 0.52 + skillV / 260 + g.career.perf / 420 + (style === "het-suc" ? 0.14 : 0) + D.luck - ((g.burnout ?? 0) > 75 ? 0.16 : 0);
-      const ok = Math.random() < p;
-      const xp = ok ? t.xp : Math.round(t.xp * 0.35);
-      g.career.xp = (g.career.xp ?? 0) + xp; g.career.tasksDone = (g.career.tasksDone ?? 0) + 1; g.career.kpi = clamp((g.career.kpi ?? 0) + (ok ? ri(14, 24) : ri(3, 8)));
-      g.career.perf = clamp(g.career.perf + (ok ? 3 : -3));
-      applyFx(g, t.fx);
-      if (style === "het-suc") { applyFx(g, { stress: 7, health: -3 }); g.burnout = clamp((g.burnout ?? 20) + 9); }
-      let money = 0;
-      if (ok && t.money) { money = Math.round(costOf(g, t.money) / Math.max(0.6, D.price) * (0.7 + Math.random() * 0.6)); g.money += money; }
-      if (g.career.fans !== undefined) g.career.fans = Math.max(0, g.career.fans + (ok ? ri(600, 9000) : -ri(100, 900)));
-      let m = ok
-        ? `“${t.t}” thành công (+${xp} XP nghề${money ? `, +${moneyFmt(money, c)}` : ""}). ${t.who}: ${t.line}`
-        : `“${t.t}” trượt — vẫn +${xp} XP kinh nghiệm. Lý do: ${(g.burnout ?? 0) > 75 ? "burnout cao" : skillV < 30 ? "kỹ năng chưa đủ" : "cạnh tranh/thời điểm"}. Không khóa chết sự nghiệp: training rồi thử lại.`;
-      const promoBlock = promotionBlock(g);
-      if (!promoBlock) {
-        g.career.level += 1; g.career.xp = 0; g.career.perf = 60;
-        m += ` 🎉 THĂNG CHỨC lên ${LEVELS[g.career.level]} — lương mới ${moneyFmt(salaryOf(g), c)}/năm!`;
-        applyFx(g, { happy: 12 });
-      } else if ((g.career.xp ?? 0) >= xpNeed(g.career.level) && g.career.level < 5) {
-        m += ` Đủ XP lên cấp nhưng còn thiếu: ${promoBlock}. XP được giữ nguyên, không mất.`;
-      }
-      log(g, m); return m;
-    }, { act: "job-task", cost: 1 });
+    update(g => performJobTask(g, t, style), { act: "job-task" });
   };
 
   const training = () => update(g => {
@@ -110,7 +88,7 @@ export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateF
     log(g, m); return m;
   }, { act: "job-training", cost: 1 });
 
-  const tasks = j ? (JOB_TASKS[j.kind ?? "default"] ?? JOB_TASKS.default!) : [];
+  const tasks = j ? tasksFor(j) : [];
   /** Điểm phù hợp thật: học vấn, kỹ năng ngành, chứng chỉ, tuổi và rủi ro AI. */
   const fitOf = (job: Career) => {
     let score = 30;
@@ -140,6 +118,10 @@ export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateF
           <button type="button" onClick={() => goTab("kynang")} className={`${btn} mt-3 bg-white text-black`}><GraduationCap size={17} /> Xem kỹ năng học được từ nhỏ</button>
         </section>
       )}
+
+      {game.age >= 18 && <Suspense fallback={null}>
+        <BusinessPanel game={game} update={update} />
+      </Suspense>}
 
       <CurrentJob j={j} game={game} c={c} update={update} goTab={goTab} tasks={tasks} setTask={setTask} training={training} D={D} setTalk={setTalk} />
 
@@ -191,13 +173,17 @@ export function CareerTab({ game, update, goTab }: { game: Game; update: UpdateF
                 ].filter(Boolean);
                 return <p className={`pt-1 text-[11px] font-bold ${gaps.length ? "text-[var(--accent)]" : "text-[var(--teal)]"}`}>{gaps.length ? `Khoảng cách của bạn: ${gaps.join(" · ")}` : "Hồ sơ của bạn đã qua các cổng cứng — còn lại là phỏng vấn."}</p>;
               })()}
+              <button type="button" onClick={() => onStudy(job.id)}
+                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--teal)]/40 px-2 text-sm font-bold text-[var(--teal)]">
+                Lộ trình học · {job.name}
+              </button>
               <button type="button" aria-pressed={compareIds.includes(job.id)}
                 onClick={() => setCompareIds(ids => ids.includes(job.id) ? ids.filter(x => x !== job.id) : [...ids.slice(-1), job.id])}
                 className={`mt-3 min-h-10 w-full rounded-xl text-sm font-black ${compareIds.includes(job.id) ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>
                 {compareIds.includes(job.id) ? `Đang so sánh ${job.name} — bấm để bỏ` : `So sánh ${job.name} với nghề khác`}
               </button>
               {block ? <div className="pt-2"><Locked text={block} /></div> : (
-                <button type="button" disabled={game.career?.id === job.id || game.actionsLeft <= 0} onClick={() => job.kind === "gig" ? hire(job) : setInterview(job)}
+                <button type="button" disabled={game.career?.id === job.id} onClick={() => job.kind === "gig" ? hire(job) : setInterview(job)}
                   className="mt-3 min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-35">
                   {game.career?.id === job.id ? "Đang làm nghề này" : job.kind === "gig" ? `Nhận việc ${job.name} ngay` : job.kind === "art" ? `Casting ${job.name} — sàng lọc + thử vai` : `Ứng tuyển ${job.name} — hồ sơ + phỏng vấn`}
                 </button>

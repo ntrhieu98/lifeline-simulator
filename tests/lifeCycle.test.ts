@@ -31,9 +31,9 @@ test("the clock stops at the end of the year", () => {
   expect(g.clock).toMatchObject({ day: 364, hour: 20 });
 });
 
-test("spending an action fails without changes when none are left", () => {
+test("a multi-day action fails unchanged when the year is too short", () => {
   const g = makeLife(30);
-  g.actionsLeft = 0;
+  g.clock = { day: 363, hour: 10, min: 0, sec: 0 };
   const before = structuredClone(g);
   expect(spendAction(g)).toBe(false);
   expect(g).toEqual(before);

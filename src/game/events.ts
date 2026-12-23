@@ -1,11 +1,14 @@
+import { snapshot } from "./pastimes";
 import { DATING, LIFE, type Choice, type Rating, type Scenario } from "@/data/content";
 import { CONTEXTS } from "@/data/contexts";
-import { callbackStorylet, directStory, STORYLETS, type StoryChoice } from "@/data/storylets";
+import { STORYLETS, type StoryChoice } from "@/data/storylets";
 import { addChild } from "@/game/family/aging";
 import { ageBlock } from "./ageRules";
 import { log } from "./log";
+import { hasNpcPartner } from "./npcFamilies";
 import { genNpc } from "./npc";
-import { pick, uid } from "./random";
+import { gameDay } from "./calendar";
+import { availableStories, callbackStorylet, directStory, storyletEligible, storyRng } from "./storyPacing";
 import { mainRel } from "./relationships";
 import { ensureExtra } from "./save";
 import { applyFx, clamp } from "./stats";
@@ -16,7 +19,7 @@ export function allScenarios(g: Game): Scenario[] {
 }
 
 export function eligible(g: Game, s: Scenario) {
-  if (g.age < s.minAge || (s.maxAge && g.age > s.maxAge)) return false;
+  if (g.age < s.minAge || (s.maxAge !== undefined && g.age > s.maxAge)) return false;
   const rank: Record<Rating, number> = { safe: 0, romance: 1, adult: 2 };
   if (rank[s.rating] > rank[g.rating]) return false;
   if (s.rating === "adult" && (!g.ageVerified || g.age < 18)) return false;
@@ -28,7 +31,11 @@ export function eligible(g: Game, s: Scenario) {
   if (/bar|nightlife|rượu|club đêm/.test(txt) && ageBlock(g, "alcohol")) return false;
   if (/trường học|lớp học|bạn cùng (lớp|bàn)/.test(txt) && g.age < 6) return false;
   if (/công việc|sự nghiệp|đồng nghiệp|sếp/.test(txt) && g.age < 18 && !g.career) return false;
+  if (s.id === "x10" && !g.travelLog?.some(t => t.year === g.year && t.kind === "Du lịch")) return false;
+  if (s.id === "x11" && g.home?.rented === false) return false;
+  if (s.id === "l17" && (!g.career || g.flags.includes("retired"))) return false;
   const m = mainRel(g);
+  if (s.rating !== "safe" && m && m.age < 18) return false;
   switch (s.need) {
     case "single": return !m || m.stage < 3;
     case "dating": return !!m && m.stage >= 1;
@@ -41,25 +48,30 @@ export function eligible(g: Game, s: Scenario) {
   }
 }
 
-/** Chọn sự kiện: ưu tiên hệ quả nối tiếp, rồi kịch bản chưa gặp. */
-export function pickEvent(g: Game, prefer?: "dating" | "life"): { s: Scenario; npc?: Npc } | null {
+export function pickEvent(
+  g: Game, prefer?: "dating" | "life", rnd = storyRng(g, prefer ?? "event"),
+  previous: ReadonlySet<string> = new Set(),
+): { s: Scenario; npc?: Npc } | null {
   const all = allScenarios(g);
   while (g.pending.length) {
-    const id = g.pending.shift()!;
+    const id = g.pending.shift();
     const s = all.find(x => x.id === id);
     if (s && eligible(g, s)) return withNpc(g, s);
   }
-  // Story Director: storylet khớp hoàn cảnh thật, callback ký ức, nhịp 3 tầng
-  if (prefer !== "dating" && Math.random() < 0.62) {
-    const st = directStory(g);
-    if (st) return { s: st, npc: mainRel(g) };
+  const callback = prefer !== "dating" && callbackStorylet(g);
+  if (callback) return { s: callback };
+  const ordinary = all.filter(s => eligible(g, s) && (prefer === "dating"
+    ? DATING.includes(s) || s.rating !== "safe"
+    : prefer !== "life" || s.rating === "safe"));
+  const stories = prefer === "dating" ? [] : STORYLETS.filter(s => storyletEligible(g, s) && eligible(g, s));
+  const options = availableStories(g, [...ordinary, ...stories], previous);
+  const pool = ordinary.filter(s => options.includes(s));
+  if (!pool.length || rnd() < 0.62) {
+    const st = directStory(g, stories.filter(s => options.includes(s)), rnd);
+    if (st) return { s: st, npc: st.when?.hasPartner || st.id === "st-traffic" ? mainRel(g) : undefined };
   }
-  let pool = all.filter(s => eligible(g, s));
-  if (prefer === "dating") pool = pool.filter(s => DATING.some(d => d.id === s.id) || s.rating !== "safe");
-  if (prefer === "life") pool = pool.filter(s => s.rating === "safe");
-  if (!pool.length) return null;
-  const fresh = pool.filter(s => !g.seen.includes(s.id));
-  return withNpc(g, pick(fresh.length ? fresh : pool));
+  const selected = pool[Math.floor(rnd() * pool.length)];
+  return selected ? withNpc(g, selected) : null;
 }
 
 function withNpc(g: Game, s: Scenario) {
@@ -73,13 +85,22 @@ function withNpc(g: Game, s: Scenario) {
   return { s, npc: mainRel(g) };
 }
 
-export function applyChoice(g: Game, s: Scenario, ch: Choice, npc?: Npc): string {
+export function applyChoice(g: Game, s: Scenario, ch: Choice, npc?: Npc, rnd = storyRng(g, s.id)): string {
+  if (s.rating !== "safe" && (g.age < 18 || !npc || npc.age < 18)) return "Chưa đủ tuổi.";
+  if (npc && s.rating !== "safe" && hasNpcPartner(g, npc.id)) return `${npc.name} chỉ muốn làm bạn.`;
+  const callback = s.id.startsWith("callback-") ? callbackStorylet(g) : null;
+  if (s.id.startsWith("callback-") && (callback?.id !== s.id || ch.flag !== `resolved:${s.id.slice(9)}`)) {
+    return "Câu chuyện này đã khép lại.";
+  }
   g.seen.push(s.id);
+  const today = gameDay(g);
+  g.recentStories = (g.recentStories ?? []).filter(r => today - r.day < 90).slice(-89);
+  g.recentStories.push({ id: s.id, cat: s.cat, day: today });
   applyFx(g, ch.fx, npc);
   let out = ch.out;
   const flags = ch.flag ? [ch.flag] : [];
   if (ch.next) g.pending.push(ch.next);
-  if (ch.chance && Math.random() < ch.chance.p) {
+  if (ch.chance && rnd() < ch.chance.p) {
     out += " " + ch.chance.out;
     applyFx(g, ch.chance.fx, npc);
     if (ch.chance.flag) flags.push(ch.chance.flag);
@@ -110,13 +131,16 @@ export function applyChoice(g: Game, s: Scenario, ch: Choice, npc?: Npc): string
   const sc = ch as StoryChoice;
   g.memories ??= []; g.habits ??= {};
   g.storyState ??= { cooldowns: {}, intensity: 0, lastTier: "micro" };
-  const storylet = STORYLETS.find(x => x.id === s.id) ?? (s.id.startsWith("callback-") ? callbackStorylet(g) : null);
+  const storylet = STORYLETS.find(x => x.id === s.id) ?? callback;
+  if (storylet?.tier === "turning" && s.rating === "safe") {
+    snapshot(g, "photo", `${s.title} — ${ch.t}. ${out}`);
+  }
   if (storylet) {
     g.storyState.cooldowns[s.id] = g.year;
     g.storyState.lastTier = storylet.tier;
     g.storyState.intensity = storylet.tier === "turning" ? g.storyState.intensity + 2 : Math.max(0, g.storyState.intensity - 1);
   }
-  if (sc.memory) g.memories.push({ ...sc.memory, who: sc.memory.who ?? npc?.name ?? "Gia đình", id: uid(), year: g.year });
+  if (sc.memory) g.memories.push({ ...sc.memory, who: sc.memory.who ?? npc?.name ?? "Gia đình", id: `story-${today}-${g.seen.length}-${g.memories.length}`, year: g.year });
   if (sc.habit) g.habits[sc.habit] = (g.habits[sc.habit] ?? 0) + 1;
   for (const f of flags) if (f.startsWith("resolved:")) {
     const m = g.memories.find(x => x.id === f.slice(9)); if (m) m.resolved = true;
@@ -126,7 +150,7 @@ export function applyChoice(g: Game, s: Scenario, ch: Choice, npc?: Npc): string
     npc.resentment = clamp((npc.resentment ?? 0) + (sc.memory.kind === "broken" ? 6 : 0));
     npc.respect = clamp((npc.respect ?? 50) + (sc.habit === "kỷ luật" ? 3 : sc.habit === "thất hứa" ? -4 : 0));
   }
-  if (npc && !npc.ex && npc.stage === 1 && npc.attraction > 62 && npc.trust > 45 && g.age >= 18 && npc.age >= 18) npc.stage = 2; // trẻ em không bao giờ tự lên "hẹn hò"
+  if (npc && !npc.ex && !hasNpcPartner(g, npc.id) && npc.stage === 1 && npc.attraction > 62 && npc.trust > 45 && g.age >= 18 && npc.age >= 18) npc.stage = 2; // trẻ em không bao giờ tự lên "hẹn hò"
   log(g, `${s.title} — ${out}`, s.rating === "safe" ? "life" : "love");
   return out;
 }

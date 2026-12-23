@@ -47,7 +47,7 @@ export function Dark({ game, update }: { game: Game; update: UpdateFn }) {
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {DARK_JOBS.map(j => (
-          <button key={j.id} type="button" disabled={game.actionsLeft <= 0} className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-4 text-left disabled:opacity-40"
+          <button key={j.id} type="button" className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-4 text-left disabled:opacity-40"
             onClick={() => {
               void makeCheckpoint(game, "milestone", `Trước hành động mặt tối · ${game.age} tuổi`);
               let arrested = false;

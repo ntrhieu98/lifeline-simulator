@@ -14,6 +14,7 @@ import { addChild } from "@/game/family/aging";
 import { generateFamily } from "@/game/family/generate";
 
 export interface NewLifeInput {
+  fromZero?: boolean;
   name: string; female: boolean; attractedTo: string; age: number;
   /** True for a newborn start, false for a custom starting age. */
   bornInGame: boolean;
@@ -55,7 +56,7 @@ export function createLife(input: NewLifeInput, rnd: () => number): Game {
     stats: { ...stats, stress: realAge === 0 ? 8 : realAge < 18 ? 22 : 38, fame: 4, social: realAge === 0 ? 20 : 55 },
     money: realAge < 18 ? 0 : Math.round((1500 + eduByAge * 2600 + Math.max(0, realAge - 22) * 1800 + ri(0, 4000)) * Math.pow(c.cost, 0.7) * DIFFICULTIES[difficulty].startMoney),
     edu: eduByAge, eduProgress: 0,
-    career: null, rels: [], log: [], flags: [], seen: [], pending: [], actionsLeft: DIFFICULTIES[difficulty].actions, assets: [], difficulty, familySituation: situation, wealthClass, branch: "Dòng chính", creditScore: 70, burnout: 15,
+    career: null, rels: [], log: [], flags: [], seen: [], pending: [], assets: [], difficulty, familySituation: situation, wealthClass, branch: "Dòng chính", creditScore: 70, burnout: 15,
     children: 0, alive: true, cause: "", rating, ageVerified, packs: [], avatar, family,
     lowQuality: false, seed: ri(100, 99999), place, favorites: [], travelLog: [],
   };
@@ -64,7 +65,8 @@ export function createLife(input: NewLifeInput, rnd: () => number): Game {
     g.birthInfo = { weightKg: Math.round((2.7 + rnd() * 1.1) * 10) / 10, lengthCm: ri(47, 53),
       date: d.toLocaleDateString("vi-VN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) };
   }
-  if (realAge >= 22) { // backstory tuổi trưởng thành: nghề, tài sản/nợ phù hợp tuổi
+  const fromZero = input.fromZero && realAge >= 18 && !bornInGame;
+  if (!fromZero && realAge >= 22) { // backstory tuổi trưởng thành: nghề, tài sản/nợ phù hợp tuổi
     const job = pick(CAREERS.filter(j => j.edu <= eduByAge && !j.cert && (j.minAge ?? 16) <= realAge)) ?? CAREERS[0]!;
     g.career = { id: job.id, level: Math.min(5, Math.floor((realAge - 22) / 6)), years: Math.max(0, realAge - 22), perf: ri(52, 78), xp: ri(20, 70), kpi: ri(25, 55), tasksDone: Math.max(0, realAge - 22) * ri(4, 8) };
     // 10 năm đi làm mà kỹ năng nghề = 0 là vô lý: backstory cấp kỹ năng
@@ -89,6 +91,12 @@ export function createLife(input: NewLifeInput, rnd: () => number): Game {
     g.stats.health = clamp(g.stats.health + wc.health); g.stats.smart = clamp(g.stats.smart + wc.smart); g.stats.social = clamp(g.stats.social + wc.social);
     g.family = `Gia đình ${wc.label.toLowerCase()}: ${wc.desc}. ${family}`;
     if (wc.money >= 3 && realAge >= 18 && !g.assets.includes("Căn hộ của mình")) g.assets.push("Căn hộ của mình");
+  }
+  if (fromZero) {
+    g.money = 0;
+    g.assets = [];
+    g.flags.push("zero-start");
+    g.challenge = "zero";
   }
   g.lifeId = `life-${g.seed}-${uid()}`;
   g.familyTree = generateFamily({ name: g.name, female, birthYear: 2026 - realAge, country: code, city, appearance: a, situation, nowYear: 2026 });

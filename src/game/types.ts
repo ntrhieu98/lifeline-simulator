@@ -1,14 +1,36 @@
+import type { TrackId } from "@/data/careerTracks";
 import type { Rating, Scenario } from "@/data/content";
 import type { PlaceRef } from "@/data/geo/cities";
 import type { Memory, Tier } from "@/data/storylets";
 import type { FamilyTree } from "@/game/family/types";
 import type { Appearance } from "./appearance";
 
+export type Habit = "exercise" | "language" | "family" | "relax";
+
+export interface WeeklyPlan {
+  week: (Habit | null)[];
+  through: number;
+  counts: Record<Habit, number>;
+  rate: number;
+  savingFrom: number;
+}
+
 export interface Stats { happy: number; health: number; smart: number; looks: number; stress: number; fame: number; social: number }
 
 export type RelationshipEndReason = "breakup" | "divorce" | "deceased";
 
+export interface NpcLifeState {
+  health: number;
+  graduate: boolean;
+  experience: number;
+  income: number;
+  savings: number;
+  history: { year: number; text: string }[];
+  peer?: { id: string; since: number; status: "friends" | "partners" | "conflict" };
+}
+
 export interface Npc {
+  life?: NpcLifeState;
   id: string; name: string; age: number; female: boolean; country: string; city: string; job: string;
   personality: string; green: string; red: string; looks: number; stage: number;
   attraction: number; trust: number; intimacy: number; compat: number; jealousy: number; commit: number;
@@ -31,12 +53,35 @@ export interface Npc {
 export interface Orientation { to: "nữ" | "nam" | "tất cả" | "chưa rõ"; pace: "chậm" | "vừa" | "nhanh"; lookingFor: string; known?: boolean; ace?: boolean; demi?: boolean; aro?: boolean }
 export interface Pack { name: string; enabled: boolean; scenarios: Scenario[] }
 
+export interface NpcFamily {
+  a: string;
+  b: string;
+  since: number;
+  married?: number;
+  adopted?: number;
+  moveRumor?: { sourceId: string; city: string };
+}
+
+export interface SpecializationState {
+  active?: TrackId;
+  progress: Partial<Record<TrackId, number>>;
+}
+
 export interface Game {
+  pastimes?: Partial<Record<import("./pastimes").Hobby, number>>;
+  album?: import("./pastimes").Snapshot[];
+  challenge?: import("./legacyAlbum").Challenge | null;
+  generation?: number;
+  archivedMonths?: import("./monthlyBudget").ArchivedMonth[];
+  payrollHistory?: import("./monthlyBudget").Payroll[];
+  venture?: import("./monthlyBudget").Venture | null;
+  business?: import("./business").Business | null;
+  npcFamilies?: NpcFamily[];
   v: number; name: string; female: boolean; attractedTo: string; age: number; year: number;
   country: string; city: string; appearance: Appearance; traits: string[]; stats: Stats;
-  money: number; edu: number; eduProgress: number; career: { id: string; level: number; years: number; perf: number; xp?: number; tasksDone?: number; company?: string; warnings?: number; fans?: number; staff?: number; capital?: number; kpi?: number; pip?: boolean; salaryMul?: number; lastNegotiateDay?: number } | null;
+  money: number; edu: number; eduProgress: number; career: { specialization?: SpecializationState; id: string; level: number; years: number; perf: number; xp?: number; tasksDone?: number; company?: string; warnings?: number; fans?: number; staff?: number; capital?: number; kpi?: number; pip?: boolean; salaryMul?: number; lastNegotiateDay?: number } | null;
   rels: Npc[]; log: { age: number; year: number; text: string; kind: string; city?: string; money?: number }[];
-  flags: string[]; seen: string[]; pending: string[]; actionsLeft: number; assets: string[];
+  flags: string[]; seen: string[]; pending: string[]; actionsLeft?: number; assets: string[];
   children: number; alive: boolean; cause: string; rating: Rating; ageVerified: boolean;
   packs: Pack[]; avatar: string; family: string; lowQuality: boolean; seed: number;
   /** Trường bổ sung từ bản tương tác — optional để save cũ vẫn mở được. */
@@ -55,6 +100,7 @@ export interface Game {
   pet?: { name: string; kind: string; age: number; bond: number } | null;
   trophies?: string[]; sportSkill?: Record<string, number>;
   /** 6 trụ cột cốt truyện: ký ức, thói quen/trait, trạng thái Story Director. */
+  recentStories?: { id: string; cat: string; day: number }[];
   memories?: Memory[]; habits?: Record<string, number>;
   storyState?: { cooldowns: Record<string, number>; intensity: number; lastTier: Tier };
   quest?: { year: number; id: string; claimed: boolean } | null;
@@ -111,6 +157,7 @@ export interface Game {
   weekQuest?: { week: number; base: Record<string, number>; claimed: string[] };
   /** Kế hoạch hôm nay: trọng tâm người chơi chọn + việc đã tick trong ngày
       game + chuỗi ngày trọn bộ. Tick tốn giờ rảnh thật, mỗi việc một lần/ngày. */
+  weeklyPlan?: WeeklyPlan;
   dayPlan?: { day: number; focus: string; done: string[]; streak: number; lastFullDay: number };
   /** Lịch sống: năng lượng/giờ rảnh đã dùng hôm nay + telemetry chống lặp thật. */
   energyDay?: { day: number; used: number; hours: number };
@@ -126,5 +173,14 @@ export type Difficulty = "de" | "thuong" | "kho" | "sinh-ton";
  *  avoids brittle regex matching on Vietnamese prose; plain strings remain supported. */
 export type ActionReturn = string | void | { ok: boolean; msg: string };
 
-/** Cầu nối cho các tab tương tác: sửa game qua một cửa duy nhất, trừ lượt nếu cần. */
-export type UpdateFn = (fn: (g: Game) => ActionReturn, opts?: { cost?: number; silent?: boolean; hours?: number; act?: string; days?: number; tx?: string }) => boolean;
+/** Applies a feature action through the shared transaction handler. */
+export type UpdateFn = (fn: (g: Game) => ActionReturn, opts?: {
+  repeatKey?: string;
+  beforeActivity?: (g: Game) => void;
+  cost?: number;
+  silent?: boolean;
+  hours?: number;
+  act?: string;
+  days?: number;
+  tx?: string;
+}) => boolean;

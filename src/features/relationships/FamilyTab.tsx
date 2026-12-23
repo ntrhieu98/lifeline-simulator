@@ -274,9 +274,9 @@ export function FamilyTab({ game, update, setNotice }: {
           )}
           {!sel.deathYear && sel.id !== tree.selfId && game.age >= 4 && (
             <div className="mt-3.5 grid grid-cols-3 gap-2">
-              <button type="button" disabled={game.actionsLeft <= 0} onClick={() => interact("call")} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/8 text-xs font-bold disabled:opacity-40"><Phone size={14} /> Gọi điện</button>
-              <button type="button" disabled={game.actionsLeft <= 0} onClick={() => interact("gift")} className="min-h-11 rounded-xl bg-white/8 text-xs font-bold disabled:opacity-40">Gửi quà</button>
-              <button type="button" disabled={game.actionsLeft <= 0} onClick={() => interact("visit")} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-xs font-bold text-[var(--on-accent)] disabled:opacity-40"><Heart size={14} /> Về thăm</button>
+              <button type="button" onClick={() => interact("call")} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-white/8 text-xs font-bold disabled:opacity-40"><Phone size={14} /> Gọi điện</button>
+              <button type="button" onClick={() => interact("gift")} className="min-h-11 rounded-xl bg-white/8 text-xs font-bold disabled:opacity-40">Gửi quà</button>
+              <button type="button" onClick={() => interact("visit")} className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] text-xs font-bold text-[var(--on-accent)] disabled:opacity-40"><Heart size={14} /> Về thăm</button>
             </div>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { settleRoutines } from "./routines";
 import { ageUp } from "@/game/aging/ageUp";
 import { gameDay } from "./calendar";
 import { log } from "./log";
@@ -6,7 +7,11 @@ import { ensureExtra } from "./save";
 import { clamp } from "./stats";
 import type { Game } from "./types";
 
-export const NO_ACTIONS_LEFT = "Hết lượt hành động năm nay — bấm Tăng tuổi để sang năm mới.";
+export const NOT_ENOUGH_DAYS = "Không đủ ngày trước cuối năm. Hãy chọn việc ngắn hơn hoặc tăng tuổi.";
+
+export function daysLeft(g: Game): number {
+  return Math.max(0, 364 - (g.clock?.day ?? 0));
+}
 
 // Thang thời gian hybrid: hành động lớn là vài tuần routine nén (ngủ, làm,
 // học, đi lại chiếm 80–92%), không phải vài phút; đồng hồ nhảy đúng độ dài.
@@ -16,17 +21,19 @@ export function advanceDays(g: Game, days: number) {
   g.clock = { day: Math.floor(v / 86400), hour: Math.floor(v / 3600) % 24, min: Math.floor(v / 60) % 60, sec: 0 };
 }
 
-/** Uses one yearly action and moves the clock. Returns false, changing nothing, when none are left. */
-export function spendAction(g: Game, days = 14): boolean {
-  if (g.actionsLeft <= 0) return false;
-  g.actionsLeft -= 1;
-  advanceDays(g, days);
+/** A multi-day activity must finish in the current year without truncation. */
+export function spendAction(g: Game, days = 14, beforeActivity?: (draft: Game) => void): boolean {
+  if (!Number.isInteger(days) || days < 1 || days > daysLeft(g)) return false;
+  beforeActivity?.(g);
+  const clock = g.clock ?? { day: 0, hour: 8, min: 0, sec: 0 };
+  g.clock = { ...clock, day: clock.day + days };
   return true;
 }
 
 /** Runs the routine for a time jump. Returns the message to show ("" for none) and how many decisions follow. */
 export function passTime(g: Game, days: number, stop: string): { notice: string; decisions: number } {
   ensureExtra(g);
+  settleRoutines(g);
   let notice = "";
   // Routine tự chạy 80–92% thời gian trôi: ngủ, làm/học, đi lại, chăm nhà.
   // Chỉ trôi nhẹ và có trần — nhảy thời gian không phải máy farm chỉ số.

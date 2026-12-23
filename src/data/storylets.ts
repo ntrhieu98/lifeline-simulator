@@ -7,6 +7,8 @@ import type { Game } from "@/game/types";
 
 export type Tier = "micro" | "cycle" | "turning";
 export interface Memory {
+  npcId?: string;
+  arc?: "neighbor" | "recipe" | "scholarship";
   id: string; who: string; what: string; year: number; emotion: "ấm áp" | "biết ơn" | "tổn thương" | "tự hào" | "day dứt";
   importance: number; kind: "promise" | "broken" | "kindness" | "conflict" | "milestone" | "debt"; resolved?: boolean;
 }
@@ -20,6 +22,7 @@ export interface Storylet extends Omit<Scenario, "choices"> {
   when?: {
     moneyBelow?: number; moneyAbove?: number; stressAbove?: number; stressBelow?: number;
     healthBelow?: number; debt?: boolean; hasJob?: boolean; hasChild?: boolean; hasPartner?: boolean;
+    inheritedPhoto?: boolean; performed?: boolean;
     hasHome?: boolean; fameAbove?: number; monthIn?: number[]; habit?: [string, number]; flag?: string; noFlag?: string;
   };
   choices: StoryChoice[];
@@ -27,11 +30,25 @@ export interface Storylet extends Omit<Scenario, "choices"> {
 
 const S = (o: Storylet) => o;
 export const STORYLETS: Storylet[] = [
+  S({ id: "st-family-print", cat: "Gia đình", tier: "turning", weight: 12, cooldown: 10, tags: ["gia đình"], title: "Nét chữ sau tấm ảnh", minAge: 10, rating: "safe",
+    when: { inheritedPhoto: true },
+    body: "Trong hộp ảnh người nhà để lại, bạn tìm thấy một tấm có dòng chữ nhỏ phía sau. Cả nhà tranh luận xem ai đã viết.",
+    choices: [
+      { t: "Gọi mọi người tới kể lại", out: "Mỗi người nhớ một phiên bản. Bạn chép cả ba vào cuốn sổ.", fx: { social: 5, stress: 3 } },
+      { t: "Cất ảnh vào khung bên bàn", out: "Mỗi sáng ngồi xuống, bạn lại nhìn thấy nét chữ quen.", fx: { happy: 4, stress: -3 } },
+    ] }),
+  S({ id: "st-street-duet", cat: "Âm nhạc", tier: "cycle", weight: 10, cooldown: 3, tags: ["âm nhạc"], title: "Người hát bè", minAge: 6, rating: "safe",
+    when: { performed: true },
+    body: "Bạn vừa dạo câu đầu thì nghe tiếng hát bè từ phía hàng ghế đá. Người ấy ngừng lại khi bạn quay nhìn.",
+    choices: [
+      { t: "Dịch sang một bên, nhường chỗ", out: "Hai giọng lệch nhau một nhịp rồi cùng vào điệp khúc.", fx: { social: 5, happy: 3 } },
+      { t: "Thử đoạn độc tấu vừa tập", out: "Bạn khựng ở đoạn khó. Lần thứ hai, những nốt cuối vang lên rõ ràng.", fx: { fame: 4, stress: 3 } },
+    ] }),
   /* ---- vi mô ấm áp ---- */
   S({ id: "st-neighbor", cat: "Đời thường", tier: "micro", warm: true, weight: 10, cooldown: 2, tags: ["ấm áp", "hàng xóm"], title: "Bát chè của cô hàng xóm", minAge: 16, rating: "safe",
     body: "Tối muộn, cô hàng xóm gõ cửa với bát chè đậu xanh còn ấm: “Thấy đèn phòng con sáng hoài, ăn đi rồi ngủ sớm.” Cô không hỏi gì thêm.",
     choices: [
-      { t: "Nhận và ngồi ăn cùng cô một lát", out: "Cô kể chuyện khu phố ba mươi năm trước. Thành phố bỗng bớt xa lạ.", fx: { happy: 7, stress: -8, social: 4 }, habit: "chăm gia đình", memory: { who: "Cô hàng xóm", what: "bát chè đậu xanh tối muộn", emotion: "ấm áp", importance: 5, kind: "kindness" } },
+      { t: "Nhận và ngồi ăn cùng cô một lát", out: "Cô kể chuyện khu phố ba mươi năm trước. Thành phố bỗng bớt xa lạ.", fx: { happy: 7, stress: -8, social: 4 }, habit: "chăm gia đình", memory: { arc: "neighbor", who: "Cô hàng xóm", what: "bát chè đậu xanh tối muộn", emotion: "ấm áp", importance: 5, kind: "kindness" } },
       { t: "Cảm ơn rồi quay lại deadline", out: "Bát chè nguội dần cạnh laptop. Việc xong, nhưng có gì đó cũng nguội theo.", fx: { smart: 3, stress: 4, happy: -2 }, habit: "thức khuya", risk: "Đánh đổi: tiến độ ↔ kết nối" },
     ] }),
   S({ id: "st-traffic", cat: "Đời thường", tier: "micro", weight: 8, cooldown: 3, tags: ["đô thị"], title: "Kẹt xe dưới mưa", minAge: 16, rating: "safe",
@@ -121,7 +138,7 @@ export const STORYLETS: Storylet[] = [
     choices: [
       { t: "Mở cửa nhà: nấu cho bạn bè và gia đình mỗi tuần", out: "Căn bếp bắt đầu có tiếng cười và vết xước. Đẹp hơn hẳn.", fx: { happy: 12, social: 10, stress: -8, money: -4000 }, habit: "hào phóng" },
       { t: "Lao vào mục tiêu tiền tiếp theo", out: "Con số lớn hơn. Buổi tối vẫn dài như cũ.", fx: { money: 20000, stress: 9, happy: -5 }, habit: "thức khuya" },
-      { t: "Tài trợ học bổng mang tên cha mẹ", out: "Đứa trẻ đầu tiên nhận học bổng viết thư tay cảm ơn. Bạn đóng khung lá thư đó.", fx: { money: -25000, happy: 14, fame: 6, social: 6 }, habit: "hào phóng", memory: { who: "Học sinh học bổng", what: "lá thư tay đầu tiên", emotion: "tự hào", importance: 9, kind: "milestone" } },
+      { t: "Tài trợ học bổng mang tên cha mẹ", out: "Đứa trẻ đầu tiên nhận học bổng viết thư tay cảm ơn. Bạn đóng khung lá thư đó.", fx: { money: -25000, happy: 14, fame: 6, social: 6 }, habit: "hào phóng", memory: { arc: "scholarship", who: "Học sinh học bổng", what: "lá thư tay đầu tiên", emotion: "tự hào", importance: 9, kind: "milestone" } },
     ] }),
   /* ---- trait / lời đồn ---- */
   S({ id: "st-reputation-generous", cat: "Bản sắc", tier: "micro", warm: true, weight: 14, cooldown: 4, tags: ["danh tiếng"], title: "Người ta nhắc tên bạn như thế nào", minAge: 20, rating: "safe",
@@ -146,64 +163,71 @@ export const STORYLETS: Storylet[] = [
     ] }),
 ];
 
-/* ---- callback: storylet sinh từ ký ức chưa khép ---- */
-export function callbackStorylet(g: Game): Storylet | null {
-  const mem = (g.memories ?? []).find(m => !m.resolved && g.year > m.year && (m.kind === "promise" || m.kind === "broken" || m.kind === "debt"));
-  if (!mem) return null;
-  const years = g.year - mem.year;
+export function memoryScene(mem: Memory, years: number): Storylet {
+  const common = {
+    id: `callback-${mem.id}`, cat: "Ký ức quay lại", weight: 30, cooldown: 99, tags: ["callback"],
+    tier: "cycle" as const, rating: "safe" as const,
+  };
+  const flag = `resolved:${mem.id}`;
+  if (mem.arc === "neighbor") return S({
+    ...common, minAge: 19, title: "Trang sổ dính đường",
+    body: "Cô hàng xóm sắp chuyển nhà. Giữa mấy thùng giấy, cô chìa cho bạn cuốn sổ bếp. “Còn nhớ bát chè hôm ấy không? Cô chưa ghi cách canh lửa.”",
+    choices: [
+      {
+        t: "Ở lại nấu một nồi, ghi nốt công thức", flag,
+        out: "Bạn đứng khuấy đến mỏi tay. Cô gõ thìa vào thành nồi hai tiếng. “Bây giờ mới tắt bếp.” Bạn ghi cả hai tiếng gõ vào sổ.",
+        fx: { smart: 3, happy: 5, stress: 3 },
+        memory: { arc: "recipe", who: "Cô hàng xóm", what: "công thức chè có hai tiếng gõ thìa", kind: "kindness", emotion: "ấm áp", importance: 6 },
+      },
+      {
+        t: "Giúp cô đóng đồ rồi cùng đi ăn", flag,
+        out: "Cô cất sổ vào thùng. Hai người ngồi bên quán quen đến khi xe chuyển nhà tới.",
+        fx: { social: 5, stress: -5 },
+      },
+    ],
+  });
+  if (mem.arc === "recipe") return S({
+    ...common, minAge: 21, title: "Hai tiếng gõ thìa",
+    body: "Khu phố mở bếp chung. Đậu xanh đã ngâm từ tối qua, cả bếp vẫn chưa ai nhận nấu chè. Bạn giở trang sổ cũ.",
+    choices: [
+      {
+        t: "Chỉ cho cả nhóm cách canh lửa", flag,
+        out: "Mẻ đầu hơi khê. Đến mẻ sau, cả bếp cùng gõ thìa hai tiếng. Bạn gửi đoạn ghi âm cho cô.",
+        fx: { social: 8, stress: 4 }, habit: "hào phóng",
+      },
+      {
+        t: "Tự nấu rồi gọi video cho cô", flag,
+        out: "Qua màn hình, cô bảo bạn múc một thìa lên cho cô xem. “Đúng độ rồi đấy.”",
+        fx: { happy: 6, stress: -4 },
+      },
+    ],
+  });
+  if (mem.arc === "scholarship") return S({
+    ...common, minAge: 33, title: "Lá thư thứ hai",
+    body: "Người từng nhận suất học bổng đầu tiên của bạn vừa tốt nghiệp. Trong thư có lời mời cùng hướng dẫn lứa học sinh mới.",
+    choices: [
+      {
+        t: "Nhận hướng dẫn vào cuối tuần", flag,
+        out: "Buổi đầu kéo dài quá giờ. Trên đường về bạn nhận được ba bản nháp xin góp ý.",
+        fx: { social: 7, smart: 4, stress: 5 }, habit: "hào phóng",
+      },
+      {
+        t: "Gửi lại lá thư đầu tiên để bạn ấy đọc cho lớp", flag,
+        out: "Bạn tháo khung, chụp lại từng trang. Tối đó có tin nhắn gửi về. “Em quên mất hồi ấy mình đã lo đến thế.”",
+        fx: { happy: 5, stress: -3 },
+      },
+    ],
+  });
   return S({
     id: `callback-${mem.id}`, cat: "Ký ức quay lại", tier: "cycle", weight: 30, cooldown: 99, tags: ["callback"],
     title: mem.kind === "debt" ? "Món nợ không ai nhắc" : "Chuyện cũ gõ cửa",
     minAge: 0, rating: "safe",
-    body: `${years} năm trước: ${mem.what}. Hôm nay ${mem.who} xuất hiện lại trong đời bạn — không trách móc, chỉ là cả hai đều nhớ. Ký ức không hết hạn, nó chỉ đợi đúng lúc.`,
+    body: `Hôm nay ${mem.who} xuất hiện lại trong đời bạn — không trách móc, chỉ là cả hai đều nhớ. Ký ức không hết hạn, nó chỉ đợi đúng lúc.`,
     choices: [
       { t: "Chủ động nhắc và sửa cho trọn", out: `Bạn nói câu đã nợ ${years} năm. ${mem.who} im lặng một lúc rồi mỉm cười: “Cảm ơn vì đã nhớ.”`, fx: { happy: 11, stress: -10, social: 8, money: mem.kind === "debt" ? -1500 : 0 }, habit: "kỷ luật", flag: `resolved:${mem.id}` },
       { t: "Giả vờ như chưa từng có chuyện đó", out: "Buổi gặp lịch sự và lạnh. Có những cánh cửa đóng lại rất khẽ.", fx: { happy: -7, stress: 8, social: -6 }, flag: `resolved:${mem.id}`, risk: "Mất một người, giữ một sự thoải mái ngắn" },
     ],
   });
-}
-
-export function storyletEligible(g: Game, s: Storylet) {
-  if (g.age < s.minAge || (s.maxAge && g.age > s.maxAge)) return false;
-  const last = g.storyState?.cooldowns[s.id];
-  if (last !== undefined && g.year - last < s.cooldown) return false;
-  const w = s.when ?? {};
-  const month = Math.floor((g.clock?.day ?? 0) / 30.4);
-  if (w.moneyBelow !== undefined && g.money > w.moneyBelow) return false;
-  if (w.moneyAbove !== undefined && g.money < w.moneyAbove) return false;
-  if (w.stressAbove !== undefined && g.stats.stress < w.stressAbove) return false;
-  if (w.stressBelow !== undefined && g.stats.stress > w.stressBelow) return false;
-  if (w.healthBelow !== undefined && g.stats.health > w.healthBelow) return false;
-  if (w.debt && !(g.bank && g.bank.debt > 0)) return false;
-  if (w.hasJob && !g.career) return false;
-  if (w.hasChild && g.children <= 0) return false;
-  if (w.hasPartner && !g.rels.some(r => !r.ex && r.stage >= 3)) return false;
-  if (w.hasHome && !g.home) return false;
-  if (w.fameAbove !== undefined && g.stats.fame < w.fameAbove) return false;
-  if (w.monthIn && !w.monthIn.includes(month)) return false;
-  if (w.habit && (g.habits?.[w.habit[0]] ?? 0) < w.habit[1]) return false;
-  if (w.flag && !g.flags.includes(w.flag)) return false;
-  if (w.noFlag && g.flags.includes(w.noFlag)) return false;
-  return true;
-}
-
-/** Story Director: nhịp 3 tầng, khoảng lặng sau biến cố, callback ưu tiên. */
-export function directStory(g: Game): Storylet | null {
-  const cb = callbackStorylet(g);
-  if (cb && Math.random() < 0.75) return cb;
-  const st = g.storyState ?? { cooldowns: {}, intensity: 0, lastTier: "micro" as Tier };
-  let pool = STORYLETS.filter(s => storyletEligible(g, s));
-  if (!pool.length) return cb;
-  // sau bước ngoặt: ưu tiên đời thường ấm áp để hồi phục
-  const want: Tier = st.intensity >= 2 ? "micro" : st.lastTier === "turning" ? "micro"
-    : Math.random() < 0.45 ? "micro" : Math.random() < 0.65 ? "cycle" : "turning";
-  const tierPool = pool.filter(s => s.tier === want);
-  if (tierPool.length) pool = tierPool;
-  if (st.intensity >= 2) { const warm = pool.filter(s => s.warm); if (warm.length) pool = warm; }
-  const total = pool.reduce((a, s) => a + s.weight, 0);
-  let r = Math.random() * total;
-  for (const s of pool) { r -= s.weight; if (r <= 0) return s; }
-  return pool[0] ?? null;
 }
 
 export const HABIT_TRAITS: Record<string, [string, string]> = {
