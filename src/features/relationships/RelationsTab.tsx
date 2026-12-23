@@ -9,6 +9,8 @@ import { dayLabel, gameDay } from "@/game/calendar";
 import { diffOf } from "@/game/difficulty";
 import { log } from "@/game/log";
 import { countryOf } from "@/game/lookup";
+import { hasNpcPartner } from "@/game/npcFamilies";
+import { canMessage, sendCheckIns } from "@/game/npcMemory";
 import { npcDecision } from "@/game/npc";
 import { pick } from "@/game/random";
 import { mainRel, relQuotaOf, relQuotaPeek, WEEK_QUOTA } from "@/game/relationships";
@@ -38,30 +40,11 @@ export function RelationsTab({ game, update, setNotice, openNpc, goTab, doDating
   const [q, setQ] = useState("");
   const adultOk = game.age >= 18 && game.rating === "adult" && game.ageVerified;
 
-  // NPC chủ động nhắn theo ký ức/mood — một lần mỗi ngày game, không trừ quota
+  const today = gameDay(game);
   useEffect(() => {
-    const today = gameDay(game);
-    if (game.proactiveDay === today || !game.rels.some(r => !r.blocked && !r.ex)) return;
-    update(g => {
-      g.proactiveDay = today;
-      const pool = g.rels.filter(r => !r.blocked && !r.ex).sort((a, b) => b.trust + b.attraction - (a.trust + a.attraction));
-      for (const n of pool.slice(0, 2)) {
-        if (Math.random() < .35) continue;
-        n.chats ??= [];
-        const promiseAge = n.promise && n.promiseDay !== undefined ? today - n.promiseDay : 0;
-        n.chats.push({ t: n.promise && promiseAge >= 7
-          ? `Bạn từng hứa: “${n.promise}”. ${promiseAge} ngày rồi đó — mình vẫn chờ, nhưng đừng để mình chờ mãi.`
-          : pick([
-          n.lastMemory ? `Tự nhiên mình nhớ chuyện ${n.lastMemory}. Hôm nay bạn thế nào?` : "Hôm nay mình nghĩ tới bạn. Kể mình nghe một chuyện thật đi.",
-          `Cuối tuần này mình rảnh. ${n.interests?.[0] ? `Đi ${n.interests[0]} không?` : "Cafe không?"}`,
-          "Đừng biến mất lâu vậy chứ. Mình không thích đoán.",
-          n.jealousy > 55 ? "Dạo này bạn bận với ai vậy? Mình hỏi thật đó." : "Mình vừa thấy một chỗ rất hợp với hai đứa mình.",
-        ]) });
-        n.chats = n.chats.slice(-30);
-      }
-    }, { silent: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (game.proactiveDay === today || !game.rels.some(n => canMessage(game, n))) return;
+    update(g => sendCheckIns(g), { silent: true });
+  }, [game, today, update]);
 
   const search = (ch: Channel, it: string) => {
     const isApp = ch.id.includes("app");
@@ -145,6 +128,8 @@ export function RelationsTab({ game, update, setNotice, openNpc, goTab, doDating
   };
 
   const layers = ["Gặp gỡ mới", "Danh bạ", "Hẹn hò / Bạn đời", "Bạn bè", "Công việc", "Gia đình & con cái"];
+  const dates = game.rels.filter(r => !r.blocked && !hasNpcPartner(game, r.id)
+    && (r.kind === "yêu" || r.kind === "fwb" || (!r.kind && r.stage >= 1)));
   const contacts = game.rels.filter(r => !r.blocked && `${r.name} ${r.source ?? ""} ${r.city} ${r.job}`.toLowerCase().includes(q.toLowerCase()));
   const chatNpc = game.rels.find(r => r.id === chatId);
 
@@ -190,8 +175,8 @@ export function RelationsTab({ game, update, setNotice, openNpc, goTab, doDating
             ))}
           </div>
           <p className="pb-3 text-xs text-[var(--dim)]">Điều kiện nhìn thấy được: chính thức cần sức hút+tin tưởng cao, sống chung cần tin tưởng, cầu hôn cần cam kết+tin tưởng và nhẫn. Quà không mua đứt tình cảm; bỏ bê thì quan hệ nguội dần theo độ khó. Xu hướng của bạn: bị thu hút bởi {game.attractedTo} — đồng tính/song tính đều là đời thật trong game.</p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{game.rels.filter(r => !r.blocked && (r.kind === "yêu" || r.kind === "fwb" || (!r.kind && r.stage >= 1))).map(npcCard)}</div>
-          {!game.rels.some(r => r.kind === "yêu" || (!r.kind && r.stage >= 1)) && <p className="rounded-3xl bg-[var(--surface)] p-4 text-sm text-[var(--dim)]">Chưa có ai đặc biệt. Mục Gặp gỡ mới đầy kênh — app, cafe, bạn chung giới thiệu…</p>}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{dates.map(npcCard)}</div>
+          {!dates.length && <p className="rounded-3xl bg-[var(--surface)] p-4 text-sm text-[var(--dim)]">Chưa có ai đặc biệt. Mục Gặp gỡ mới đầy kênh — app, cafe, bạn chung giới thiệu…</p>}
         </div>
       )}
       {layer === "Bạn bè" && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{game.rels.filter(r => !r.blocked && r.kind === "bạn").map(npcCard)}

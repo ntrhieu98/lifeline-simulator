@@ -8,11 +8,12 @@ const act = (g: Game, id: string, kind: string, rnd = () => 0.99, milestones: st
 
 const ADULT_KINDS = ["sex", "safeSex", "pillSex", "riskSex", "open", "babyPlan", "baby", "live", "trip", "money"];
 
-test("coffee costs money and a turn, then waits for its cooldown", () => {
+test("coffee costs money and time, then waits for its cooldown", () => {
   const g = makeLife(30);
   const npc = addNpc(g);
   expect(act(g, npc.id, "coffee").kind).toBe("done");
-  expect(g.actionsLeft).toBe(4);
+  expect(g.actionsLeft).toBe(5);
+  expect(g.clock?.day).toBe(2);
   expect(g.money).toBeLessThan(20000);
 
   const clock = structuredClone(g.clock);

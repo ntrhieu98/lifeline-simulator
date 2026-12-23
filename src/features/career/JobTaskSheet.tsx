@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { btn, Sheet } from "@/components/ui";
 import type { Career, Country } from "@/data/content";
 import type { JobTask } from "@/data/lifeData";
+import { ACTIONS } from "@/game/actionMeta";
 import { costOf } from "@/game/difficulty";
 import { moneyFmt } from "@/game/money";
 import { fxText } from "@/game/stats";
@@ -18,7 +19,7 @@ export function JobTaskSheet({ task, j, setTask, game, c, doTask }: {
   if (!(task && j)) return null;
   return (
     <Sheet onClose={() => setTask(null)} label={`Nhiệm vụ ${task.t}`}>
-      <p className="text-[11px] font-black uppercase tracking-[.18em] text-[var(--accent)]">Nhiệm vụ · {j.name}</p>
+      <p className="text-[11px] font-black uppercase tracking-[.18em] text-[var(--accent)]">Nhiệm vụ · {j.name} · {ACTIONS["job-task"]?.days} ngày</p>
       <h3 className="mt-1 text-2xl font-black">{task.t}</h3>
       <p className="pt-1 text-sm text-[var(--dim)]">{task.d}</p>
       <div className="mt-4 flex gap-3">
@@ -32,7 +33,7 @@ export function JobTaskSheet({ task, j, setTask, game, c, doTask }: {
       <div className="mt-4 space-y-2">
         <button type="button" onClick={() => doTask(task, "het-suc")} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>Dốc hết sức (dễ đậu hơn, +burnout)</button>
         <button type="button" onClick={() => doTask(task, "can-bang")} className={`${btn} bg-white text-black`}>Làm cân bằng, giữ sức</button>
-        <button type="button" onClick={() => doTask(task, "tu-choi")} className={`${btn} bg-white/8 text-sm`}>Từ chối để nghỉ (−hiệu suất, −stress)</button>
+        <button type="button" onClick={() => doTask(task, "tu-choi")} className={`${btn} bg-white/8 text-sm`}>Từ chối để nghỉ · vẫn dùng {ACTIONS["job-task"]?.days} ngày</button>
       </div>
     </Sheet>
   );

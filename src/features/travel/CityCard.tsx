@@ -89,24 +89,24 @@ export function CityCard({ selected, selCountry, samePlace, dist, flight, here, 
       )}
       {!samePlace && <TravelPanel game={game} update={update} toName={selected.name} toCountry={selected.country} dist={dist} ticket={ticket} setTicket={setTicket} />}
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" disabled={samePlace || flying || game.actionsLeft <= 0 || !ticket} onClick={travel} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>
+        <button type="button" disabled={samePlace || flying || !ticket} onClick={travel} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>
           <Plane size={16} /> {!ticket ? "Cần giấy tờ & vé trước" : !ticket.checkedIn ? "Check-in trước khi khởi hành" : `Khởi hành · ở lại ${moneyFmt(stay, here)}`}
         </button>
-        <button type="button" disabled={samePlace || flying || game.actionsLeft <= 0 || game.age < 16 || !ticket} onClick={() => move(false)} className={`${btn} bg-white text-black`}>
+        <button type="button" disabled={samePlace || flying || game.age < 16 || !ticket} onClick={() => move(false)} className={`${btn} bg-white text-black`}>
           <Home size={16} /> Chuyển đến sống
         </button>
-        <button type="button" disabled={samePlace || flying || game.actionsLeft <= 0 || game.age < 16 || !ticket} onClick={() => move(true)} className={`${btn} border border-[var(--border)] bg-[var(--surface2)]`}>
+        <button type="button" disabled={samePlace || flying || game.age < 16 || !ticket} onClick={() => move(true)} className={`${btn} border border-[var(--border)] bg-[var(--surface2)]`}>
           <GraduationCap size={16} /> Du học
         </button>
-        <button type="button" disabled={flying || game.actionsLeft <= 0 || game.age < 16} onClick={remote} className={`${btn} border border-[var(--border)] bg-[var(--surface2)]`}>
+        <button type="button" disabled={flying || game.age < 16} onClick={remote} className={`${btn} border border-[var(--border)] bg-[var(--surface2)]`}>
           <Briefcase size={16} /> Việc remote / local
         </button>
-        <button type="button" disabled={flying || game.actionsLeft <= 0 || game.age < 18 || game.rating === "safe"} onClick={meet}
+        <button type="button" disabled={flying || game.age < 18 || game.rating === "safe"} onClick={meet}
           className={`${btn} col-span-2 bg-[var(--coral)] text-black`}>
           <Heart size={16} /> Gặp người địa phương ở {selected.name}
         </button>
       </div>
-      <p className="pt-2 text-center text-xs text-[var(--dim)]">Mỗi hành động tốn 1 lượt của năm {game.year} · còn {game.actionsLeft} lượt · đã đến {visited.length} nơi · {(game.travelLog ?? []).length} chuyến đi</p>
+      <p className="pt-2 text-center text-xs text-[var(--dim)]">Đã đến {visited.length} nơi · {(game.travelLog ?? []).length} chuyến đi</p>
     </section>
   );
 }

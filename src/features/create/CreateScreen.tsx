@@ -1,3 +1,4 @@
+import { challengeIds, challenges, chooseChallenge, type Challenge } from "@/game/legacyAlbum";
 import { useEffect, useState } from "react";
 import { Camera, Shuffle, Sparkles } from "lucide-react";
 import { PRESET_AGES } from "@/components/avatar2dParts";
@@ -21,6 +22,7 @@ import { fileToAvatar } from "@/services/files";
 import { CharacterCreator } from "./CharacterCreator";
 
 export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart: (g: Game) => void }) {
+  const [challenge, setChallenge] = useState<Challenge>();
   const [mode, setMode] = useState<"birth" | "custom">("birth"); // mặc định: sơ sinh 0 tuổi
   const [ageText, setAgeText] = useState("25"); // custom: nhập số tuổi bắt đầu 0–49 (dưới 50)
   const [female, setFemale] = useState(false);
@@ -89,10 +91,16 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
   const start = () => {
     if (!name.trim()) { setErr("Hãy đặt tên cho nhân vật."); return; }
     if (mode === "custom" && !ageValid) { setErr("Tuổi bắt đầu phải từ 0 đến dưới 50 (tối đa 49). Hãy nhập lại số tuổi."); return; }
+    if (challenge === "zero" && realAge < 18) {
+      setErr("Từ hai bàn tay trắng cần nhân vật từ 18 tuổi. Hãy chỉnh tuổi hoặc chọn thử thách khác.");
+      return;
+    }
     const g = createLife({
+      fromZero: challenge === "zero",
       name: name.trim(), female, attractedTo, age: realAge, bornInGame: mode === "birth", country: code, city, place,
       appearance: a, traits, stats, edu, rating, ageVerified: verified, avatar, difficulty, situation, wealthClass,
     }, Math.random);
+    if (challenge && challenge !== "zero") chooseChallenge(g, challenge);
     void makeCheckpoint(g, "milestone", realAge === 0 ? "Chào đời" : `Bắt đầu ở tuổi ${realAge}`);
     onStart(g);
   };
@@ -184,7 +192,7 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
             <button key={id} type="button" onClick={() => setDifficulty(id)} aria-pressed={difficulty === id}
               className={`rounded-2xl border p-3 text-left ${difficulty === id ? "border-[var(--coral)] bg-[var(--coral)]/10" : "border-[var(--border)] bg-[var(--surface)]"}`}>
               <b>{d.label}</b><span className="block text-xs text-[var(--dim)]">{d.desc}</span>
-              <span className="num mt-1 block text-[11px] font-bold">Sống ×{d.living} · lương ×{d.salary} · thuế {Math.round(d.tax*100)}% · {d.actions} lượt/năm · bệnh ×{d.disease}</span>
+              <span className="num mt-1 block text-[11px] font-bold">Sống ×{d.living} · lương ×{d.salary} · thuế {Math.round(d.tax*100)}% · bệnh ×{d.disease}</span>
             </button>
           ))}
         </div>
@@ -290,6 +298,14 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
             onChange={async e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setAvatar(await fileToAvatar(f)); }} />
         </label>
         {avatar && <img src={avatar} alt="Chân dung nhân vật" className="mt-3 h-20 w-20 rounded-2xl object-cover" />}
+        <label className="mt-4 block font-bold">Thử thách cuộc đời
+          <select value={challenge ?? ""} className="mt-2 min-h-12 w-full rounded-xl bg-[var(--surface)] px-3"
+            onChange={e => setChallenge(challengeIds.find(id => id === e.target.value))}>
+            <option value="">Tự do khám phá</option>
+            {challengeIds.map(id => <option key={id} value={id} disabled={id === "zero" && realAge < 18}>{challenges[id][0]}{id === "zero" ? " · 18+" : ""}</option>)}
+          </select>
+        </label>
+        {challenge && <p className="pt-2 text-sm text-[var(--dim)]">{challenges[challenge][1]}</p>}
         {err && <p role="alert" className="mt-3 text-sm font-semibold text-[var(--coral)]">{err}</p>}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg)]/92 px-5 pb-safe pt-3 backdrop-blur">

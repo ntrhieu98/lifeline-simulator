@@ -15,8 +15,8 @@ export function HelpDialog({ onClose }: {
           ))}
         </dl>
         <p className="pt-3 text-sm leading-relaxed text-[var(--dim)]">
-          Nhịp chơi: mỗi năm có số lượt hành động giới hạn, đồng hồ nhảy tới sự kiện tiếp theo và dừng ở mốc bắt buộc
-          (lương, thi, khám thai, hạn giấy tờ…). Hành động lớn tốn giờ rảnh + năng lượng thật trong lịch hôm nay.
+          Đồng hồ nhảy tới sự kiện tiếp theo và dừng ở mốc bắt buộc
+          (lương, thi, khám thai, hạn giấy tờ…). Việc theo giờ cần thời gian rảnh và năng lượng. Việc dài ngày phải hoàn thành trong năm.
         </p>
         <button type="button" onClick={() => onClose()} className="mt-4 min-h-11 w-full rounded-xl bg-[var(--accent)] font-black text-[var(--on-accent)]">Đã hiểu, chơi tiếp</button>
       </div>

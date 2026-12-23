@@ -26,7 +26,7 @@ export function Prison({ game, update }: { game: Game; update: UpdateFn }) {
       <NpcLine who="Quản giáo" line="“Người ta không đánh giá cậu bằng ngày vào đây. Bằng ngày cậu bước ra.”" />
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {PRISON_TASKS.map(t => (
-          <button key={t.id} type="button" disabled={game.actionsLeft <= 0} className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5 text-left disabled:opacity-40"
+          <button key={t.id} type="button" className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5 text-left disabled:opacity-40"
             onClick={() => update(g => {
               g.crime!.good = clamp(g.crime!.good + t.good); applyFx(g, t.fx);
               if (t.id === "hoc-nghe-tu") { g.skills ??= {}; g.skills["ky-thuat"] = clamp((g.skills["ky-thuat"] ?? 0) + 3); }

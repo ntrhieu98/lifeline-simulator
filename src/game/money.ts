@@ -1,3 +1,5 @@
+import { trimLedger } from "./monthlyBudget";
+import { saveSalary } from "./weeklyPlan";
 import type { Country } from "@/data/content";
 import { gameDay } from "./calendar";
 import { diffOf } from "./difficulty";
@@ -50,10 +52,21 @@ export function settleMonths(g: Game): string {
       const bhxh = Math.round(ded * .52), bhyt = Math.round(ded * .10), bhtn = Math.round(ded * .06);
       g.payslip = { month: m + 1, year: g.year, gross, bhxh, bhyt, bhtn, tax: ded - bhxh - bhyt - bhtn, net: pay, living: cost };
     }
+    g.payrollHistory = [...(g.payrollHistory ?? []), {
+      tx: `payroll-${g.year}-${m + 1}`, income: pay, living: cost, tax: pay ? g.payslip?.tax ?? 0 : 0,
+    }].slice(-36);
     g.ledger ??= []; g.ledger.push({ day: gameDay(g), year: g.year, delta: pay - cost, balance: g.money,
       note: `Kết toán tháng ${m + 1}/${g.year}: ${pay ? `lương +${moneyFmt(pay, c)} · ` : ""}sinh hoạt/thuê nhà −${moneyFmt(cost, c)}`, tx: `payroll-${g.year}-${m + 1}`, cat: "lương & sinh hoạt" });
-    g.ledger = g.ledger.slice(-300);
-    done.push(`tháng ${m + 1} ${pay ? `+${moneyFmt(pay, c)} lương, ` : ""}−${moneyFmt(cost, c)} sinh hoạt`);
+    const saved = saveSalary(g, pay, g.year * 365 + payday);
+    if (saved) {
+      g.ledger.push({
+        day: gameDay(g), year: g.year, delta: -saved, balance: g.money,
+        note: `Tự động gửi tiết kiệm tháng ${m + 1}/${g.year}`,
+        tx: `savings-${g.year}-${m + 1}`, cat: "tiết kiệm",
+      });
+    }
+    trimLedger(g);
+    done.push(`tháng ${m + 1} ${pay ? `+${moneyFmt(pay, c)} lương, ` : ""}−${moneyFmt(cost, c)} sinh hoạt${saved ? `, gửi tiết kiệm ${moneyFmt(saved, c)}` : ""}`);
   }
   return done.length ? `💰 Kết toán ${done.join("; ")}.` : "";
 }

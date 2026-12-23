@@ -12,6 +12,7 @@ export function EventSheet({ game, event, choose }: {
   game: Game; event: ActiveEvent; choose: (i: number) => void;
 }) {
   const c = countryOf(game.country);
+  const origin = game.memories?.find(m => event.s.id === `callback-${m.id}`);
   const evNpc = game.rels.find(r => r.id === event.npcId);
   const [cardDrag, setCardDrag] = useState(0);
   const cardStart = useRef<number | null>(null);
@@ -35,6 +36,12 @@ export function EventSheet({ game, event, choose }: {
           {event.s.cat}{event.s.rating === "adult" ? " · 18+" : ""} · {game.age} tuổi
         </p>
         <h2 className="mt-1 text-2xl font-black leading-tight">{event.s.title}</h2>
+        {origin && (
+          <p className="mt-3 border-l-2 border-[var(--teal)] pl-3 text-sm leading-relaxed text-[var(--dim)]">
+            <strong className="text-[var(--teal)]">{origin.year} · {origin.who}</strong>
+            <br />Bạn còn nhớ {origin.what}.
+          </p>
+        )}
         <p className="mt-2.5 leading-relaxed text-[#d3d9e8]">
           {event.s.body.replaceAll("{npc}", evNpc?.name ?? "cô ấy").replaceAll("{city}", game.city)}
         </p>
@@ -48,9 +55,13 @@ export function EventSheet({ game, event, choose }: {
                 <span>
                   <b className="block font-semibold leading-tight">{ch.t.replaceAll("{npc}", evNpc?.name ?? "cô ấy")}</b>
                   <span className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-black">
-                    <span className={`rounded-full px-2 py-0.5 ${gain >= 8 ? "bg-[var(--teal)]/18 text-[var(--teal)]" : gain >= 0 ? "bg-white/8 text-[var(--dim)]" : "bg-[var(--coral)]/18 text-[var(--coral)]"}`}>
+                    {origin ? (
+                      <span className="rounded-full bg-white/8 px-2 py-0.5 text-[var(--dim)]">
+                        {(ch.fx.stress ?? 0) > 0 ? "Thêm áp lực" : (ch.fx.stress ?? 0) < 0 ? "Giảm áp lực" : "Khép lại câu chuyện"}
+                      </span>
+                    ) : <span className={`rounded-full px-2 py-0.5 ${gain >= 8 ? "bg-[var(--teal)]/18 text-[var(--teal)]" : gain >= 0 ? "bg-white/8 text-[var(--dim)]" : "bg-[var(--coral)]/18 text-[var(--coral)]"}`}>
                       {gain >= 12 ? "Cơ hội lớn" : gain >= 4 ? "Có lợi" : gain >= 0 ? "An toàn" : "Đánh đổi"}
-                    </span>
+                    </span>}
                     {risk > 0 && <span className="rounded-full bg-[var(--coral)]/18 px-2 py-0.5 text-[var(--coral)]">Rủi ro {risk}% có biến</span>}
                     {ch.next && <span className="rounded-full bg-[var(--accent)]/18 px-2 py-0.5 text-[var(--accent)]">Có hệ quả nối tiếp</span>}
                     {(ch as { risk?: string }).risk && <span className="rounded-full bg-[var(--accent)]/14 px-2 py-0.5 normal-case tracking-normal text-[var(--accent)]">{(ch as { risk?: string }).risk}</span>}

@@ -78,9 +78,9 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" disabled={game.actionsLeft <= 0 || game.age < 16} onClick={() => buy(false)}
+          <button type="button" disabled={game.age < 16} onClick={() => buy(false)}
             className="min-h-13 rounded-2xl bg-[var(--accent)] px-3 font-bold text-[var(--on-accent)] disabled:opacity-40">Mua đứt</button>
-          <button type="button" disabled={game.actionsLeft <= 0 || game.age < 18} onClick={() => buy(true)}
+          <button type="button" disabled={game.age < 18} onClick={() => buy(true)}
             className="min-h-13 rounded-2xl bg-white px-3 font-bold text-black disabled:opacity-40">Trả góp 36 tháng</button>
         </div>
         {!!owned.length && (

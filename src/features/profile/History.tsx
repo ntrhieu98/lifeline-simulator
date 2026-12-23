@@ -1,3 +1,4 @@
+import { Album } from "./Album";
 // Dòng thời gian lịch sử đời người: toàn bộ mốc từ chào đời đến hiện tại,
 // lọc/tìm theo nhóm, chương đời, biểu đồ tiền/sức khỏe/hạnh phúc/danh tiếng,
 // xuất lịch sử. Lịch sử nằm trong save nên bền qua reload/revert/nhánh.
@@ -5,7 +6,7 @@ import { useMemo, useState } from "react";
 import { Briefcase, Download, Heart, Home, Plane, Search, Sparkles, Stethoscope, TrendingUp, Users, Wallet } from "lucide-react";
 import { countryOf } from "@/game/lookup";
 import { moneyFmt } from "@/game/money";
-import type { Game } from "@/game/types";
+import type { Game, UpdateFn } from "@/game/types";
 import { Chips, btn, card } from "@/components/ui";
 
 const GROUPS: [string, typeof Heart, RegExp][] = [
@@ -48,7 +49,7 @@ function Chart({ game }: { game: Game }) {
   );
 }
 
-export function LifeHistory({ game, goTab }: { game: Game; goTab: (t: string) => void }) {
+export function LifeHistory({ game, goTab, update }: { game: Game; update?: UpdateFn; goTab: (t: string) => void }) {
   const [group, setGroup] = useState("Tất cả");
   const [q, setQ] = useState("");
   const [bigOnly, setBigOnly] = useState(false);
@@ -71,6 +72,7 @@ export function LifeHistory({ game, goTab }: { game: Game; goTab: (t: string) =>
   return (
     <main className="px-4 pt-4">
       <h2 className="text-xl font-black">Dòng thời gian lịch sử đời người</h2>
+      <Album game={game} update={update} />
       <p className="text-sm text-[var(--dim)]">{game.name} · {game.log.length} mốc đã ghi · nhánh {game.branch ?? "Dòng chính"}{(game.reverts ?? 0) > 0 ? ` · đã quay lại thời gian ${game.reverts} lần` : ""}. Lịch sử đi cùng save: reload, revert hay rẽ nhánh đều giữ đúng phần đời của nhánh đó.</p>
       <section className={`${card} mt-3`}><h3 className="mb-2 font-black">Biểu đồ một đời</h3><Chart game={game} /></section>
       <section className="mt-3 grid gap-2 sm:grid-cols-2">

@@ -1,7 +1,4 @@
-// Nhịp đời event-driven: mỗi cú nhảy thời gian kết thúc bằng một cảnh có
-// hình và lựa chọn đánh đổi — không toast trống, không thời gian chết.
-// Chống lặp 10 cảnh gần nhất, phần thưởng qua applyFx (trần ngày + giảm
-// dần), một số lựa chọn gieo "móc" để hệ quả quay lại ở cú nhảy sau.
+import { storyRng } from "@/game/storyPacing";
 import { ADULT_BEATS } from "@/data/beats/beatsAdult";
 import { CATALOG_BEATS, DAILY_BEATS, loadBeatsData, type DailyBeatRow } from "@/data/beats/beatsData";
 import { EXTRA_BEATS, EXTRA_BEATS2, EXTRA_BEATS3, EXTRA_BEATS4 } from "@/data/beats/beatsExtra";
@@ -30,18 +27,18 @@ export function preloadBeats(): void {
 export const histRaw = (g: Game) => (g.flags.find(f => f.startsWith("beat-hist:"))?.slice(10).split(",").filter(Boolean) ?? []);
 const histOf = (g: Game) => histRaw(g).map(x => x.split("@")[0]!);
 
-export function pickBeat(g: Game): Beat {
+export function pickBeat(g: Game, previous: ReadonlySet<string> = new Set(), rnd = storyRng(g, "beat")): Beat | null {
   const hooks = g.flags.filter(f => f.startsWith("hook:"))
     .filter(f => gameDay(g) >= Number(f.split("@")[1] ?? 0) + 2).map(f => f.slice(5).split("@")[0]!);
   const cb = BEATS.filter(b => b.hookFor && hooks.includes(b.hookFor) && b.when(g));
-  if (cb.length && Math.random() < 0.75) return cb[Math.floor(Math.random() * cb.length)]!;
+  if (cb.length && rnd() < 0.75) return cb[Math.floor(rnd() * cb.length)] ?? null;
   // Callback catalog: móc cat-<id> chín sau ≥2 ngày → cảnh hệ quả của đúng ngữ cảnh ấy
   const catHook = hooks.find(x => {
     if (!x.startsWith("cat-")) return false;
     const src = BEATS.find(b => b.id === x.slice(4));
     return !!src && src.when(g) && CATALOG_BEATS.some(e => e[0] === x.slice(4));
   });
-  if (catHook && Math.random() < 0.7) {
+  if (catHook && rnd() < 0.7) {
     const entry = CATALOG_BEATS.find(x => x[0] === catHook.slice(4));
     const src = BEATS.find(b => b.id === catHook.slice(4));
     if (entry && src && src.when(g)) return { ...src, id: `cb-${entry[0]}`, cat: "Hệ quả", hookFor: catHook,
@@ -55,7 +52,7 @@ export function pickBeat(g: Game): Beat {
     const src = BEATS.find(b => b.id === x.slice(4));
     return !!src && src.when(g) && dailyRows.some(e => e[0] === x.slice(4));
   });
-  if (dfcHook && Math.random() < 0.7) {
+  if (dfcHook && rnd() < 0.7) {
     const e = dailyRows.find(x => x[0] === dfcHook.slice(4));
     const src = BEATS.find(b => b.id === dfcHook.slice(4));
     if (e && src && src.when(g)) return { ...src, id: `cb-${e[0]}`, cat: "Hệ quả", hookFor: dfcHook, title: "Dấu vết của ngày ấy",
@@ -65,14 +62,12 @@ export function pickBeat(g: Game): Beat {
   const today = gameDay(g);
   const seen = new Map(histRaw(g).map(x => { const [id, d] = x.split("@"); return [id!, Number(d ?? 0)] as const; }));
   const recentCats = histOf(g).slice(-3).map(id => BEATS.find(b => b.id === id)?.cat);
-  let pool = BEATS.filter(b => !b.hookFor && b.when(g));
-  // Cửa sổ 90 ngày: không lặp nguyên văn nếu còn cảnh khác
-  const fresh = pool.filter(b => !seen.has(b.id) || today - seen.get(b.id)! > 90);
-  if (fresh.length >= 4) pool = fresh;
-  const scored = pool.map(b => ({ b, s: Math.random()
-    + (seen.has(b.id) ? 0 : 1.2)                       // chưa từng thấy: ưu tiên mạnh
-    + (recentCats.includes(b.cat) ? -0.7 : 0.35)       // đổi nhóm ngữ cảnh
+  const pool = BEATS.filter(b => !b.hookFor && b.when(g) && today - (seen.get(b.id) ?? -Infinity) > 90);
+  const scored = pool.map(b => ({ b, s: rnd()
+    + (seen.has(b.id) ? 0 : 1.2)
+    + (previous.has(b.id) ? -0.8 : 0)
+    + (recentCats.includes(b.cat) ? -0.7 : 0.35)
     + (b.cat === "Hệ quả" ? 0.5 : 0) }));
   scored.sort((a, b) => b.s - a.s);
-  return scored[0]?.b ?? BEATS[13]!;
+  return scored[0]?.b ?? null;
 }

@@ -268,7 +268,9 @@ export const DISEASES: Record<string, { doctor: string; test: string; med: strin
 };
 
 /* ---------------- Nhiệm vụ nghề theo loại hình ---------------- */
-export interface JobTask { t: string; d: string; who: string; line: string; xp: number; fx: Record<string, number>; money?: number }
+export interface JobTask {
+  track?: { id: import("./careerTracks").TrackId; job: string; step: number };
+  t: string; d: string; who: string; line: string; xp: number; fx: Record<string, number>; money?: number }
 export const JOB_TASKS: Record<string, JobTask[]> = {
   default: [
     { t: "Dự án quan trọng của quý", d: "Deadline thật, cả đội nhìn vào bạn", who: "Sếp", line: "“Anh giao việc này vì tin em. Cần gì cứ nói sớm, đừng im lặng tới phút cuối.”", xp: 22, fx: { stress: 8, smart: 3 } },

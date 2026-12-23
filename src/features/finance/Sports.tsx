@@ -72,8 +72,8 @@ export function Sports({ game, update, onClose }: { game: Game; update: UpdateFn
       </div>
       {!!game.trophies?.length && <p className="pt-3 text-sm">🏆 {game.trophies.join(" · ")}</p>}
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" disabled={game.actionsLeft <= 0} onClick={train} className="min-h-13 rounded-2xl bg-white font-bold text-black disabled:opacity-40">Tập luyện (1 lượt)</button>
-        <button type="button" disabled={game.actionsLeft <= 0} onClick={compete} className="min-h-13 rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)] disabled:opacity-40">Thi đấu giải (1 lượt)</button>
+        <button type="button" onClick={train} className="min-h-13 rounded-2xl bg-white font-bold text-black disabled:opacity-40">Tập luyện</button>
+        <button type="button" onClick={compete} className="min-h-13 rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)] disabled:opacity-40">Thi đấu giải</button>
       </div>
     </div>
   );

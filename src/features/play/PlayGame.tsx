@@ -5,7 +5,9 @@ import { BeatModal } from "@/features/story/BeatModal";
 import { OpeningModal } from "@/features/story/OpeningModal";
 import { ensureExtra } from "@/game/save";
 import type { Game } from "@/game/types";
+import { lightJournal, saveJournalTheme } from "@/services/display";
 import { music, sceneFor } from "@/services/music";
+import "./journal.css";
 import { DeathScreen } from "./DeathScreen";
 import { EventSheet } from "./EventSheet";
 import { GameHeader } from "./GameHeader";
@@ -23,6 +25,12 @@ import { YearSummarySheet } from "./YearSummarySheet";
 export function PlayGame({ game, setGame: setGameRaw, setNotice, onMenu, onNew, saveState }: {
   game: Game; setGame: (g: Game) => void; setNotice: (s: string) => void; onMenu: () => void; onNew: () => void; saveState?: string;
 }) {
+  const [compact, setCompact] = useState(false);
+  const [light, setLight] = useState(lightJournal);
+  const toggleTheme = () => {
+    saveJournalTheme(!light);
+    setLight(!light);
+  };
   const nav = useNavigation();
   const { tab, goTab } = nav;
   const play = usePlayGame({ game, setGameRaw, setNotice, setTab: nav.setTab });
@@ -46,18 +54,21 @@ export function PlayGame({ game, setGame: setGameRaw, setNotice, onMenu, onNew, 
   const openingPending = game.flags.includes("opening-pending");
 
   return (
-    <div className="mx-auto max-w-6xl pb-32 lg:max-w-[1504px] lg:pb-10 lg:pl-56">
-      <GameHeader game={game} update={update} goTab={goTab} saveState={saveState} eventOpen={!!(event || npcId || beat)}
+    <div className="journal-shell" data-compact={compact} data-light={light} data-home={tab === "doi"}>
+      <GameHeader onTick={play.onTick} light={light} toggleTheme={toggleTheme} game={game} update={update} goTab={goTab} saveState={saveState} eventOpen={!!(event || npcId || beat || play.notes || play.outcome || nav.optionOpen || nav.phoneOpen || nav.helpOpen)}
         onJump={play.jumpEvent} onOpenPhone={() => nav.setPhoneOpen(true)} onMenu={onMenu} />
       <SectionTabs tab={tab} goTab={goTab} />
       {tab === "doi" && (
-        <LifeTab game={game} update={update} goTab={goTab} doAgeUp={play.doAgeUp} confirmAge={play.confirmAge}
+        <LifeTab doAction={play.doAction} game={game} update={update} goTab={goTab} doAgeUp={play.doAgeUp} confirmAge={play.confirmAge}
           skipYears={play.skipYears} confirmSkip={play.confirmSkip} />
       )}
       <TabContent game={game} setGame={setGame} update={update} setNotice={setNotice} tab={tab} goTab={goTab}
         placeTarget={nav.placeTarget} doAction={play.doAction} triggerEvent={play.triggerEvent} openNpc={play.setNpcId}
         onMenu={onMenu} onNew={onNew} />
-      <GameNav game={game} tab={tab} goTab={goTab} openOptions={() => nav.setOptionOpen(true)} />
+      <GameNav compact={compact} toggle={() => setCompact(!compact)} game={game} tab={tab} goTab={goTab} openOptions={() => {
+        nav.setOptionQ("");
+        nav.setOptionOpen(true);
+      }} />
 
       {nav.helpOpen && <HelpDialog onClose={() => nav.setHelpOpen(false)} />}
       {nav.optionOpen && (

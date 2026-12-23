@@ -1,3 +1,5 @@
+import { Neighborhood } from "./Neighborhood";
+import { Pastimes } from "./Pastimes";
 // Shell-first Khám phá: khung UI + danh sách địa điểm vẽ NGAY trong bundle
 // chính (không Three.js, không canvas, không model). Cảnh 3D, gym/showroom/
 // nhà và Living Diorama chỉ tải chunk + khởi tạo WebGL sau khi người chơi
@@ -48,6 +50,7 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
   triggerEvent: (prefer?: "dating" | "life") => void; setNotice: (s: string) => void;
   openNpc: (id: string) => void; actions: ReactNode; goTab: (t: string) => void; target?: string | null;
 }) {
+  const [visit, setVisit] = useState<{ id: string; count: number }>();
   const [detail, setDetail] = useState<DetailKind | null>(null);
   const [locId, setLocId] = useState<SceneKind | null>(null);
   const [diorama, setDiorama] = useState(false);
@@ -86,6 +89,8 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
         <h2 className="text-xl font-black">Khám phá · {game.city}</h2>
         <p className="text-sm text-[var(--dim)]">Chọn một nơi để vào. Cảnh painted chỉ nạp khi bạn chọn — danh sách này luôn bấm được ngay.</p>
 
+        <Neighborhood game={game} visit={id => setVisit(prev => ({ id, count: (prev?.count ?? 0) + 1 }))} />
+        <Pastimes game={game} update={update} goTab={goTab} />
         <button type="button" onClick={openDiorama}
           className="relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[var(--accent)]/60 p-4 text-left active:scale-[.99]">
           <img src={SCENE["home-living-afternoon"]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -166,7 +171,7 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
             setNotice={setNotice} openNpc={openNpc} actions={actions} locId={locId} setLocId={setLocId} />
         </Suspense>
       )}
-      <PlacesOption key={target ?? "places"} game={game} update={update} setNotice={setNotice} goTab={goTab} target={target} />
+      <PlacesOption key={`${target ?? "places"}-${visit?.count ?? 0}`} game={game} update={update} setNotice={setNotice} goTab={goTab} target={visit?.id ?? target} />
       <Activities game={game} update={update} />
 
       {detail && (

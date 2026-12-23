@@ -1,3 +1,4 @@
+import { daysLeft } from "@/game/time";
 import { useState } from "react";
 import {
   BookOpen,
@@ -42,8 +43,8 @@ export function MainActions({ game, doAction }: { game: Game; doAction: (id: str
   ];
   return (
     <main className="px-4 pt-4">
-      <h2 className="text-xl font-black">Năm {game.year} — còn {game.actionsLeft} lượt</h2>
-      <p className="pb-3 text-sm text-[var(--dim)]">Mỗi việc tốn thời gian thật ghi ngay trên nút — học một kỳ là hai tháng, không phải một cú bấm. Routine (ngủ, làm, học) vẫn chạy trong lúc đó, lương và chi phí vẫn kết toán.</p>
+      <h2 className="text-xl font-black">Năm {game.year} — còn {daysLeft(game)} ngày trọn vẹn</h2>
+      <p className="pb-3 text-sm text-[var(--dim)]">Mỗi hoạt động cần hoàn thành trước khi sang năm mới.</p>
       {pending && (
         <div className="mb-3 rounded-3xl border border-[var(--accent)]/60 bg-[var(--surface)] p-4" role="dialog" aria-label="Chọn cách thực hiện hành động">
           <p className="font-black">Bạn sẽ làm việc này theo cách nào?</p>
@@ -58,10 +59,10 @@ export function MainActions({ game, doAction }: { game: Game; doAction: (id: str
       )}
       <div className="grid gap-2.5 sm:grid-cols-2">
         {list.filter(a => a.show).map(a => (
-          <button key={a.id} type="button" onClick={() => ["dating","event"].includes(a.id) ? doAction(a.id) : setPending(a.id)} disabled={game.actionsLeft <= 0}
+          <button key={a.id} type="button" onClick={() => ["dating","event"].includes(a.id) ? doAction(a.id) : setPending(a.id)}
             className={`flex items-center gap-3 rounded-3xl border p-4 text-left transition active:scale-[.99] disabled:opacity-40 ${a.hot ? "border-[var(--coral)]/50 bg-[var(--coral)]/8" : "border-[var(--border)] bg-[var(--surface)]"}`}>
             <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${a.hot ? "bg-[var(--coral)] text-black" : "bg-white/8 text-[var(--accent)]"}`}><a.icon size={21} /></span>
-            <span><b className="block leading-tight">{a.t}</b><span className="text-xs text-[var(--dim)]">{a.d}</span><span className="num block pt-0.5 text-[11px] font-bold text-[var(--teal)]">⏱ {(MAIN_ACTION_DAYS[a.id] ?? 14) >= 14 ? `≈${Math.round((MAIN_ACTION_DAYS[a.id] ?? 14) / 7)} tuần` : `≈${MAIN_ACTION_DAYS[a.id] ?? 14} ngày`} đời bạn · 1 lượt</span></span>
+            <span><b className="block leading-tight">{a.t}</b><span className="text-xs text-[var(--dim)]">{a.d}</span><span className="num block pt-0.5 text-[11px] font-bold text-[var(--teal)]">{MAIN_ACTION_DAYS[a.id] ?? 14} ngày{(MAIN_ACTION_DAYS[a.id] ?? 14) > daysLeft(game) ? " · Không đủ ngày" : ""}</span></span>
           </button>
         ))}
       </div>

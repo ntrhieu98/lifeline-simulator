@@ -50,4 +50,8 @@ export const twinsChance = (age: number) => age >= 35 ? .04 : .025;
 export const isEndedRel = (n: { ex?: boolean; endReason?: string }) => Boolean(n.ex || n.endReason);
 export const isDeceasedRel = (n: { endReason?: string; note?: string }) =>
   n.endReason === "deceased" || /qua đời/i.test(n.note ?? "");
-export const mainRel = (g: Game) => g.rels.filter(r => !isEndedRel(r)).sort((a, b) => b.stage - a.stage || b.commit - a.commit)[0];
+export function mainRel(g: Game) {
+  const paired = new Set(g.npcFamilies?.flatMap(f => [f.a, f.b]));
+  return g.rels.filter(r => !isEndedRel(r) && !paired.has(r.id))
+    .sort((a, b) => b.stage - a.stage || b.commit - a.commit)[0];
+}

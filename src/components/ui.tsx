@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Lock, X } from "lucide-react";
 import { ICONS, tintOf } from "@/data/lifeData";
 
@@ -27,10 +27,22 @@ export function Tile({ icon, id, size = 52 }: { icon: string; id: string; size?:
   );
 }
 export function Sheet({ children, onClose, label }: { children: ReactNode; onClose: () => void; label: string }) {
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    close.current?.focus({ preventScroll: true });
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label={label}>
+    <div onKeyDown={event => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.stopPropagation();
+      onClose();
+    }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label={label}>
       <div className="rise max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] p-5 pb-safe sm:max-w-xl sm:rounded-3xl">
-        <button type="button" aria-label="Đóng" onClick={onClose} className="float-right grid h-10 w-10 place-items-center rounded-full bg-white/8"><X size={17} /></button>
+        <button ref={close} type="button" aria-label="Đóng" onClick={onClose} className="float-right grid h-11 w-11 place-items-center rounded-full bg-white/8"><X size={17} /></button>
         {children}
       </div>
     </div>

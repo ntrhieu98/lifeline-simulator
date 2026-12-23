@@ -1,3 +1,4 @@
+import { settleRoutines } from "./routines";
 import { DATING, EDU, type Scenario } from "@/data/content";
 import { ALL_COUNTRIES } from "@/data/geo/geo";
 import { MAIN_ACTION_DAYS } from "./actionMeta";
@@ -8,10 +9,11 @@ import { countryOf } from "./lookup";
 import { moneyFmt } from "./money";
 import { genNpc } from "./npc";
 import { pick } from "./random";
-import { oncePer } from "./save";
+import { degreeTerms, freeTerms } from "./education";
 import { applyFx, clamp } from "./stats";
 import type { Game } from "./types";
-import { NO_ACTIONS_LEFT, spendAction } from "./time";
+import { actionFee, studyYearFull } from "./today";
+import { NOT_ENOUGH_DAYS, spendAction } from "./time";
 
 export type MainActionResult =
   | { kind: "refused"; notice: string }
@@ -21,7 +23,7 @@ export type MainActionResult =
   | { kind: "pickEvent"; prefer?: "dating"; emptyNotice: string };
 
 /**
- * Runs one of the yearly main actions on `g`, a clone the caller owns.
+ * Runs a multi-day action on `g`, a clone the caller owns.
  * When the result is "refused", the caller must discard `g`.
  */
 export function performMainAction(g: Game, id: string, rnd: () => number): MainActionResult {
@@ -39,7 +41,11 @@ export function performMainAction(g: Game, id: string, rnd: () => number): MainA
     if (blocked) return { kind: "refused", notice: blocked };
   }
   if (id === "invest" && g.money < 800) return { kind: "refused", notice: "Chưa đủ tiền để đầu tư." };
-  if (!spendAction(g, MAIN_ACTION_DAYS[id] ?? 14)) return { kind: "refused", notice: NO_ACTIONS_LEFT };
+  if (id === "study" && studyYearFull(g)) {
+    return { kind: "refused", notice: "Năm nay đã học đủ hai kỳ. Sang năm bạn có thể học tiếp." };
+  }
+  if (!spendAction(g, MAIN_ACTION_DAYS[id] ?? 14)) return { kind: "refused", notice: NOT_ENOUGH_DAYS };
+  settleRoutines(g);
   let msg = "";
   switch (id) {
     case "study": {
@@ -47,9 +53,10 @@ export function performMainAction(g: Game, id: string, rnd: () => number): MainA
       else if (g.age < 18) { applyFx(g, { smart: 6, stress: 4 }); msg = g.age < 11 ? "Một năm tiểu học chăm chỉ: đọc viết, toán nền, cô giáo nhớ tên bạn." : g.age < 15 ? "Một năm THCS: môn học tách riêng, bạn bắt đầu biết mình mạnh ở đâu." : "Một năm THPT nghiêm túc — chọn ban, ôn thi, cánh cửa đại học gần dần."; }
       else if (g.edu >= 4) { applyFx(g, { smart: 5 }); msg = "Chứng chỉ chuyên sâu mới, kiến thức không bao giờ thừa."; }
       else {
-        if (!oncePer(g, `edu-term-${g.year}-${g.eduProgress % 2}`) && g.flags.filter(f => f.startsWith(`edu-term-${g.year}-`)).length >= 2) { msg = "Năm nay đã học đủ 2 kỳ — bằng cấp cần thời gian thật, sang năm học tiếp."; g.actionsLeft += 1; break; }
-        const terms = [0, 0, 5, 8, 4, 8][g.edu + 1] ?? 6;
-        g.eduProgress += 1; applyFx(g, { smart: 5, stress: 6, money: -Math.round(1600 * c.cost) });
+        const slot = freeTerms(g)[0];
+        if (slot) g.flags.push(slot);
+        const terms = degreeTerms(g.edu + 1);
+        g.eduProgress += 1; applyFx(g, { smart: 5, stress: 6, money: -actionFee(g, "study") });
         if (g.eduProgress >= terms) { g.edu += 1; g.eduProgress = 0; msg = `Tốt nghiệp sau ${terms} kỳ học thật! Học vấn của bạn giờ là: ${EDU[g.edu]}. Cánh cửa nghề nghiệp mở rộng hơn.`; applyFx(g, { happy: 10, fame: 4 }); }
         else msg = `Đang học lên ${EDU[g.edu + 1]} (kỳ ${g.eduProgress}/${terms}, tối đa 2 kỳ/năm). Học phí kỳ đã trừ.`;
       }
@@ -61,7 +68,7 @@ export function performMainAction(g: Game, id: string, rnd: () => number): MainA
         : g.age < 18 ? "Thể thao học đường đều đặn — kỹ thuật và sức bền, chưa tập tạ nặng kiểu người lớn. Gia đình lo phí câu lạc bộ."
         : "Vài tuần kỷ luật với tạ và đường chạy. Gương bắt đầu thân thiện hơn."; break;
     case "beauty": applyFx(g, { looks: 8, happy: 4, money: -Math.round(900 * c.cost) }); msg = "Tóc, da, trang phục — phiên bản chỉn chu nhất của bạn bước ra phố."; break;
-    case "doctor": applyFx(g, { health: 9, stress: -4, money: g.age < 18 ? 0 : -Math.round(700 * c.cost) }); msg = g.age < 6 ? "Cha mẹ đưa bạn đi khám phát triển và tiêm chủng đúng lịch. Bạn khóc một chút, được một miếng dán hình gấu, và khỏe mạnh lớn lên." : g.age < 18 ? "Gia đình đưa đi khám định kỳ: mắt, răng, chiều cao — mọi thứ đúng mốc phát triển." : "Khám tổng quát, xử lý mọi chỉ số vàng trước khi chúng thành đỏ."; break;
+    case "doctor": applyFx(g, { health: 9, stress: -4, money: -actionFee(g, "doctor") }); msg = g.age < 6 ? "Cha mẹ đưa bạn đi khám phát triển và tiêm chủng đúng lịch. Bạn khóc một chút, được một miếng dán hình gấu, và khỏe mạnh lớn lên." : g.age < 18 ? "Gia đình đưa đi khám định kỳ: mắt, răng, chiều cao — mọi thứ đúng mốc phát triển." : "Khám tổng quát, xử lý mọi chỉ số vàng trước khi chúng thành đỏ."; break;
     case "rest": applyFx(g, { stress: -16, happy: 7, health: 4 }); msg = g.age < 6 ? "Ngủ đủ giấc, ăn đúng bữa, được bế đi dạo mỗi chiều. Lớn lên là công việc toàn thời gian của bạn lúc này." : "Ngủ đủ, tắt thông báo, đi bộ không mục đích. Hệ thần kinh cảm ơn bạn."; break;
     case "family": applyFx(g, { social: 8, happy: 8, stress: -4 }); msg = "Cơm nhà, chuyện cũ, tiếng cười. Những người ở lại khi mọi thứ khác thay đổi."; break;
     case "hustle": { const m = Math.round((g.age < 18 ? 500 + g.stats.smart * 9 : 2500 + g.stats.smart * 55) * Math.pow(c.cost, 0.7)); const got = applyFx(g, { money: m, stress: 9 }).money ?? 0; msg = got > 0 ? `Việc làm thêm mang về ${moneyFmt(got, c)} — đổi bằng vài cuối tuần.${got < m ? " Ca sau trong ngày trả ít hơn vì mệt và hết việc tốt." : ""}` : "Hôm nay bạn đã vắt hết sức kiếm thêm — cơ thể không trả thêm nữa. Nghỉ, mai làm tiếp."; break; }

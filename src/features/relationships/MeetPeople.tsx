@@ -26,7 +26,7 @@ export function MeetPeople({ layer, game, doDating, update, localOnly, setLocalO
     <div>
       {game.age >= 18 && game.rating !== "safe" && (
         <button type="button" onClick={doDating} className={`${btn} mb-3 min-h-13 bg-[var(--coral)] py-3 text-black`}>
-          <Heart size={18} /> Kịch bản hẹn hò của năm (storylet, 1 lượt)
+          <Heart size={18} /> Kịch bản hẹn hò của năm
         </button>
       )}
       {game.age < 18 && <p className="mb-3 rounded-2xl bg-[var(--surface)] p-3.5 text-sm">Dưới 18: chỉ kết bạn cùng tuổi qua trường, công viên, câu lạc bộ. Dating/tình một đêm khóa cứng.</p>}

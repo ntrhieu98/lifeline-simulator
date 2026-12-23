@@ -1,3 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { automaticStory } from "@/game/storyPacing";
+import { loadDisplay } from "@/services/display";
+import type { SaveRow } from "@/services/localdb";
+import { otherStories } from "@/services/storyHistory";
+import { settleRoutines } from "@/game/routines";
 import { useRef, useState } from "react";
 import type { Scenario } from "@/data/content";
 import { pickBeat } from "@/features/story/beatPool";
@@ -11,9 +17,9 @@ import type { Game, UpdateFn } from "@/game/types";
 import type { Person } from "@/game/family/types";
 import { continueAsHeir } from "@/game/heirs";
 import { performMainAction } from "@/game/mainActions";
-import { performRelationshipAction } from "@/game/relationshipActions";
-import { recordLedger, repeatGuardKey, runUpdate } from "@/game/runUpdate";
-import { NO_ACTIONS_LEFT, passTime, skipYears, spendAction } from "@/game/time";
+import { type RelationshipAnswer, updateRelationship } from "@/game/relationshipActions";
+import { recordLedger, allowTap, runUpdate } from "@/game/runUpdate";
+import { daysLeft, NOT_ENOUGH_DAYS, passTime, skipYears, spendAction } from "@/game/time";
 
 export interface ActiveEvent { s: Scenario; npcId?: string }
 export interface Outcome { title: string; text: string; fx: string; adult: boolean }
@@ -34,41 +40,75 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [notes, setNotes] = useState<string[] | null>(null);
   const [npcId, setNpcId] = useState<string | null>(null);
-  const clone = () => structuredClone(gameRef.current);
+  // The rendered clock advances between autosaves. Never replay a tick from a previous action.
+  const tick = useRef<{ source: Game; clock: NonNullable<Game["clock"]> } | null>(null);
+  const onTick = (source: Game, clock: NonNullable<Game["clock"]>) => {
+    tick.current = { source, clock };
+  };
+  const clone = () => {
+    const current = gameRef.current;
+    const draft = structuredClone(current);
+    if (tick.current?.source === current) draft.clock = { ...tick.current.clock };
+    return draft;
+  };
+
+  const query = useQueryClient();
+  const previous = (g: Game) => {
+    if (!loadDisplay().freshStories) return undefined;
+    const rows = query.getQueryData<{ saves: SaveRow[] }>(["saves"]);
+    return otherStories(g, rows?.saves ?? []);
+  };
 
   const trigger = (g: Game, prefer?: "dating" | "life") => {
-    const ev = pickEvent(g, prefer);
+    const ev = pickEvent(g, prefer, undefined, previous(g));
     setGame(g);
     if (ev) setEvent({ s: ev.s, npcId: ev.npc?.id });
     return !!ev;
   };
-  /** Nhảy thời gian luôn có chuyện: ưu tiên sự kiện thật, không thì
-      vignette/NPC chủ động/tin nhắn hợp tuổi và hoàn cảnh. */
   const [beat, setBeat] = useState<Beat | null>(null);
   const decisionsLeft = useRef(0);
   /** Xong một quyết định thì quyết định kế của tuần/tháng mở tiếp. */
   const nextDecision = () => {
-    if (decisionsLeft.current > 0) {
-      decisionsLeft.current--;
-      const g = clone(); const t = g.telemetry;
-      if (t) { t.decisions++; t.weekDecisions++; setGame(g); }
-      setBeat(pickBeat(gameRef.current)); return true;
+    if (decisionsLeft.current <= 0) return false;
+    const g = clone();
+    const scene = pickBeat(g, previous(g));
+    if (!scene) {
+      decisionsLeft.current = 0;
+      return false;
     }
-    return false;
+    decisionsLeft.current--;
+    if (g.telemetry) {
+      g.telemetry.decisions++;
+      g.telemetry.weekDecisions++;
+      setGame(g);
+    }
+    setBeat(scene);
+    return true;
   };
   const jumpEvent = (_label: string, days = 0, stop = "") => {
     const g = clone();
     const { notice, decisions } = passTime(g, days, stop);
-    if (notice) setNotice(notice);
     decisionsLeft.current = decisions - 1;
-    // 2/5 là kịch bản lớn có NPC; còn lại là cảnh đời có hình + lựa chọn
-    // đánh đổi + hệ quả quay lại (beatPool.ts). Không cú nhảy nào trống.
-    if (Math.random() < 0.4 && trigger(g, g.age >= 18 && Math.random() < 0.4 ? "dating" : "life")) return;
-    setGame(g); setBeat(pickBeat(g));
+    const prefer = automaticStory(g, "jump");
+    if (prefer && trigger(g, prefer)) {
+      if (notice) setNotice(notice);
+      return;
+    }
+    const scene = pickBeat(g, previous(g));
+    if (!scene) {
+      decisionsLeft.current = 0;
+      if (g.telemetry) {
+        g.telemetry.decisions--;
+        g.telemetry.weekDecisions--;
+      }
+      setNotice([notice, "Một khoảng bình yên. Bạn có thể tiếp tục ngày của mình."].filter(Boolean).join(" "));
+    } else if (notice) setNotice(notice);
+    setGame(g);
+    setBeat(scene);
   };
   const [confirmAge, setConfirmAge] = useState(false);
   const doAgeUp = () => {
-    if (game.actionsLeft >= 6 && !confirmAge) { setConfirmAge(true); setTimeout(() => setConfirmAge(false), 6000); return; }
+    if (daysLeft(game) > 0 && !confirmAge) { setConfirmAge(true); setTimeout(() => setConfirmAge(false), 6000); return; }
     setConfirmAge(false);
     const g = clone();
     const n = ageUp(g);
@@ -89,10 +129,8 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
     setNotes(null);
     if (!game.alive) return;
     const g = clone();
-    if (g.pending.length || Math.random() < 0.85) {
-      const prefer = g.age >= 18 && g.rating !== "safe" && Math.random() < 0.55 ? "dating" : "life";
-      trigger(g, g.pending.length ? undefined : prefer);
-    }
+    const prefer = automaticStory(g, "year");
+    if (prefer) trigger(g, prefer);
   };
   const choose = (i: number) => {
     if (!event) return;
@@ -107,9 +145,7 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
   const lastAction = useRef<Record<string, number>>({});
   const update: UpdateFn = (fn, opts) => {
     // Chống bấm đúp nhân đôi giao dịch/lượt — theo từng nút, không chỉ nút lớn
-    const key = repeatGuardKey(opts);
-    if (key && Date.now() - (lastAction.current[key] ?? 0) < 500) return false;
-    if (key) lastAction.current[key] = Date.now();
+    if (!allowTap(lastAction.current, opts, Date.now())) return false;
     const g = clone();
     const result = runUpdate(g, fn, opts, Math.random);
     if (!result.accepted) { setNotice(result.notice); return false; }
@@ -132,26 +168,25 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
       case "pickEvent": if (!trigger(g, result.prefer)) setNotice(result.emptyNotice); return;
     }
   };
-  const relAction = (id: string, kind: string) => {
-    const g = clone();
-    const moneyBefore = g.money;
-    const result = performRelationshipAction(g, id, kind, Math.random, (at, label) => void makeCheckpoint(at, "milestone", label));
-    switch (result.kind) {
-      case "ignored": return;
-      case "refused": setNotice(result.notice); return;
-      case "event":
-        recordLedger(g, moneyBefore, result.scenario.title, { act: `rel-${kind}`, cat: "quan hệ" }, Math.random);
-        setGame(g); setNpcId(null); setEvent({ s: result.scenario, npcId: result.npcId }); return;
-      case "done":
-        recordLedger(g, moneyBefore, result.notice, { act: `rel-${kind}`, cat: "quan hệ" }, Math.random);
-        if (result.closeSheet) setNpcId(null);
-        setGame(g); setNotice(result.notice); return;
+  const relAction = (id: string, kind: string, answer?: RelationshipAnswer) => {
+    const result = updateRelationship(
+      gameRef.current, id, kind, update,
+      (at, label) => void makeCheckpoint(at, "milestone", label), answer,
+    );
+    if (result.kind === "event") {
+      setNpcId(null);
+      setEvent({ s: result.scenario, npcId: result.npcId });
+      return true;
     }
+    if (result.kind !== "done") return false;
+    if (result.closeSheet) setNpcId(null);
+    return true;
   };
-  /** Spends one action to let something happen, from the Explore screen. */
+  /** Reserves time to let something happen, from the Explore screen. */
   const triggerEvent = (prefer?: "dating" | "life") => {
     const g = clone();
-    if (!spendAction(g)) { setNotice(NO_ACTIONS_LEFT); return; }
+    if (!spendAction(g)) { setNotice(NOT_ENOUGH_DAYS); return; }
+    settleRoutines(g);
     if (!trigger(g, prefer)) setNotice("Năm nay yên ả lạ thường.");
   };
   const continueAs = (heir: Person) => {
@@ -160,7 +195,7 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
     setGame(g); setTab("doi");
   };
   return {
-    setGame, update, doAction, relAction, triggerEvent, continueAs, jumpEvent, nextDecision,
+    onTick, setGame, update, doAction, relAction, triggerEvent, continueAs, jumpEvent, nextDecision,
     doAgeUp, confirmAge, skipYears: skip, confirmSkip, afterYear, choose,
     event, outcome, setOutcome, notes, beat, setBeat, npcId, setNpcId,
   };

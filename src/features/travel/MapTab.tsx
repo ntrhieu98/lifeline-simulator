@@ -1,3 +1,4 @@
+import { canJoin, tripMemory } from "@/game/pastimes";
 import { useEffect, useMemo, useState } from "react";
 import { Globe2, Plane, Search, Shuffle, X } from "lucide-react";
 import { CITIES, currentCity, distanceKm, gameCity, placeRef, visaOf, type City } from "@/data/geo/cities";
@@ -33,6 +34,7 @@ export function MapTab({ game, update, setNotice, openNpc }: {
   const [minPop, setMinPop] = useState(0);
   const [shown, setShown] = useState(30);
   const [flying, setFlying] = useState(false);
+  const [companion, setCompanion] = useState("");
   const [ticket, setTicket] = useState<TicketChoice | null>(null);
   const [showCountries, setShowCountries] = useState(false);
   const [province, setProvince] = useState("");
@@ -121,6 +123,8 @@ export function MapTab({ game, update, setNotice, openNpc }: {
     if (!ticket.checkedIn) { setNotice("Đã có vé nhưng chưa check-in — bấm “Check-in online” để lấy boarding pass trước khi khởi hành."); return; }
     if (game.age >= 18 && game.money < stay) { setNotice(`Chi phí ở lại cần khoảng ${moneyFmt(stay, here)} — chưa đủ tiền.`); return; }
     fly(() => update(g => {
+      const memory = tripMemory(g, selected.name, selected.event, companion);
+      if (!memory.ok) return memory;
       record(g, "Du lịch");
       applyFx(g, { money: g.age < 18 ? 0 : -stay, happy: 12, social: 6, smart: 3, stress: ticket.hours > 6 ? -4 : -10 });
       const tk = (g.tickets ?? []).find(t => !t.used && t.to === selected.name); if (tk) tk.used = true;
@@ -277,6 +281,14 @@ export function MapTab({ game, update, setNotice, openNpc }: {
           </div>
         )}
 
+        {!samePlace && game.age >= 18 && <label className="mt-3 block text-sm font-bold">
+          Người đồng hành · Mỗi người tự trả chi phí
+          <select className="mt-1 min-h-11 w-full rounded-xl bg-[var(--surface)] px-3" value={companion}
+            onChange={e => setCompanion(e.target.value)}>
+            <option value="">Đi một mình</option>
+            {game.rels.filter(canJoin).map(n => <option key={n.id} value={n.id}>{n.name}</option>)}
+          </select>
+        </label>}
         <CityCard
           selected={selected} selCountry={selCountry} samePlace={samePlace} dist={dist} flight={flight} here={here}
           toggleFav={toggleFav} isFav={isFav} pickCountry={pickCountry} game={game} current={current} sameCountry={sameCountry}

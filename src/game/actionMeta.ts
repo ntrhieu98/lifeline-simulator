@@ -7,6 +7,8 @@
 // Không còn mặc định 1,5 giờ / 7 ngày cho mọi nút nữa.
 export interface ActionMeta {
   label: string;
+  npcCooldown?: number;
+  relationshipActivity?: boolean; // Advance the clock without resetting daily energy or settling payroll.
   hours?: number;   // việc trong ngày: chen vào giờ rảnh thật
   days?: number;    // việc nén nhiều ngày (gồm ngủ/làm/học routine)
   energy?: number;  // hệ số năng lượng: 0.4 nhẹ … 2.2 vắt sức
@@ -15,6 +17,10 @@ export interface ActionMeta {
   cat?: string;     // loại giao dịch trong sổ cái
 }
 const M = (label: string, m: Omit<ActionMeta, "label">): ActionMeta => ({ label, ...m });
+
+// NPC cooldowns start on the invitation day and belong to one contact.
+const relationship = (label: string, days: number, npcCooldown = 0): ActionMeta =>
+  M(label, { relationshipActivity: true, days, npcCooldown, cat: "quan hệ" });
 
 export const ACTIONS: Record<string, ActionMeta> = {
   // ── Tiền / ngân hàng / đầu tư ──
@@ -92,6 +98,28 @@ export const ACTIONS: Record<string, ActionMeta> = {
   // ── Quan hệ / gia đình ──
   meet: M("Gặp gỡ người mới", { hours: 2.5, energy: 0.9 }),
   chat: M("Nhắn tin qua lại", { hours: 0.5, energy: 0.3 }),
+  "rel-promise": M("Đặt lời hứa", { hours: 1.5, energy: 1 }),
+  "rel-promise-keep": M("Giữ lời hứa", { hours: 1.5, energy: 1 }),
+  "rel-chat": relationship("Nhắn tin", 2),
+  "rel-coffee": relationship("Hẹn cà phê", 2, 1),
+  "rel-date": relationship("Hẹn hò", 2, 2),
+  "rel-gift": relationship("Tặng quà", 2, 7),
+  "rel-trip": relationship("Du lịch hai người", 6, 14),
+  "rel-sex": relationship("Thân mật", 1, 1),
+  "rel-official": relationship("Tỏ tình", 2, 14),
+  "rel-live": relationship("Đề nghị sống chung", 2, 14),
+  "rel-propose": relationship("Cầu hôn", 2, 30),
+  "rel-baby": relationship("Nhận con nuôi", 2),
+  "rel-giftItem": relationship("Tặng vật phẩm", 2, 7),
+  "rel-money": relationship("Hỗ trợ tài chính", 2, 14),
+  "rel-intro": relationship("Giới thiệu gia đình", 2, 30),
+  "rel-reconcile": relationship("Làm hòa", 2, 3),
+  "rel-safeSex": relationship("Thân mật an toàn", 2, 1),
+  "rel-pillSex": relationship("Thân mật có tránh thai", 2),
+  "rel-riskSex": relationship("Thân mật không bảo vệ", 2, 7),
+  "rel-babyPlan": relationship("Kế hoạch sinh con", 28, 30),
+  "rel-open": relationship("Quan hệ mở", 2, 30),
+  "rel-breakup": relationship("Kết thúc quan hệ", 2),
   "rel-define": M("Thống nhất mối quan hệ", { hours: 2, energy: 0.8 }),
   block: M("Đặt ranh giới", { hours: 0.5, energy: 0.4 }),
   intimacy: M("Thời gian thân mật", { hours: 3, energy: 1.2 }),
@@ -133,6 +161,24 @@ export const ACTIONS: Record<string, ActionMeta> = {
   "week-quest-claim": M("Nhận thưởng nhiệm vụ tuần", { hours: 0.25, energy: 0.2 }),
   "quest-claim": M("Hoàn thành mục tiêu năm", { hours: 0.5, energy: 0.3 }),
   "opening-choice": M("Ngày đầu tiên", { hours: 3, energy: 0.8 }),
+  "pastime": M("Theo đuổi sở thích", { days: 1, energy: 0.8, cat: "sở thích" }),
+  "restore-payroll": M("Đối chiếu phiếu lương", { hours: 0, energy: 0 }),
+  "share-photo": M("Giữ kỷ niệm", { hours: 0, energy: 0 }),
+  "challenge": M("Chọn thử thách", { hours: 0, energy: 0 }),
+  "venture-invest": M("Góp vốn cùng bạn", { days: 2, energy: 1, cat: "đầu tư" }),
+  "venture-redeem": M("Quyết toán vốn", { days: 1, energy: 0.5, cat: "đầu tư" }),
+  "business-open": M("Mở cơ sở", { days: 7, energy: 1, cat: "kinh doanh" }),
+  "business-price": M("Đổi giá bán", { days: 1, energy: 1, cat: "kinh doanh" }),
+  "business-marketing": M("Tiếp thị", { days: 1, energy: 1, cat: "kinh doanh" }),
+  "business-manager": M("Thay đổi quản lý", { days: 3, energy: 1, cat: "kinh doanh" }),
+  "business-hire": M("Tuyển nhân viên", { days: 3, energy: 1, cat: "kinh doanh" }),
+  "business-dismiss": M("Cho nhân viên nghỉ", { days: 1, energy: 1, cat: "kinh doanh" }),
+  "business-fund": M("Gọi vốn", { days: 7, energy: 1, cat: "kinh doanh" }),
+  "business-expand": M("Mở chi nhánh", { days: 14, energy: 1, cat: "kinh doanh" }),
+  "business-deposit": M("Bổ sung vốn", { days: 1, energy: 1, cat: "kinh doanh" }),
+  "business-withdraw": M("Rút lợi nhuận", { days: 1, energy: 1, cat: "kinh doanh" }),
+  "business-sell": M("Bán doanh nghiệp", { days: 7, energy: 1, cat: "kinh doanh" }),
+  "weekly-plan": M("Lịch sinh hoạt", { hours: 0, energy: 0 }),
   preference: M("Cập nhật lựa chọn cá nhân", { hours: 0.5, energy: 0.2 }),
   "day-plan-task": M("Một việc trong kế hoạch hôm nay", { hours: 1, energy: 0.6 }),
   "rel-repair": M("Nói chuyện hòa giải", { hours: 1.5, energy: 0.8 }),

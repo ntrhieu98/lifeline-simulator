@@ -3,6 +3,7 @@ import { ALL_COUNTRIES } from "@/data/geo/geo";
 import { appearanceForOrigin } from "./appearance";
 import { diffOf } from "./difficulty";
 import { countryOf } from "./lookup";
+import { hasNpcPartner } from "./npcFamilies";
 import { pick, ri, uid } from "./random";
 import type { Game, Npc, Orientation } from "./types";
 
@@ -48,6 +49,7 @@ export type NpcVerdict = { verdict: "yes" | "hoãn" | "không" | "bạn"; reason
 export function npcDecision(g: Game, n: Npc, intent: "coffee" | "onenight" | "intimacy" | "serious"): NpcVerdict {
   const o = orientationOf(g, n);
   if (g.age < 18 || n.age < 18) return { verdict: "không", reason: "Dưới 18 — khóa cứng, không có ngoại lệ." };
+  if (hasNpcPartner(g, n.id)) return { verdict: "bạn", reason: `${n.name} đã có đôi và chỉ muốn làm bạn.` };
   if (g.attractedTo === "không tìm quan hệ") return { verdict: "bạn", reason: "Chính bạn đã chọn không tìm quan hệ tình cảm lúc này — đổi được bất cứ lúc nào trong Quan hệ." };
   if (g.attractedTo !== "chưa rõ" && !attractedToGender(g.attractedTo, n.female))
     return { verdict: "bạn", reason: `${n.name} không nằm trong xu hướng bạn đã chọn — làm bạn thì được, gượng ép thì không.` };

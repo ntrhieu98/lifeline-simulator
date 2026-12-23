@@ -2,11 +2,11 @@ import { countryOf } from "./lookup";
 import type { Difficulty, Game } from "./types";
 
 /** Độ khó: hệ số thật, khó nhưng công bằng — rủi ro lớn luôn có cảnh báo và đường phục hồi. */
-export const DIFFICULTIES: Record<Difficulty, { label: string; desc: string; living: number; salary: number; tax: number; price: number; jobBar: number; layoff: number; disease: number; stress: number; relDecay: number; heat: number; actions: number; startMoney: number; trainFail: number; luck: number }> = {
-  "de":       { label: "Dễ", desc: "Kể chuyện thư thả: tiền đủ, bệnh nhẹ, cơ hội nhiều", living: .8, salary: 1.12, tax: .06, price: .9, jobBar: -8, layoff: .5, disease: .5, stress: .7, relDecay: .5, heat: .7, actions: 14, startMoney: 1.6, trainFail: .04, luck: .06 },
-  "thuong":   { label: "Thường", desc: "Đời thật vừa phải: phải đi làm, tiết kiệm và chăm quan hệ", living: 1.25, salary: .92, tax: .11, price: 1.05, jobBar: 0, layoff: 1, disease: 1, stress: 1, relDecay: 1, heat: 1, actions: 12, startMoney: 1, trainFail: .12, luck: 0 },
-  "kho":      { label: "Khó", desc: "Cạnh tranh AI, lạm phát, burnout — sai một ly, trả giá cả năm", living: 1.65, salary: .8, tax: .16, price: 1.22, jobBar: 9, layoff: 1.8, disease: 1.6, stress: 1.35, relDecay: 1.7, heat: 1.35, actions: 10, startMoney: .55, trainFail: .22, luck: -.05 },
-  "sinh-ton": { label: "Sinh tồn", desc: "Kinh tế suy thoái, bệnh tật, nợ nần — sống sót đã là thành tích", living: 2.1, salary: .68, tax: .2, price: 1.45, jobBar: 17, layoff: 2.8, disease: 2.0, stress: 1.7, relDecay: 2.4, heat: 1.7, actions: 8, startMoney: .25, trainFail: .32, luck: -.1 },
+export const DIFFICULTIES: Record<Difficulty, { label: string; desc: string; living: number; salary: number; tax: number; price: number; jobBar: number; layoff: number; disease: number; stress: number; relDecay: number; heat: number; startMoney: number; trainFail: number; luck: number }> = {
+  "de":       { label: "Dễ", desc: "Kể chuyện thư thả: tiền đủ, bệnh nhẹ, cơ hội nhiều", living: .8, salary: 1.12, tax: .06, price: .9, jobBar: -8, layoff: .5, disease: .5, stress: .7, relDecay: .5, heat: .7, startMoney: 1.6, trainFail: .04, luck: .06 },
+  "thuong":   { label: "Thường", desc: "Đời thật vừa phải: phải đi làm, tiết kiệm và chăm quan hệ", living: 1.25, salary: .92, tax: .11, price: 1.05, jobBar: 0, layoff: 1, disease: 1, stress: 1, relDecay: 1, heat: 1, startMoney: 1, trainFail: .12, luck: 0 },
+  "kho":      { label: "Khó", desc: "Cạnh tranh AI, lạm phát, burnout — sai một ly, trả giá cả năm", living: 1.65, salary: .8, tax: .16, price: 1.22, jobBar: 9, layoff: 1.8, disease: 1.6, stress: 1.35, relDecay: 1.7, heat: 1.35, startMoney: .55, trainFail: .22, luck: -.05 },
+  "sinh-ton": { label: "Sinh tồn", desc: "Kinh tế suy thoái, bệnh tật, nợ nần — sống sót đã là thành tích", living: 2.1, salary: .68, tax: .2, price: 1.45, jobBar: 17, layoff: 2.8, disease: 2.0, stress: 1.7, relDecay: 2.4, heat: 1.7, startMoney: .25, trainFail: .32, luck: -.1 },
 };
 
 /** Tầng lớp gia đình: con cháu hưởng thật điều kiện nhà mình — giàu hưởng giàu,

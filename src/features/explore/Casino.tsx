@@ -39,7 +39,7 @@ export function Casino({ game, update, race }: { game: Game; update: UpdateFn; r
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {games.map(([t, d, p, mult]) => (
-          <button key={t} type="button" disabled={game.actionsLeft <= 0} className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-4 text-left disabled:opacity-40"
+          <button key={t} type="button" className="rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-4 text-left disabled:opacity-40"
             onClick={() => {
               if (bet >= 1000) void makeCheckpoint(game, "milestone", `Trước ván cược lớn · ${game.age} tuổi`);
               update(g => {

@@ -26,7 +26,7 @@ export function SalaryNegotiation({ game, j, c, update }: { game: Game; j: Caree
           const need = pct === 5 ? 45 : pct === 10 ? 62 : 78;
           const chance = Math.max(5, Math.min(95, 50 + (evidence - need) * 2));
           return (
-            <button key={pct} type="button" disabled={cool > 0 || game.actionsLeft <= 0}
+            <button key={pct} type="button" disabled={cool > 0}
               className="min-h-11 rounded-xl bg-[var(--teal)] px-3.5 text-sm font-black text-black disabled:opacity-40"
               onClick={() => update(g => {
                 if (!g.career) return;

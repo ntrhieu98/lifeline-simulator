@@ -107,7 +107,7 @@ export function PlacesOption({ game, update, setNotice, goTab, target }: { game:
                     const locked = game.age < actMin(a);
                     return (
                       <div key={a.t}>
-                        <button type="button" disabled={locked || game.actionsLeft <= 0} onClick={() => act(place, a)}
+                        <button type="button" disabled={locked} onClick={() => act(place, a)}
                           className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 py-3 text-left disabled:opacity-40">
                           <span><b className="block text-sm leading-tight">{a.t}</b>
                             <span className="text-xs text-[var(--dim)]">{a.d} · {a.hours}</span>
@@ -118,7 +118,7 @@ export function PlacesOption({ game, update, setNotice, goTab, target }: { game:
                       </div>
                     );
                   })}
-                  <p className="pt-1 text-xs text-[var(--dim)]">Mỗi hành động 1 lượt · còn {game.actionsLeft} lượt năm nay · chi phí/kết quả hiện trước khi bấm.</p>
+                  <p className="pt-1 text-xs text-[var(--dim)]">Xem chi phí và kết quả dự kiến trước khi chọn.</p>
                 </div>
               )}
           </div>

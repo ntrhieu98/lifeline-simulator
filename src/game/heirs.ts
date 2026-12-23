@@ -28,18 +28,32 @@ export function continueAsHeir(g: Game, h: Person) {
   g.city = h.city;
   g.place = null;
   g.appearance = h.appearance;
+  g.avatar = "";
+  g.birthInfo = undefined;
+  g.traits = [...h.traits];
+  g.skills = {};
+  g.certs = [];
+  g.tickets = [];
+  g.visited = [`${h.country}:${h.city}`];
   g.career = null;
+  if (age2 < 18) g.business = null;
+  if (g.business) {
+    const remaining = Math.max(1, g.business.next - g.year * 365 - (g.clock?.day ?? 0));
+    g.business.next = g.year * 365 + remaining;
+    g.business.opened = Math.min(g.business.opened, g.year * 365);
+  }
   g.rels = [];
+  g.npcFamilies = [];
   g.children = childrenOf(tree, h.id).length;
   g.edu = age2 >= 22 ? 3 : age2 >= 18 ? 1 : 0;
   g.eduProgress = 0;
-  g.actionsLeft = 4;
   g.money = Math.round(Math.max(0, g.money) * 0.6) + (age2 >= 18 ? 4000 : 0);
   g.stats = { happy: 62, health: h.health, smart: ri(45, 80), looks: ri(45, 85), stress: 25, fame: 4, social: 55 };
 
   // Reset personal state so the heir never inherits illnesses, prison, custody, or 18+ flags.
   g.flags = [];
   g.seen = [];
+  g.recentStories = [];
   g.pending = [];
   g.assets = [];
   g.inventory = [];
@@ -53,9 +67,18 @@ export function continueAsHeir(g: Game, h: Person) {
   g.pregnancy = null;
   g.docs = undefined;
   g.habits = {};
+  g.weeklyPlan = undefined;
   g.burnout = undefined;
   g.football = undefined;
   g.bank = undefined;
+  g.pastimes = {};
+  g.album = (g.album ?? []).filter(photo => photo.shared);
+  g.generation = (g.generation ?? 1) + 1;
+  if (g.challenge !== "roots") g.challenge = null;
+  g.venture = null;
+  g.archivedMonths = [];
+  g.payrollHistory = [];
+  g.ledger = [];
   g.portfolio = undefined;
   g.memories = [];
   g.actCd = {};

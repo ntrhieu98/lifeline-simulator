@@ -6,8 +6,10 @@
 // hoặc tab ẩn; hết năm thì dừng chờ người chơi tăng tuổi.
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Cloud, CloudRain, CloudSun, MoonStar, Pause, Play, Sun, Sunrise, Sunset } from "lucide-react";
+import { routineDue } from "@/game/routines";
+import { clockAt } from "@/game/calendar";
 import type { Game, UpdateFn } from "@/game/types";
-import { blockAt, energyOf, fmtHour, freeHoursOf, mustStops, routineFor } from "@/game/schedule";
+import { energyOf, fmtHour, freeHoursOf, mustStops, routineFor } from "@/game/schedule";
 
 const RATE = 1280; // hybrid: 1x = 1 ngày game ≈68 giây thật, 1 tuần ≈8 phút; cảnh quan trọng tự dừng
 const SPEEDS = [0.02, 0.1, 0.5, 1, 4, 16, 64] as const;
@@ -46,7 +48,9 @@ export function weatherOf(seed: number, city: string, day: number, month: number
   return { label: hh >= 18 || hh < 6 ? "Trời quang" : "Nắng đẹp", Icon: hh >= 18 || hh < 6 ? MoonStar : Sun, tint: "#ffd166", temp };
 }
 
-export function LiveClock({ game, update, blocked, onJump }: { game: Game; update: UpdateFn; blocked: boolean; onJump?: (label: string, days: number, stop: string) => void }) {
+export function LiveClock({ game, update, blocked, onJump, onTick }: {
+  onTick: (source: Game, clock: NonNullable<Game["clock"]>) => void;
+  game: Game; update: UpdateFn; blocked: boolean; onJump?: (label: string, days: number, stop: string) => void }) {
   const init = () => {
     const c = game.clock ?? { day: 0, hour: 8, min: 0, sec: 0 };
     return Math.min(YEAR_SEC - 60, c.day * 86400 + c.hour * 3600 + (c.min ?? 0) * 60 + (c.sec ?? 0));
@@ -61,8 +65,8 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
   const paused = manualPause || hidden || (blocked && game.autoPause !== false);
   const wasPaused = useRef(paused);
   const lastSync = useRef(Date.now());
-  const stateRef = useRef({ base, speed, paused, open });
-  stateRef.current = { base, speed, paused, open };
+  const stateRef = useRef({ base, speed, paused, open, game, onTick });
+  stateRef.current = { base, speed, paused, open, game, onTick };
 
   const now = () => paused ? base : Math.min(YEAR_SEC - 60, base + ((Date.now() - anchor.current) / 1000) * RATE * speed);
 
@@ -89,10 +93,13 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
         if (s.open && Date.now() - lastDetail >= 1000) { lastDetail = Date.now(); return cur; }
         return prev;
       });
-      if (Date.now() - lastSync.current >= 20000) {
+      const clock = clockAt(cur);
+      s.onTick(s.game, clock);
+      if (clock.day !== (s.game.clock?.day ?? 0) || routineDue(s.game, clock) || Date.now() - lastSync.current >= 20000) {
         lastSync.current = Date.now();
-        const v = Math.floor(cur);
-        update(g => { g.clock = { day: Math.floor(v / 86400), hour: Math.floor(v / 3600) % 24, min: Math.floor(v / 60) % 60, sec: v % 60 }; }, { silent: true });
+        update(g => {
+          g.clock = clock;
+        }, { silent: true });
       }
     }, 400);
     return () => { document.removeEventListener("visibilitychange", f); clearInterval(t); };
@@ -128,8 +135,9 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
     if (!stop && target >= YEAR_SEC - 120) stop = "hết năm — sinh nhật và kết toán năm đang chờ";
     const cur = target;
     setBase(cur); setShown(cur); anchor.current = Date.now(); setManualPause(true);
-    const v = Math.floor(cur);
-    update(g => { g.clock = { day: Math.floor(v / 86400), hour: Math.floor(v / 3600) % 24, min: Math.floor(v / 60) % 60, sec: v % 60 }; }, { silent: true });
+    update(g => {
+      g.clock = clockAt(cur);
+    }, { silent: true });
     setOpen(false);
     setTimeout(() => onJump?.(label, Math.max(0, (cur - from) / 86400), stop), 60);
   };
@@ -148,7 +156,7 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
   const togglePause = () => { const cur = now(); if (!manualPause) { setBase(cur); setShown(cur); } anchor.current = Date.now(); setManualPause(p => !p); };
 
   return (
-    <div className="border-t border-[var(--border)]/70">
+    <div className="journal-clock border-t border-[var(--border)]/70">
       <div className="flex items-center gap-1.5 px-3 py-1.5">
         <button type="button" onClick={() => { setShown(now()); setOpen(o => !o); }} aria-expanded={open}
           aria-label={`${part.label}, ${wx.label} ${wx.temp} độ, ${pad(hh)} giờ ${pad(mm)} phút, ${weekday} ${pad(d.getUTCDate())} tháng ${pad(d.getUTCMonth() + 1)}. Nhấn để ${open ? "đóng" : "xem"} chi tiết thời gian`}
@@ -160,11 +168,11 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
           <span className="min-w-0 leading-tight">
             <span className="flex items-baseline gap-2">
               <span className="num text-xl font-black tabular-nums">{pad(hh)}:{pad(mm)}</span>
-              <span className="truncate text-[13px] font-bold">{part.label}</span>
+              <span className="hidden min-[380px]:inline truncate text-[13px] font-bold">{part.label}</span>
               <span className="num shrink-0 text-[13px] font-bold text-[var(--dim)]">{wx.temp}°</span>
             </span>
             <span className="block truncate text-xs text-[var(--dim)]">
-              {weekdayShort} {pad(d.getUTCDate())}/{pad(d.getUTCMonth() + 1)}/{d.getUTCFullYear()} · {wx.label}
+              {weekdayShort} {pad(d.getUTCDate())}/{pad(d.getUTCMonth() + 1)}/{d.getUTCFullYear()}<span className="hidden min-[380px]:inline"> · {wx.label}</span>
               {yearEnd ? <b className="text-[var(--accent)]"> · Hết năm — Tăng tuổi</b> : paused ? <span> · tạm dừng</span> : null}
             </span>
           </span>
@@ -172,10 +180,10 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
         </button>
         <button type="button" disabled={yearEnd} onClick={() => jump((2 + Math.random() * 5) * 3600, "✨ Sự kiện tiếp theo")}
           className="flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 text-xs font-black text-[var(--on-accent)] disabled:opacity-35">
-          ✨<span className="hidden sm:inline">Sự kiện tiếp theo</span><span className="sm:hidden">Tiếp</span>
+          <span className="hidden sm:inline">Sự kiện tiếp theo</span><span className="sm:hidden">Tiếp</span>
         </button>
         <button type="button" aria-label={manualPause ? "Chạy tiếp thời gian" : "Tạm dừng thời gian"} aria-pressed={manualPause} onClick={togglePause}
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${manualPause ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8 text-[var(--dim)]"}`}>
+          className={`grid size-11 shrink-0 place-items-center rounded-full ${manualPause ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8 text-[var(--dim)]"}`}>
           {manualPause ? <Play size={15} /> : <Pause size={15} />}
         </button>
       </div>
@@ -216,12 +224,18 @@ export function LiveClock({ game, update, blocked, onJump }: { game: Game; updat
                 className="min-h-11 rounded-2xl bg-[var(--accent)]/15 px-2 text-[13px] font-black text-[var(--accent)] disabled:opacity-35">{label}</button>
             ))}
           </div>
-          <p className="pt-1.5 text-xs text-[var(--dim)]">Mỗi lần nhảy đều có chuyện xảy ra — sự kiện, người quen, tin nhắn hoặc một khoảnh khắc đời thường — rồi đồng hồ tự dừng để bạn quyết định. Không có thời gian chết.</p>
-          {(() => { const en = energyOf(game); const blocks = routineFor(game, day); const nowB = blockAt(game, hh + mm / 60, day); const t = game.telemetry; return (
+          <p className="pt-1.5 text-xs text-[var(--dim)]">Đồng hồ sẽ dừng khi có chuyện cần bạn quyết định. Có những ngày bình yên, lịch sinh hoạt vẫn diễn ra như thường.</p>
+          {(() => {
+            const en = energyOf(game, day);
+            const blocks = routineFor(game, day);
+            const hour = hh + mm / 60;
+            const nowB = blocks.find(block => block.from <= hour && hour < block.to);
+            const t = game.telemetry;
+            return (
           <div className="mt-4 border-t border-[var(--border)] pt-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-black">Lịch hôm nay{nowB ? ` · đang: ${nowB.label}` : ""}</h3>
-              <p className="num text-xs font-bold text-[var(--dim)]">Rảnh {freeHoursOf(game, day).toFixed(1).replace(".", ",")} giờ · đã dùng {en.hours.toFixed(1).replace(".", ",")} giờ</p>
+              <p className="num text-xs font-bold text-[var(--dim)]">Còn {Math.round(freeHoursOf(game, day, hour) * 60)} phút rảnh · đã dùng {en.hours.toFixed(1).replace(".", ",")} giờ</p>
             </div>
             <div className="mt-2 flex h-3 overflow-hidden rounded-full" role="img" aria-label={`Lịch ngày: ${blocks.map(b => `${fmtHour(b.from)} ${b.label}`).join("; ")}`}>
               {blocks.map((b, i) => <span key={i} title={`${fmtHour(b.from)}–${fmtHour(b.to)} ${b.label}`} style={{ width: `${(b.to - b.from) / 24 * 100}%`, background: b.kind === "ngủ" ? "#39415e" : b.kind === "làm" ? "#e8a33d" : b.kind === "học" ? "#3ec6b8" : b.kind === "rảnh" ? "#f06a6a" : "#5a6480", opacity: nowB === b ? 1 : .62 }} />)}

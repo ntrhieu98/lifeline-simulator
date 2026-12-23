@@ -7,7 +7,8 @@ import { clamp } from "@/game/stats";
 import type { Game } from "@/game/types";
 
 /** Lương cả năm trừ phần đã nhận theo tháng, burnout, sa thải, thăng chức, lương hưu. */
-export function settleCareer(g: Game, notes: string[], rnd: () => number = Math.random): void {
+export function settleCareer(g: Game, notes: string[], rnd: () => number = Math.random): number {
+  let salaryDue = 0;
   const c = countryOf(g.country);
   if (g.career) {
     const j = careerOf(g.career.id)!;
@@ -33,6 +34,7 @@ export function settleCareer(g: Game, notes: string[], rnd: () => number = Math.
     // and switching to a lower-paid job never claws back previously earned pay.
     const due = hasYearPaid ? Math.round(netAnnual * unpaidMonths / 12) : netAnnual;
     g.money += due;
+    salaryDue = due;
     notes.push(`${j.name} (${LEVELS[g.career.level]}): +${moneyFmt(due, c)} sau thuế ${Math.round(D.tax * 100)}% (${DIFFICULTIES[g.difficulty ?? "thuong"].label})${paidMonthly ? ` — ${moneyFmt(paidMonthly, c)} đã nhận theo kỳ lương tháng (${settledMonths}/12 tháng), nay chỉ bù ${unpaidMonths}/12 tháng còn lại` : ""}.`);
     g.burnout = clamp((g.burnout ?? 20) + Math.round((j.burnout - 58) / 4 * D.stress) + (g.stats.stress > 75 ? 8 : -4));
     if ((g.burnout ?? 0) > 78) notes.push(`⚠ Burnout ${g.burnout}/100: hiệu suất và sức khỏe sẽ tụt nếu không nghỉ/thư giãn sớm. Đây là cảnh báo trước, không phải án phạt bất ngờ.`);
@@ -60,6 +62,7 @@ export function settleCareer(g: Game, notes: string[], rnd: () => number = Math.
     notes.push(`Lương hưu/trợ cấp năm nay: +${moneyFmt(pension, c)} (tính từ khoảng ${years} năm đóng góp và học vấn — làm tiếp bán thời gian vẫn được nếu đủ sức).`);
   }
   if (g.career && g.career.years >= 15 && !g.flags.includes("worked-long")) g.flags.push("worked-long");
+  return salaryDue;
 }
 
 /** Chi phí sống cả năm, phá sản và áp lực theo tuổi. */
