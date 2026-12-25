@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import type { Game } from "../src/game/types";
 import { performRelationshipAction } from "../src/game/relationshipActions";
 import { addNpc, makeLife } from "./helpers/life";

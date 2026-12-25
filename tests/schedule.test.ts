@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { runUpdate } from "@/game/runUpdate";
 import { ageUp } from "@/game/aging/ageUp";
 import { energyOf, fmtHour, freeHoursOf, routineFor } from "@/game/schedule";

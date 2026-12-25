@@ -194,7 +194,7 @@ Giai đoạn 1 giữ luật lượt hiện tại. Ưu tiên cảnh 2D từ tài 
 
 Dùng xanh ngọc trầm, hổ phách, nền trắng ngà hoặc xanh than, chữ hỗ trợ tiếng Việt và biểu tượng Lucide. Khoảng cách theo bội số 4 px, vùng chạm tối thiểu 44 px và chuyển động tương tác 150–250 ms.
 
-Giữ React 19, TypeScript strict, Vite, Tailwind 4, Bun và IndexedDB. Luật chơi tách khỏi giao diện. Tái sử dụng thành phần và helper có sẵn, chia module theo hệ thống và dùng seed ổn định cho ngẫu nhiên trong luật mới. Mỗi giai đoạn phải chơi được và qua kiểm thử trước khi chuyển tiếp.
+Giữ React 19, TypeScript strict, Vite, Tailwind 4, pnpm và IndexedDB. Luật chơi tách khỏi giao diện. Tái sử dụng thành phần và helper có sẵn, chia module theo hệ thống và dùng seed ổn định cho ngẫu nhiên trong luật mới. Mỗi giai đoạn phải chơi được và qua kiểm thử trước khi chuyển tiếp.
 
 ### Nghiệm thu
 

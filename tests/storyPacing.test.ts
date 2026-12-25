@@ -1,5 +1,5 @@
 import { CONTEXTS } from "@/data/contexts";
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { LIFE, type Scenario } from "@/data/content";
 import { STORYLETS } from "@/data/storylets";
 import { BEATS, pickBeat } from "@/features/story/beatPool";

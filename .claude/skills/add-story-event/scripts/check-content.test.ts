@@ -1,4 +1,5 @@
 // Structural checks for scenarios and storylets. Run from the repository root.
+import { expect, test } from "vitest";
 import { CONTEXTS } from "../../../../src/data/contexts";
 import { DATING, LIFE, type Scenario } from "../../../../src/data/content";
 import { STORYLETS } from "../../../../src/data/storylets";
@@ -38,6 +39,6 @@ for (const s of STORYLETS) {
   if (s.rating !== "safe") problems.push(`${s.id}: storylets must be rated "safe"`);
 }
 
-for (const problem of problems) console.error(problem);
-console.log(`Checked ${scenarios.length} scenarios and ${STORYLETS.length} storylets: ${problems.length} problem(s).`);
-process.exit(problems.length ? 1 : 0);
+test(`${scenarios.length} scenarios and ${STORYLETS.length} storylets have no structural problems`, () => {
+  expect(problems).toEqual([]);
+});

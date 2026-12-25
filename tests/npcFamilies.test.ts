@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { progressFamilies } from "@/game/aging/npcFamilies";
 import { ageNpcNetwork } from "@/game/aging/npcNetwork";
 import { npcDecision } from "@/game/npc";

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { test } from "vitest";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
-test("export không còn dependency nội bộ của nền tảng", () => {
+// Reads every source file, which can exceed the 5 s default on a cold disk.
+test("export không còn dependency nội bộ của nền tảng", { timeout: 60_000 }, () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   for (const [name, version] of Object.entries(deps)) {

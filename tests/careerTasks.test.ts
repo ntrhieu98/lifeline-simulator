@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { CAREERS } from "@/data/content";
 import { xpNeed } from "@/data/lifeData";
 import { careerTracks, completedTracks, performJobTask, tasksFor } from "@/game/careerTasks";

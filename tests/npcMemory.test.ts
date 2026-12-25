@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { receiveMessages } from "@/game/aging/people";
 import { gameDay } from "@/game/calendar";
 import { canMessage, conversationFor, keepPromise, makePromise, promiseAge, remember, sendCheckIns, sharedMemories } from "@/game/npcMemory";

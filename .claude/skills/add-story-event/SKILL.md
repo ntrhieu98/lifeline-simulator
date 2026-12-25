@@ -38,7 +38,7 @@ Easy to get wrong:
 ## 3. Check it
 
 ```bash
-bun .claude/skills/add-story-event/scripts/check-content.ts
+pnpm exec vitest run check-content
 ```
 
 It checks storylets and scenarios for duplicate IDs, unknown `fx` keys, broken `next` links, age ranges and ratings. It does not cover beats. It needs `src/assets` or placeholders.

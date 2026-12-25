@@ -38,10 +38,10 @@ Trademark clearance for the English title is still required before commercial re
 ## Chạy dev / Development
 
 ```bash
-bun install --frozen-lockfile
-bun run assets:placeholder   # chỉ khi chưa có binary asset thật
-bun run dev                  # hoặc: bun run build && bun run preview
-bun run typecheck && bun run test && bun run assets:validate
+pnpm install --frozen-lockfile
+pnpm run assets:placeholder   # chỉ khi chưa có binary asset thật
+pnpm run dev                  # hoặc: pnpm run build && pnpm run preview
+pnpm run typecheck && pnpm run test && pnpm run assets:validate
 ```
 
 Save cá nhân nằm trong IndexedDB của trình duyệt (export/import file

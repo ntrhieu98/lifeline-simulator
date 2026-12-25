@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { ageUp } from "@/game/aging/ageUp";
 import { gameDay } from "@/game/calendar";
 import { performMainAction } from "@/game/mainActions";

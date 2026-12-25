@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { performMainAction } from "../src/game/mainActions";
 import { NOT_ENOUGH_DAYS } from "../src/game/time";
 import { makeLife } from "./helpers/life";

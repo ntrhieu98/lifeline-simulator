@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { enroll, freeTerms, meetAtSchool, programs, studyPath, termPreview } from "@/game/education";
 import { careerOf } from "@/game/lookup";
 import { performMainAction } from "@/game/mainActions";

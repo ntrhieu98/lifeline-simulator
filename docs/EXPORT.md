@@ -9,7 +9,7 @@ minified), dựng từ artifact gốc và build độc lập bằng Vite.
   theo allowlist bên dưới). Save cá nhân 100% IndexedDB
   (`src/services/localdb.ts`) + export/import file; **không backend**, nên
   `server/` + Drizzle của artifact gốc bị loại khỏi export.
-- `package.json` + `bun.lock` công khai, `vite.config.ts`,
+- `package.json` + `pnpm-lock.yaml` công khai, `vite.config.ts`,
   `tsconfig.json`, `index.html`.
 - `scripts/` — sinh/kiểm tra manifest asset, sinh placeholder.
 - `tests/` — smoke test (không dependency nội bộ, manifest/attribution,
@@ -51,7 +51,8 @@ kiểm tra UI desktop/mobile.
 
 ## Nhóm PR đề xuất (theo thứ tự)
 
-1. **PR source/build** — `package.json`, `bun.lock`, `vite.config.ts`,
+1. **PR source/build** — `package.json`, `pnpm-lock.yaml`,
+   `pnpm-workspace.yaml`, `vite.config.ts`,
    `tsconfig.json`, `index.html`, `src/` (trừ `src/assets/**` binary),
    `scripts/`, `tests/`, `.gitignore`. CI chạy placeholder + typecheck
    + test + build.
