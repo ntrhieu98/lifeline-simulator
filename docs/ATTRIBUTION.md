@@ -2,7 +2,7 @@
 
 Mọi asset runtime được liệt kê trong `assets/manifest.json` (đường dẫn,
 kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
-`bun run assets:validate`.
+`pnpm run assets:validate`.
 
 ## Dữ liệu bên thứ ba
 
@@ -34,7 +34,7 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
   phát hành của dự án là **CC BY-NC-SA 4.0** (`LICENSE-ART.md`) trừ khi
   manifest ghi khác; các binary này chưa upload lên GitHub trong lúc chờ
   đóng gói/storage plan, `assets/manifest.json` là hồ sơ đầy đủ để
-  chốt quyết định, và `bun run assets:placeholder` sinh placeholder
+  chốt quyết định, và `pnpm run assets:placeholder` sinh placeholder
   1×1 để CI build được trong lúc chờ.
 - **Microsoft Rocketbox** (MIT, © 2020 Microsoft) — model GLB 3D
   **không** nằm trong bản export này (3D đang tắt chờ chốt công nghệ).

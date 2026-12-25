@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { addChild } from "../src/game/family/aging";
 import { continueAsHeir, heirsOf } from "../src/game/heirs";
 import { createLife } from "../src/game/newLife";

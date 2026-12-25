@@ -25,7 +25,7 @@ function walk(dir) {
 const extra = (existsSync(join(ROOT, "src/assets")) ? walk(join(ROOT, "src/assets")) : [])
   .map((abs) => `src/assets/${relative(join(ROOT, "src/assets"), abs)}`)
   .filter((p) => !known.has(p));
-for (const p of extra) console.error(`NOT IN MANIFEST ${p} (run bun run assets:manifest)`);
+for (const p of extra) console.error(`NOT IN MANIFEST ${p} (run pnpm run assets:manifest)`);
 
 console.log(`validate: ${manifest.totalFiles} in manifest, ${missing} missing, ${mismatch} hash mismatch, ${extra.length} extra`);
 process.exit((missing && !allowMissing) || mismatch || extra.length ? 1 : 0);

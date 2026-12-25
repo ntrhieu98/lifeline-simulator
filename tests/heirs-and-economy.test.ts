@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { CAREERS } from "../src/data/content";
 import { settleCareer, settleLivingCosts } from "../src/game/aging/income";
 import { checkMortality } from "../src/game/aging/mortality";

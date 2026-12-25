@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { gameDay } from "@/game/calendar";
 import { settleMonths } from "@/game/money";
 import { investmentRoll, investWith, monthlyReport, monthOf, redeem, stake } from "@/game/monthlyBudget";

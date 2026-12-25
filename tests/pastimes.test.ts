@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { STORYLETS } from "@/data/storylets";
 import { applyChoice } from "@/game/events";
 import { continueAsHeir } from "@/game/heirs";

@@ -1,6 +1,6 @@
 # Agent rules: Một Đời / Lifeline
 
-Browser-only life simulation game. React 19, TypeScript strict, Vite, Tailwind 4, Bun.
+Browser-only life simulation game. React 19, TypeScript strict, Vite, Tailwind 4, pnpm, Vitest.
 There is no backend: saves live in IndexedDB (`src/services/localdb.ts`).
 
 ## Legacy code
@@ -14,15 +14,15 @@ Much of `src/` breaks the rules below. The rules apply to code you add or change
 ## Commands
 
 ```bash
-bun install --frozen-lockfile
-bun run assets:placeholder   # only when src/assets is missing
-bun run typecheck
-bun run test
-bun run build
+pnpm install --frozen-lockfile
+pnpm run assets:placeholder   # only when src/assets is missing
+pnpm run typecheck
+pnpm run test
+pnpm run build
 ```
 
 - Run typecheck, test and build before you say a code change is done. Report failures with their output.
-- `bun.lock` needs a newer Bun than the 1.3.10 in `packageManager`; 1.5.0 works. Do not regenerate or downgrade the lockfile to get around this.
+- `packageManager` in `package.json` pins pnpm, and CI installs that version. Do not use another package manager or commit a second lockfile.
 - For UI changes, also open the affected screen and check the browser console.
 - Placeholder data files are empty, so shopping, city search and part of the event catalogue do not work with them. That is not a bug.
 
@@ -82,8 +82,8 @@ bun run build
 
 - Add a test in `tests/` for each new or changed game rule, and for each bug fix.
 - Cover the normal case, the refused case and the age limits where they apply. Use a fixed seed.
-- Write rule tests as `tests/<name>.test.ts` and run them with `bun test tests`. Node's test runner cannot load this project's TypeScript imports.
-- `bun run test` runs everything in `tests/`. Create test lives with `tests/helpers/life.ts`.
+- Write rule tests as `tests/<name>.test.ts` and run one with `pnpm test <name>`. Vitest reads the `@/` alias and asset types from `vite.config.ts`.
+- `pnpm run test` runs everything in `tests/`. Create test lives with `tests/helpers/life.ts`.
 - Never skip, delete or weaken a test to make a run pass.
 
 ## Content limits
@@ -95,7 +95,7 @@ bun run build
 ## Assets
 
 - `src/assets` is not in git and is not ignored. Never commit it, and do not use `git add .` or `git add -A`.
-- Never run `bun run assets:manifest` while placeholders are present. It would replace the real hashes in `assets/manifest.json`.
+- Never run `pnpm run assets:manifest` while placeholders are present. It would replace the real hashes in `assets/manifest.json`.
 - Do not delete existing art, or add third-party material without its source and license in `docs/ATTRIBUTION.md`.
 
 ## Docs

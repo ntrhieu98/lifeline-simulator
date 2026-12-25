@@ -1,6 +1,6 @@
 // Sinh assets/manifest.json: mọi file runtime trong src/assets kèm
 // kích thước, SHA-256, nhóm và trạng thái giấy phép/provenance.
-// Chạy lại sau mỗi lần thêm/thay asset: bun run assets:manifest
+// Chạy lại sau mỗi lần thêm/thay asset: pnpm run assets:manifest
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, relative } from "node:path";

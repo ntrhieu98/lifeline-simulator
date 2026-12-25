@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { ensureExtra, migrateSave, SAVE_VERSION } from "../src/game/save";
 import type { Game } from "../src/game/types";
 import { addNpc, makeLife } from "./helpers/life";

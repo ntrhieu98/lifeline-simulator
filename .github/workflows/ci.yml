@@ -13,20 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      # Installs the pnpm version pinned by "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          bun-version: latest
+          node-version: 26
+          cache: pnpm
       - name: Install (frozen lockfile)
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
       - name: Validate asset manifest
-        run: bun run assets:validate -- --allow-missing
+        run: pnpm run assets:validate --allow-missing
       - name: Placeholder assets (binary asset packs chưa upload)
-        run: bun run assets:placeholder
+        run: pnpm run assets:placeholder
       - name: Typecheck
-        run: bun run typecheck
+        run: pnpm run typecheck
       - name: Test
-        run: bun run test
+        run: pnpm run test
       - name: Build
-        run: bun run build
+        run: pnpm run build
         env:
           VITE_BASE: /lifeline-simulator/

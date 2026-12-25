@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { clockAt } from "@/game/calendar";
 import { performMainAction } from "@/game/mainActions";
 import { performRelationshipAction } from "@/game/relationshipActions";

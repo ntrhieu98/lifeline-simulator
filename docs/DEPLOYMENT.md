@@ -4,7 +4,7 @@ Repository: `ntrhieu98/lifeline-simulator`
 Game: **Một Đời** (Vietnamese) / **Lifeline** (English, working title)
 Target public URL after Pages is enabled: `https://ntrhieu98.github.io/lifeline-simulator/`
 
-> Status: source is live in `src/`, CI (`.github/workflows/ci.yml`) and GitHub Pages deploy (`.github/workflows/deploy-pages.yml`) use Bun (`bun@1.5.0`). Asset binaries are **not** committed to Git; runtime asset hosting via Cloudflare R2 is planned (currently the Pages workflow pulls the v1 asset pack from GitHub Releases).
+> Status: source is live in `src/`, CI (`.github/workflows/ci.yml`) and GitHub Pages deploy (`.github/workflows/deploy-pages.yml`) use pnpm (pinned by `packageManager` in `package.json`). Asset binaries are **not** committed to Git; runtime asset hosting via Cloudflare R2 is planned (currently the Pages workflow pulls the v1 asset pack from GitHub Releases).
 
 ## 1. Goals
 
@@ -84,16 +84,16 @@ repository. Export must be verified, not assumed. In order:
 Once `package.json` lands, these scripts are the contract CI relies on:
 
 ```bash
-bun install --frozen-lockfile   # exact lockfile install (Bun 1.5.0)
-bun run assets:validate         # manifest check (--allow-missing on PR CI)
-bun run typecheck               # tsc --noEmit -p tsconfig.json
-bun run test                    # bun test tests (deterministic seeds, no network)
-bun run build                   # emits dist/ with VITE_BASE when needed
-bun run preview                 # local smoke test of dist/
+pnpm install --frozen-lockfile  # exact lockfile install
+pnpm run assets:validate        # manifest check (--allow-missing on PR CI)
+pnpm run typecheck              # tsc --noEmit -p tsconfig.json
+pnpm run test                   # Vitest, tests/ (deterministic seeds, no network)
+pnpm run build                  # emits dist/ with VITE_BASE when needed
+pnpm run preview                # local smoke test of dist/
 ```
 
-- Pin the Bun version in `package.json` (`packageManager: "bun@1.5.0"`) and
-  use the same version in `.github/workflows/ci.yml` and `deploy-pages.yml`.
+- Pin the pnpm version with `packageManager` in `package.json`;
+  `ci.yml` and `deploy-pages.yml` install the version it names.
 - There is currently no separate `eslint` / `lint` script; `typecheck` is the
   static gate.
 - Tests must not depend on wall-clock time, randomness without a seed, or

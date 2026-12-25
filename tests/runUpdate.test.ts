@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, test } from "vitest";
 import { ACTIONS } from "../src/game/actionMeta";
 import { gameDay } from "../src/game/calendar";
 import { repeatGuardKey, runUpdate } from "../src/game/runUpdate";
