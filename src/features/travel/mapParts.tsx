@@ -2,7 +2,7 @@ import type { City } from "@/data/geo/cities";
 
 export const cityKey = (c: City) => c.id ? `id:${c.id}` : `${c.country}:${c.name}`;
 
-export function Meter({ label, value, color = "#3ec6b8" }: { label: string; value: number; color?: string }) {
+export function Meter({ label, value, color = "var(--teal)" }: { label: string; value: number; color?: string }) {
   return (
     <div className="flex items-center gap-2">
       <span className="w-[92px] shrink-0 text-xs text-[var(--dim)]">{label}</span>

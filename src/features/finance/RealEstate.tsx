@@ -33,7 +33,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
                 <p className="num text-xs text-[var(--dim)]">{m2} m² · {game.city} · tỷ suất thuê ~{yld}%/năm · {note}</p>
                 <p className="num pt-1 text-lg font-black text-[var(--coral)]">{moneyFmt(price, c)} <span className="text-[11px] font-bold text-[var(--dim)]">cọc 30% {moneyFmt(Math.round(price * .3), c)}</span></p>
                 <div className="mt-2 flex gap-1.5">
-                  {!owned ? <button type="button" className="min-h-11 flex-1 rounded-xl bg-white text-sm font-black text-black" onClick={() => update(g => {
+                  {!owned ? <button type="button" className="min-h-11 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface2)] text-sm font-black text-[var(--text)]" onClick={() => update(g => {
                     if (g.age < 18) return "Chưa đủ tuổi đứng tên bất động sản.";
                     if (g.money >= price) { g.money -= price; }
                     else if (g.money >= price * .3 && (g.creditScore ?? 70) >= 55 && g.career) { g.money -= Math.round(price * .3); g.bank ??= { savings: 0, debt: 0, credit: 70, insured: false, license: false }; g.bank.debt += Math.round(price * .7); }
@@ -42,7 +42,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
                     const m = `Đàm phán, đặt cọc, công chứng và sang tên ${name.toLowerCase()} ở ${g.city} (${moneyFmt(price, c)}).`; log(g, m, "win"); return m;
                   }, { act: "estate-buy" })}>Đàm phán & mua</button>
                   : <>
-                    <button type="button" className="min-h-11 flex-1 rounded-xl bg-[var(--teal)] text-sm font-black text-black" onClick={() => update(g => {
+                    <button type="button" className="min-h-11 flex-1 rounded-xl bg-[var(--teal)] text-sm font-black text-[var(--on-teal)]" onClick={() => update(g => {
                       const key = `rent-${name}-${g.year}`;
                       if (g.flags.includes(key)) return "Đã thu tiền thuê căn này trong năm nay rồi — hợp đồng trả theo kỳ, sang năm mới thu tiếp.";
                       g.flags.push(key);

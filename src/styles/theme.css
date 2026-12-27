@@ -13,36 +13,38 @@
   --text-4xl: 36px; --text-4xl--line-height: 40px;
   --text-5xl: 48px; --text-5xl--line-height: 52px;
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-weight-black: 700;
+  --radius-xl: 10px; --radius-2xl: 14px; --radius-3xl: 20px;
 }
 :root {
   color-scheme: dark;
-  --bg: #10141f; --surface: #1a2030; --surface2: #222a3f;
-  --text: #f2ede4; --dim: #9aa3b8; --border: #2c3550;
-  --accent: #e8a33d; --on-accent: #241503; --teal: #3ec6b8; --coral: #f06a6a;
-  --radius: 14px;
+  /* Shared look of every screen, 2D and 3D. See docs/design/visual-direction.md. */
+  --bg: #15191d; --surface: #1f262b; --surface2: #2a3338;
+  --text: #f6eddf; --soft: #ddd5c8; --dim: #b3bab8; --border: #3a454a;
+  --accent: #e9a94b; --on-accent: #241503; --teal: #86c5b3; --on-teal: #10231f; --coral: #f08d70; --on-coral: #2a0f06;
+  /* Extra hues for charts and stat bars only. */
+  --sky: #8fb4cc; --plum: #bfa3c4; --rose: #e3a3a0;
+  --studio: #d9d2c8;
   --space-surface: var(--surface); --space-surface-alt: var(--surface2);
   --space-muted: var(--dim); --space-border: var(--border); --space-accent: var(--accent);
 }
-body {
-  font-family: var(--font-sans); color: var(--text);
-  /* Nền có chiều sâu điện ảnh: ánh ấm góc trên, teal lạnh góc dưới,
-     vignette nhẹ — tranh painted nổi lên thay vì nằm trên nền phẳng. */
-  background:
-    radial-gradient(1100px 520px at 85% -10%, rgba(232,163,61,.10), transparent 60%),
-    radial-gradient(900px 560px at -10% 108%, rgba(62,198,184,.08), transparent 60%),
-    linear-gradient(180deg, #121728 0%, var(--bg) 340px);
-  background-attachment: fixed;
+body { font-family: var(--font-sans); color: var(--text); background: var(--bg); }
+@layer base {
+  h1, h2:not(.text-xs, .text-sm) { font-family: Georgia, "Times New Roman", serif; }
 }
-::selection { background: rgba(232,163,61,.45); color: #fff8ec; }
-html { scrollbar-color: #39466a transparent; }
+.look-studio {
+  background: linear-gradient(180deg, #e6e0d7, var(--studio) 72%, #bfb6a9 73%, #cfc6ba);
+}
+::selection { background: rgba(233,169,75,.45); color: #fff8ec; }
+html { scrollbar-color: #4a565b transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #39466a; border-radius: 8px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb { background: #4a565b; border-radius: 8px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-track { background: transparent; }
 /* Tương phản cao (Cài đặt hiển thị): chữ phụ và viền rõ hơn hẳn */
 html[data-contrast="high"] {
-  --dim: #c3cbdf; --border: #4a587e; --surface: #1e2740; --surface2: #283355;
+  --dim: #d6dcda; --border: #6b787d;
 }
-html[data-contrast="high"] body { background: #0b0f1a; }
+html[data-contrast="high"] body { --bg: #0d1012; }
 /* Giảm chuyển động theo lựa chọn người chơi, không chỉ theo hệ điều hành */
 html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
   animation-duration: .01ms !important; animation-iteration-count: 1 !important;
@@ -59,7 +61,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 }
 .life-hero::after {
   content: ""; position: absolute; inset: auto 0 0 0; height: 34%; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgba(7,10,18,.72));
+  background: linear-gradient(180deg, transparent, rgba(13,16,18,.72));
 }
 .life-hero > *:not(.hero-plate) { position: relative; z-index: 0; }
 .hero-plate { position: absolute; z-index: 2; }

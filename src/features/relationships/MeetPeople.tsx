@@ -25,7 +25,7 @@ export function MeetPeople({ layer, game, doDating, update, localOnly, setLocalO
   return (
     <div>
       {game.age >= 18 && game.rating !== "safe" && (
-        <button type="button" onClick={doDating} className={`${btn} mb-3 min-h-13 bg-[var(--coral)] py-3 text-black`}>
+        <button type="button" onClick={doDating} className={`${btn} mb-3 min-h-13 bg-[var(--coral)] py-3 text-[var(--on-coral)]`}>
           <Heart size={18} /> Kịch bản hẹn hò của năm
         </button>
       )}
@@ -51,7 +51,7 @@ export function MeetPeople({ layer, game, doDating, update, localOnly, setLocalO
           return (
             <button key={ch.id} type="button" disabled={locked}
               onClick={() => { setChannel(ch); setIntent(ch.intents[0]!); }}
-              className={`overflow-hidden rounded-3xl border text-left ${channel?.id === ch.id ? "border-[var(--coral)]" : "border-[var(--border)]"} bg-[var(--surface)] disabled:opacity-45`}>
+              className={`flex flex-col overflow-hidden rounded-3xl border text-left ${channel?.id === ch.id ? "border-[var(--teal)]" : "border-[var(--border)]"} bg-[var(--surface)] disabled:opacity-45`}>
               <span className="relative block">
                 <img src={CHANNEL_IMG[ch.id]} alt="" loading="lazy" className="h-20 w-full object-cover sm:h-24" />
                 {locked && <span className="absolute right-2 top-2 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-black text-white">Từ {ch.minAge} tuổi</span>}
@@ -71,7 +71,7 @@ export function MeetPeople({ layer, game, doDating, update, localOnly, setLocalO
           <div className="flex flex-wrap gap-1.5 py-2">
             {channel.intents.filter(i => game.age >= 18 || i === "Kết bạn" || i === "Cộng đồng sở thích").map(i => (
               <button key={i} type="button" onClick={() => setIntent(i)} aria-pressed={intent === i}
-                className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${intent === i ? "bg-[var(--coral)] text-black" : "bg-white/8"}`}>{i}{i === "Tình một đêm" ? " 18+" : ""}</button>
+                className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${intent === i ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-white/8"}`}>{i}{i === "Tình một đêm" ? " 18+" : ""}</button>
             ))}
           </div>
           {intent === "Tình một đêm" && !adultOk && <Locked text="Tình một đêm cần nhân vật 18+, pack Người lớn 18+ opt-in và xác nhận tuổi. Bật ở Thêm → Cài đặt." />}

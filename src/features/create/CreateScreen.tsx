@@ -1,8 +1,9 @@
 import { challengeIds, challenges, chooseChallenge, type Challenge } from "@/game/legacyAlbum";
 import { useEffect, useState } from "react";
-import { Camera, Shuffle, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Dices, Lock, LockOpen, Shuffle, Sparkles, Undo2 } from "lucide-react";
 import { PRESET_AGES } from "@/components/avatar2dParts";
-import { type CameraView, Character3D } from "@/components/Character3D";
+import { Avatar2D } from "@/components/Avatar2D";
+import type { CameraView } from "@/components/Character3D";
 import { btn } from "@/components/ui";
 import { EDU, type Rating, TRAITS } from "@/data/content";
 import type { PlaceRef } from "@/data/geo/cities";
@@ -21,8 +22,11 @@ import { createLife, randomName } from "@/game/newLife";
 import { fileToAvatar } from "@/services/files";
 import { CharacterCreator } from "./CharacterCreator";
 
+const STEPS = ["Khởi đầu", "Ngoại hình", "Gia đình", "Tính cách"] as const;
+
 export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart: (g: Game) => void }) {
   const [challenge, setChallenge] = useState<Challenge>();
+  const [step, setStep] = useState(0);
   const [mode, setMode] = useState<"birth" | "custom">("birth"); // mặc định: sơ sinh 0 tuổi
   const [ageText, setAgeText] = useState("25"); // custom: nhập số tuổi bắt đầu 0–49 (dưới 50)
   const [female, setFemale] = useState(false);
@@ -105,42 +109,56 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
     onStart(g);
   };
 
-  const label = "mb-1.5 mt-5 block text-xs font-bold uppercase tracking-wider text-[var(--dim)]";
+  const goStep = (next: number) => {
+    setStep(next);
+    scrollTo({ top: 0 });
+  };
+  const label = "mb-2 mt-6 block text-sm font-bold";
+  const shownAge = previewAge ?? realAge;
   return (
-    <main className="mx-auto max-w-6xl pb-28 md:grid md:grid-cols-[minmax(260px,33%)_minmax(0,1fr)] md:gap-5 md:px-5 md:pt-5">
-      <div className="sticky top-0 z-30 self-start bg-[var(--bg)] pb-1 md:top-4">
-        <div className="overflow-hidden md:rounded-3xl">
-          <Character3D appearance={a} age={previewAge ?? realAge} female={female} sky={c.sky} seed={2026 + code.charCodeAt(0) * 37}
-            wealth={1} height={window.innerWidth >= 768 ? Math.max(400, Math.min(520, window.innerHeight - 210)) : 248} studio pose={pose} view={view} />
-        </div>
-        <div className="px-4 pt-2.5 lg:px-1">
-          <div className="flex min-h-8 items-center justify-between gap-2 text-xs font-bold">
-            <label htmlFor="preview-age-slider" className="shrink-0">Xem lớn lên</label>
-            <span className="flex min-w-0 items-center gap-2">
-              <span className="num truncate text-right">{previewAge ?? realAge} tuổi · {ageStage(previewAge ?? realAge)[1]}</span>
-              {previewAge !== null && <button type="button" onClick={() => setPreviewAge(null)} className="min-h-7 shrink-0 rounded-full bg-white/10 px-2.5 text-[11px]">Tuổi thật</button>}
-            </span>
+    <main className="min-h-dvh pb-32">
+     <div className="mx-auto max-w-6xl md:grid md:grid-cols-[minmax(260px,36%)_minmax(0,1fr)] md:gap-6 md:px-5 md:pt-5">
+      <div className="sticky top-0 z-30 self-start bg-[var(--bg)] pb-2 md:top-5">
+        <div className="look-studio relative flex h-[38dvh] items-end justify-center overflow-hidden px-4 pt-3 md:h-[min(62dvh,560px)] md:rounded-3xl">
+          <div className={`flex h-full max-w-full items-end justify-center transition-transform [&>*]:max-h-full ${view === "face" ? "origin-top scale-[2.4]" : ""}`}>
+            <Avatar2D appearance={a} age={shownAge} female={female} seed={2026 + code.charCodeAt(0) * 37} bare height={560} />
           </div>
-          <input id="preview-age-slider" aria-label="Xem trước nhân vật lớn lên theo tuổi 0 đến 85, không phải tuổi bắt đầu" type="range" min={0} max={85}
-            value={previewAge ?? realAge} onChange={e => setPreviewAge(+e.target.value)} className="mt-1 w-full" />
-          <p className="pt-1 text-[11px] text-[var(--dim)]">{ageStage(previewAge ?? realAge)[2]}. Chỉ xem trước — tuổi bắt đầu vẫn là 0 hoặc số bạn nhập 0–49.</p>
+          <div className="absolute bottom-3 left-3 flex gap-1" aria-hidden>
+            {[a.skin, a.hair, a.outfitColor].filter(Boolean).map((color, i) => (
+              <span key={i} className="h-7 w-3.5 rounded-sm" style={{ background: color }} />
+            ))}
+          </div>
         </div>
-        
+        <div className="flex items-center gap-3 px-4 pt-2 text-sm md:px-1">
+          <label htmlFor="preview-age-slider" className="shrink-0 font-semibold">Xem lớn lên</label>
+          <input id="preview-age-slider" aria-label="Xem trước nhân vật lớn lên theo tuổi 0 đến 85, không phải tuổi bắt đầu" type="range" min={0} max={85}
+            value={shownAge} onChange={e => setPreviewAge(+e.target.value)} className="min-w-0 flex-1" />
+          <span className="num shrink-0 text-right">{shownAge} tuổi</span>
+          {previewAge !== null && <button type="button" onClick={() => setPreviewAge(null)} className="min-h-9 shrink-0 rounded-full bg-white/10 px-3 text-xs font-bold">Tuổi thật</button>}
+        </div>
       </div>
       <div className="px-5">
-        <div className="flex items-center justify-between pt-4">
-          <h1 className="text-2xl font-black">Tạo nhân vật</h1>
-          <div className="flex gap-2">
-            <button type="button" onClick={shuffle} className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/8 px-3 text-sm font-semibold"><Shuffle size={15} /> Ngẫu nhiên</button>
-            <button type="button" onClick={onBack} className="min-h-10 rounded-full bg-white/8 px-3 text-sm font-semibold">Quay lại</button>
-          </div>
+        <div className="flex items-center gap-2 pt-3">
+          <button type="button" aria-label="Quay lại màn hình chính" onClick={onBack} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/8"><ArrowLeft size={18} /></button>
+          <h1 className="min-w-0 flex-1 truncate text-2xl font-bold">Tạo nhân vật</h1>
+          {undoSnap && <button type="button" aria-label="Hoàn tác lần ngẫu nhiên" onClick={() => { restore(undoSnap); setUndoSnap(null); }} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/8"><Undo2 size={18} /></button>}
+          <button type="button" onClick={shuffle} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-white/8 px-4 text-sm font-semibold"><Shuffle size={15} /> Ngẫu nhiên</button>
         </div>
+        <nav aria-label="Các bước" className="mt-3 grid grid-cols-4 gap-1.5">
+          {STEPS.map((title, i) => (
+            <button key={title} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goStep(i)}
+              className={`min-h-11 border-t-4 pt-1 text-left text-xs font-bold ${step === i ? "border-[var(--teal)]" : "border-[var(--border)] text-[var(--dim)]"}`}>
+              {i + 1}. {title}
+            </button>
+          ))}
+        </nav>
 
+        {step === 0 && <>
         <span className={label}>Điểm bắt đầu</span>
         <div className="grid gap-2 sm:grid-cols-2">
           {([["birth", "Trẻ sơ sinh (mặc định)", "0 tuổi · chào đời 01/01/2026, có cha mẹ & gia phả, lớn dần từng giai đoạn"], ["custom", "Custom tuổi bắt đầu", "Nhập số tuổi từ 0 đến dưới 50 — có thể nhập đúng tuổi hiện tại của bạn"]] as const).map(([m, t, d]) => (
             <button key={m} type="button" onClick={() => { setMode(m); setPreviewAge(null); }} aria-pressed={mode === m}
-              className={`rounded-2xl border p-3 text-left ${mode === m ? "border-[var(--accent)] bg-[var(--accent)]/12" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+              className={`rounded-2xl border p-3 text-left ${mode === m ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-[var(--surface)]"}`}>
               <span className="block font-bold">{t}</span><span className="text-xs text-[var(--dim)]">{d}</span>
             </button>
           ))}
@@ -163,81 +181,6 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
         )}
         {realAge < 18 && <p className="mt-2 text-xs font-semibold text-[var(--teal)]">Dưới 18: dating tình dục, pack 18+ và nền tảng creator 18+ khóa cứng.</p>}
 
-        <span className={label}>Ngẫu nhiên toàn diện</span>
-        <div className="rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-3.5">
-          <div className="flex gap-2">
-            <button type="button" onClick={shuffle} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--accent)] font-black text-[var(--on-accent)]"><Shuffle size={17} /> Ngẫu nhiên tất cả</button>
-            {undoSnap && <button type="button" onClick={() => { restore(undoSnap); setUndoSnap(null); }} className="min-h-12 shrink-0 rounded-2xl bg-white/10 px-3.5 text-sm font-bold">Hoàn tác</button>}
-          </div>
-          <p className="pt-2 text-xs text-[var(--dim)]">Quốc gia, thành phố, giới tính, tên, ngoại hình theo nguồn gốc, tính cách, chỉ số, hoàn cảnh gia đình và xu hướng — tuổi bắt đầu bạn đã chọn không đổi. Khóa 🔒 nhóm nào thì random giữ nguyên nhóm đó.</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {["nơi sinh","ngoại hình","tên","giới tính","tính cách","chỉ số","gia cảnh"].map(part => (
-              <span key={part} className="flex overflow-hidden rounded-full bg-white/8">
-                <button type="button" onClick={() => randPart(part)} className="min-h-10 px-3 text-xs font-bold">🎲 {part}</button>
-                <button type="button" aria-label={`${locks.includes(part) ? "Mở khóa" : "Khóa"} ${part}`} aria-pressed={locks.includes(part)}
-                  onClick={() => setLocks(l => l.includes(part) ? l.filter(x => x !== part) : [...l, part])}
-                  className={`min-h-10 px-2.5 text-xs ${locks.includes(part) ? "bg-[var(--teal)] text-black" : "text-[var(--dim)]"}`}>{locks.includes(part) ? "🔒" : "🔓"}</button>
-              </span>
-            ))}
-          </div>
-          <p className="mt-2.5 rounded-2xl bg-white/5 p-3 text-sm leading-relaxed">
-            <b>{name}</b> · {female ? "Nữ" : "Nam"} · {realAge === 0 ? "sơ sinh 0 tuổi, nghề trống" : `${realAge} tuổi`} · {city}, {c.name}<br />
-            <span className="text-[var(--dim)]">{FAMILY_SITUATIONS.find(x => x.id === situation)?.label} · {traits.join(", ")} · Hạnh phúc {stats.happy} · Sức khỏe {stats.health} · Trí tuệ {stats.smart} · Ngoại hình {stats.looks} · thu hút bởi {attractedTo}</span>
-          </p>
-        </div>
-
-        <span className={label}>Độ khó — khó nhưng công bằng</span>
-        <div className="grid grid-cols-2 gap-2">
-          {(Object.entries(DIFFICULTIES) as [Difficulty, typeof DIFFICULTIES.thuong][]).map(([id, d]) => (
-            <button key={id} type="button" onClick={() => setDifficulty(id)} aria-pressed={difficulty === id}
-              className={`rounded-2xl border p-3 text-left ${difficulty === id ? "border-[var(--coral)] bg-[var(--coral)]/10" : "border-[var(--border)] bg-[var(--surface)]"}`}>
-              <b>{d.label}</b><span className="block text-xs text-[var(--dim)]">{d.desc}</span>
-              <span className="num mt-1 block text-[11px] font-bold">Sống ×{d.living} · lương ×{d.salary} · thuế {Math.round(d.tax*100)}% · bệnh ×{d.disease}</span>
-            </button>
-          ))}
-        </div>
-        <p className="pt-1.5 text-xs text-[var(--dim)]">Rủi ro lớn luôn có cảnh báo trước và đường phục hồi; freelance/creator/casino không phải máy in tiền. Độ khó lưu vào Profile.</p>
-
-        <span className={label}>Hoàn cảnh gia đình</span>
-        <div className="flex flex-wrap gap-1.5">
-          {FAMILY_SITUATIONS.map(x => (
-            <button key={x.id} type="button" onClick={() => setSituation(x.id)} aria-pressed={situation === x.id} title={x.desc}
-              className={`min-h-10 rounded-full px-3 text-xs font-bold ${situation === x.id ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>{x.label}</button>
-          ))}
-        </div>
-        <p className="pt-1.5 text-xs text-[var(--dim)]">{FAMILY_SITUATIONS.find(x => x.id === situation)?.desc}. Cây gia phả, người giám hộ và nhà ở sinh đúng hoàn cảnh này; trẻ em luôn có người chăm sóc an toàn.</p>
-
-        <span className={label}>Tầng lớp gia đình — con cháu hưởng thật gia cảnh</span>
-        <div className="flex flex-wrap gap-1.5">
-          {WEALTH_CLASSES.map(x => (
-            <button key={x.id} type="button" onClick={() => setWealthClass(x.id)} aria-pressed={wealthClass === x.id}
-              className={`min-h-10 rounded-full px-3 text-xs font-bold ${wealthClass === x.id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{x.label}</button>
-          ))}
-        </div>
-        <p className="pt-1.5 text-xs text-[var(--dim)]">{WEALTH_CLASSES.find(x => x.id === wealthClass)?.desc}. Giàu thì trường tốt, bảo hiểm, vốn và thừa kế; nghèo thì nợ, làm thêm, khó vay — thăng hạng bằng học bổng/kỹ năng/chứng chỉ có thật nhưng chậm, tụt hạng vì bệnh/ly hôn/tù/đầu tư sai cũng thật. Random theo độ khó, không ai khởi đầu tiền lớn mặc định.</p>
-
-        <span className={label}>Quốc gia & nơi sống — cả thế giới</span>
-        <OriginPicker code={code} city={city}
-          onCountry={x => { setCode(x); setCity(countryOf(x).cities[0]!); setPlace(null); setName(randomName(x, female));
-            setA(appearanceForOrigin(x, countryOf(x).region, female)); }}
-          onCity={(n, pl) => { setCity(n); setPlace(pl); }} />
-
-        <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-          <b className="text-sm">Nguồn gốc & ngoại hình · {(c.region ?? c.name)}</b>
-          <p className="pt-0.5 text-xs text-[var(--dim)]">{(ANCESTRIES[c.region ?? ""]?.style ?? "Đa văn hóa")}. Phổ rộng có biến thiên vùng miền/thiểu số/nhập cư — bấm lại để sinh một cá nhân khác, rồi custom mọi slider bên dưới. Chuyển nước sống sau này không đổi khuôn mặt.</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setA(appearanceForOrigin(code, c.region, female))}
-              className="min-h-10 rounded-full bg-white px-3.5 text-xs font-black text-black">Sinh ngoại hình theo {c.name}</button>
-            <select aria-label="Nguồn gốc thứ hai để lai" value={origin2} onChange={e => setOrigin2(e.target.value)}
-              className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 text-xs font-bold">
-              <option value="">+ Lai nguồn gốc…</option>
-              {Object.keys(ANCESTRIES).map(k => <option key={k} value={k}>{k}</option>)}
-            </select>
-            {origin2 && <button type="button" onClick={() => setA(mixAppearances(appearanceForOrigin(code, c.region, female), appearanceForOrigin("", origin2, female), female))}
-              className="min-h-10 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-black">Lai {c.name} × {origin2}</button>}
-          </div>
-        </div>
-
         <span className={label}>Tên & giới tính</span>
         <div className="flex gap-2">
           <input aria-label="Tên nhân vật" type="text" value={name} onChange={e => setName(e.target.value)}
@@ -251,7 +194,7 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
                 const pr = FACE_PRESETS.find(x => x.id === (f ? "tien-khi" : "kiem-khach"))!;
                 setA(p => ({ ...p, face: { ...pr.face }, makeup: { ...DEFAULT_MAKEUP, ...pr.makeup }, preset: pr.id,
                   hairStyle: f ? "tien-nu" : "curtain", accessory: f ? "hairpin" : "none" })); }}
-              className={`min-h-11 rounded-2xl font-bold ${female === f ? "bg-white text-black" : "bg-[var(--surface)] border border-[var(--border)]"}`}>{t}</button>
+              className={`min-h-11 rounded-2xl font-bold ${female === f ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-[var(--surface)] border border-[var(--border)]"}`}>{t}</button>
           ))}
         </div>
         <label className="mt-3 flex items-center justify-between gap-3 text-sm">Bị thu hút bởi
@@ -260,19 +203,111 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
           </select>
         </label>
 
+        <span className={label}>Quốc gia & nơi sống — cả thế giới</span>
+        <OriginPicker code={code} city={city}
+          onCountry={x => { setCode(x); setCity(countryOf(x).cities[0]!); setPlace(null); setName(randomName(x, female));
+            setA(appearanceForOrigin(x, countryOf(x).region, female)); }}
+          onCity={(n, pl) => { setCity(n); setPlace(pl); }} />
+
+        <span className={label}>Đổi ngẫu nhiên từng phần</span>
+        <div>
+          <p className="text-xs text-[var(--dim)]">Bấm tên để đổi riêng phần đó. Bấm ổ khoá để nút Ngẫu nhiên giữ nguyên phần đó. Tuổi bắt đầu không đổi.</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {["nơi sinh","ngoại hình","tên","giới tính","tính cách","chỉ số","gia cảnh"].map(part => (
+              <span key={part} className="flex overflow-hidden rounded-full bg-white/8">
+                <button type="button" onClick={() => randPart(part)} className="flex min-h-11 items-center gap-1.5 px-3 text-xs font-bold first-letter:uppercase"><Dices size={14} aria-hidden /> {part}</button>
+                <button type="button" aria-label={`${locks.includes(part) ? "Mở khóa" : "Khóa"} ${part}`} aria-pressed={locks.includes(part)}
+                  onClick={() => setLocks(l => l.includes(part) ? l.filter(x => x !== part) : [...l, part])}
+                  className={`grid min-h-11 min-w-10 place-items-center ${locks.includes(part) ? "bg-[var(--teal)] text-[var(--on-teal)]" : "text-[var(--dim)]"}`}>{locks.includes(part) ? <Lock size={14} aria-hidden /> : <LockOpen size={14} aria-hidden />}</button>
+              </span>
+            ))}
+          </div>
+          <p className="mt-3 text-sm leading-relaxed">
+            <b>{name}</b> · {female ? "Nữ" : "Nam"} · {realAge === 0 ? "sơ sinh 0 tuổi, nghề trống" : `${realAge} tuổi`} · {city}, {c.name}<br />
+            <span className="text-[var(--dim)]">{FAMILY_SITUATIONS.find(x => x.id === situation)?.label} · {traits.join(", ")} · Hạnh phúc {stats.happy} · Sức khỏe {stats.health} · Trí tuệ {stats.smart} · Ngoại hình {stats.looks} · thu hút bởi {attractedTo}</span>
+          </p>
+        </div>
+
+        </>}
+
+        {step === 1 && <>
         <AvatarPicker female={female} age={Math.max(3, realAge)} value={a.identity}
           onPick={ix => setA(x => ({ ...x, identity: ix, sticker: undefined, customImage: undefined, preset: ix !== undefined ? "picker" : x.preset }))} />
-        <StickerStudio appearance={a} female={female} age={realAge} seed={2026 + code.charCodeAt(0) * 37} onChange={setA} />
-        <div className="mt-6">
+        <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
+          <b className="text-sm">Nguồn gốc & ngoại hình · {(c.region ?? c.name)}</b>
+          <p className="pt-0.5 text-xs text-[var(--dim)]">{(ANCESTRIES[c.region ?? ""]?.style ?? "Đa văn hóa")}. Phổ rộng có biến thiên vùng miền/thiểu số/nhập cư — bấm lại để sinh một cá nhân khác, rồi custom mọi slider bên dưới. Chuyển nước sống sau này không đổi khuôn mặt.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setA(appearanceForOrigin(code, c.region, female))}
+              className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-xs font-black text-[var(--text)]">Sinh ngoại hình theo {c.name}</button>
+            <select aria-label="Nguồn gốc thứ hai để lai" value={origin2} onChange={e => setOrigin2(e.target.value)}
+              className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 text-xs font-bold">
+              <option value="">+ Lai nguồn gốc…</option>
+              {Object.keys(ANCESTRIES).map(k => <option key={k} value={k}>{k}</option>)}
+            </select>
+            {origin2 && <button type="button" onClick={() => setA(mixAppearances(appearanceForOrigin(code, c.region, female), appearanceForOrigin("", origin2, female), female))}
+              className="min-h-10 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-[var(--on-teal)]">Lai {c.name} × {origin2}</button>}
+          </div>
+        </div>
+
+        <details className="mt-3 border-b border-[var(--border)]">
+          <summary className="min-h-11 cursor-pointer py-3 font-bold">Chỉnh mặt, tóc và trang phục</summary>
+        <div className="mt-3">
           <CharacterCreator a={a} onChange={setA} female={female} pose={pose} setPose={setPose} view={view} setView={setView}
             onFeaturedPreset={() => { setFemale(false); setPreviewAge(16); }} />
         </div>
 
+        </details>
+        <details className="border-b border-[var(--border)]">
+          <summary className="min-h-11 cursor-pointer py-3 font-bold">Làm sticker</summary>
+        <StickerStudio appearance={a} female={female} age={realAge} seed={2026 + code.charCodeAt(0) * 37} onChange={setA} />
+        </details>
+        <label className={`${btn} mt-5 cursor-pointer border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm`}>
+          <Camera size={16} /> {avatar ? "Đã có ảnh chân dung — chọn ảnh khác" : "Tải ảnh chân dung của riêng bạn (tùy chọn)"}
+          <input type="file" accept="image/*" className="hidden" aria-label="Tải ảnh chân dung"
+            onChange={async e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setAvatar(await fileToAvatar(f)); }} />
+        </label>
+        {avatar && <img src={avatar} alt="Chân dung nhân vật" className="mt-3 h-20 w-20 rounded-2xl object-cover" />}
+        </>}
+
+        {step === 2 && <>
+        <span className={label}>Độ khó — khó nhưng công bằng</span>
+        <div className="grid grid-cols-2 gap-2">
+          {(Object.entries(DIFFICULTIES) as [Difficulty, typeof DIFFICULTIES.thuong][]).map(([id, d]) => (
+            <button key={id} type="button" onClick={() => setDifficulty(id)} aria-pressed={difficulty === id}
+              className={`rounded-2xl border p-3 text-left ${difficulty === id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+              <b>{d.label}</b><span className="block text-xs text-[var(--dim)]">{d.desc}</span>
+              <span className="num mt-1 block text-[11px] font-bold">Sống ×{d.living} · lương ×{d.salary} · thuế {Math.round(d.tax*100)}% · bệnh ×{d.disease}</span>
+            </button>
+          ))}
+        </div>
+        <p className="pt-1.5 text-xs text-[var(--dim)]">Rủi ro lớn luôn có cảnh báo trước và đường phục hồi; freelance/creator/casino không phải máy in tiền. Độ khó lưu vào Profile.</p>
+
+        <span className={label}>Hoàn cảnh gia đình</span>
+        <div className="flex flex-wrap gap-1.5">
+          {FAMILY_SITUATIONS.map(x => (
+            <button key={x.id} type="button" onClick={() => setSituation(x.id)} aria-pressed={situation === x.id} title={x.desc}
+              className={`min-h-10 rounded-full px-3 text-xs font-bold ${situation === x.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x.label}</button>
+          ))}
+        </div>
+        <p className="pt-1.5 text-xs text-[var(--dim)]">{FAMILY_SITUATIONS.find(x => x.id === situation)?.desc}. Cây gia phả, người giám hộ và nhà ở sinh đúng hoàn cảnh này; trẻ em luôn có người chăm sóc an toàn.</p>
+
+        <span className={label}>Tầng lớp gia đình — con cháu hưởng thật gia cảnh</span>
+        <div className="flex flex-wrap gap-1.5">
+          {WEALTH_CLASSES.map(x => (
+            <button key={x.id} type="button" onClick={() => setWealthClass(x.id)} aria-pressed={wealthClass === x.id}
+              className={`min-h-10 rounded-full px-3 text-xs font-bold ${wealthClass === x.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x.label}</button>
+          ))}
+        </div>
+        <p className="pt-1.5 text-xs text-[var(--dim)]">{WEALTH_CLASSES.find(x => x.id === wealthClass)?.desc}. Giàu thì trường tốt, bảo hiểm, vốn và thừa kế; nghèo thì nợ, làm thêm, khó vay — thăng hạng bằng học bổng/kỹ năng/chứng chỉ có thật nhưng chậm, tụt hạng vì bệnh/ly hôn/tù/đầu tư sai cũng thật. Random theo độ khó, không ai khởi đầu tiền lớn mặc định.</p>
+
+        </>}
+
+        {step === 3 && <>
         <span className={label}>Tính cách (chọn tối đa 3)</span>
         <div className="flex flex-wrap gap-1.5">{TRAITS.map(t => (
           <button key={t} type="button" aria-pressed={traits.includes(t)}
             onClick={() => setTraits(p => p.includes(t) ? p.filter(x => x !== t) : p.length < 3 ? [...p, t] : p)}
-            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${traits.includes(t) ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>{t}</button>
+            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${traits.includes(t) ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{t}</button>
         ))}</div>
 
         <span className={label}>Chỉ số khởi đầu</span>
@@ -292,12 +327,6 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
         )}
         <p className="pt-3 text-xs text-[var(--dim)]">Mặc định bắt đầu ở chế độ an toàn. Nội dung người lớn chỉ bật sau khi bạn tự xác nhận đủ 18 tuổi trong Cài đặt hoặc Living Diorama, và luôn khóa cứng khi nhân vật hoặc NPC dưới 18.</p>
 
-        <label className={`${btn} mt-5 cursor-pointer border border-dashed border-[var(--border)] bg-[var(--surface)] text-sm`}>
-          <Camera size={16} /> {avatar ? "Đã có ảnh chân dung — chọn ảnh khác" : "Tải ảnh chân dung của riêng bạn (tùy chọn)"}
-          <input type="file" accept="image/*" className="hidden" aria-label="Tải ảnh chân dung"
-            onChange={async e => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setAvatar(await fileToAvatar(f)); }} />
-        </label>
-        {avatar && <img src={avatar} alt="Chân dung nhân vật" className="mt-3 h-20 w-20 rounded-2xl object-cover" />}
         <label className="mt-4 block font-bold">Thử thách cuộc đời
           <select value={challenge ?? ""} className="mt-2 min-h-12 w-full rounded-xl bg-[var(--surface)] px-3"
             onChange={e => setChallenge(challengeIds.find(id => id === e.target.value))}>
@@ -306,12 +335,21 @@ export function CreateScreen({ onBack, onStart }: { onBack: () => void; onStart:
           </select>
         </label>
         {challenge && <p className="pt-2 text-sm text-[var(--dim)]">{challenges[challenge][1]}</p>}
-        {err && <p role="alert" className="mt-3 text-sm font-semibold text-[var(--coral)]">{err}</p>}
+        </>}
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg)]/92 px-5 pb-safe pt-3 backdrop-blur">
-        <button type="button" onClick={start} className={`${btn} mx-auto min-h-14 max-w-xl bg-[var(--accent)] text-lg text-[var(--on-accent)]`}>
-          <Sparkles size={19} /> {mode === "birth" ? "Chào đời 01/01/2026" : `Bắt đầu ở tuổi ${realAge}`}
-        </button>
+     </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg)] px-5 pb-safe pt-3">
+        {err && <p role="alert" className="mx-auto max-w-xl pb-2 text-sm font-semibold text-[var(--coral)]">{err}</p>}
+        <div className="mx-auto flex max-w-xl gap-2 pb-3">
+          {step < STEPS.length - 1 && (
+            <button type="button" onClick={() => goStep(step + 1)} className={`${btn} min-h-14 border border-[var(--border)]`}>
+              {STEPS[step + 1]} <ArrowRight size={18} aria-hidden />
+            </button>
+          )}
+          <button type="button" onClick={start} className={`${btn} min-h-14 bg-[var(--accent)] text-[var(--on-accent)]`}>
+            <Sparkles size={19} aria-hidden /> {mode === "birth" ? "Chào đời" : `Bắt đầu ở tuổi ${realAge}`}
+          </button>
+        </div>
       </div>
     </main>
   );

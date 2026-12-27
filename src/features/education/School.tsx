@@ -88,7 +88,7 @@ export function School({ game, update, target, setTarget, train }: Props) {
             {block && <p className="mt-2 text-sm font-semibold text-[var(--dim)]">{block}</p>}
             {p === current && !block && remaining < duration && <p className="mt-2 text-sm text-[var(--accent)]">Năm nay còn {remaining} ngày, cần {duration} ngày để học trọn kỳ.</p>}
             {p === current && !block && <button type="button" disabled={remaining < duration}
-              className="mt-3 min-h-12 w-full rounded-xl bg-[var(--teal)] px-3 text-sm font-black text-black disabled:opacity-45"
+              className="mt-3 min-h-12 w-full rounded-xl bg-[var(--teal)] px-3 text-sm font-black text-[var(--on-teal)] disabled:opacity-45"
               onClick={() => update(g => enroll(g, p), { act: "school-enroll" })}>
               {terms && !progress ? "Thi đầu vào và học kỳ 1" : terms ? `Học kỳ ${progress + 1}` : "Đi học kỳ này"} · {duration} ngày
             </button>}

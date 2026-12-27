@@ -12,7 +12,7 @@
 - Meet persistent NPCs with careers, assets, families, memories and boundaries.
 - Build a life through choices with trade-offs, not perfect answers.
 - Use beautiful painted semi-realistic 2D characters and backgrounds.
-- Keep 3D disabled until its technology direction is finalized.
+- Play in 2D by default. A trial 3D character and apartment are optional.
 - Support community asset packs through documented import/export formats.
 
 ## Repository status

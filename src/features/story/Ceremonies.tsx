@@ -185,7 +185,7 @@ export function Ceremonies({ game, update }: { game: Game; update: UpdateFn }) {
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {SCALES.map(s => (
                   <button key={s.id} type="button" aria-pressed={scale.id === s.id} onClick={() => setScale(s)}
-                    className={`min-h-12 rounded-2xl px-2 text-xs font-black ${scale.id === s.id ? "bg-white text-black" : "bg-white/8"}`}>{s.label}</button>
+                    className={`min-h-12 rounded-2xl px-2 text-xs font-black ${scale.id === s.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{s.label}</button>
                 ))}
               </div>
               {blockedWhy(kind.id) && <p className="mt-3 rounded-2xl bg-[var(--coral)]/12 px-3.5 py-2.5 text-sm font-bold">{blockedWhy(kind.id)}</p>}

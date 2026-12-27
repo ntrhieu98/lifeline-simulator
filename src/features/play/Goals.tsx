@@ -75,7 +75,7 @@ export function LifeGoals({ game, update, goTab }: { game: Game; update: UpdateF
                   <p className="pt-0.5 text-xs leading-relaxed text-[var(--dim)]">{x.why}</p>
                 </div>
                 {ok ? (
-                  <button type="button" className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-black"
+                  <button type="button" className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-[var(--on-teal)]"
                     onClick={() => update(g => {
                       g.goalsDone ??= [];
                       if (g.goalsDone.includes(x.id)) return "Mốc này đã nhận rồi.";
@@ -224,7 +224,7 @@ export function WeeklyQuests({ game, update, goTab }: { game: Game; update: Upda
           <ul className="mt-2 space-y-1.5">
             {picked.map(q => <li key={q.id} className="flex items-center gap-2 rounded-2xl bg-white/5 px-3 py-2 text-sm font-semibold"><Target size={14} className="shrink-0 text-[var(--teal)]" />{q.title}<span className="num ml-auto shrink-0 text-xs text-[var(--dim)]">+{q.need} {q.unit}</span></li>)}
           </ul>
-          <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--teal)] px-4 text-sm font-black text-black"
+          <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--teal)] px-4 text-sm font-black text-[var(--on-teal)]"
             onClick={() => update(g => {
               const base: Record<string, number> = {};
               for (const q of picked) base[q.metric] = metricOf(g, q.metric);
@@ -244,7 +244,7 @@ export function WeeklyQuests({ game, update, goTab }: { game: Game; update: Upda
                   <b className="min-w-0 flex-1 text-sm leading-tight">{q.title}</b>
                   {done ? <span className="flex shrink-0 items-center gap-1 text-xs font-black text-[var(--teal)]"><Check size={13} /> xong</span>
                     : ok ? (
-                      <button type="button" className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-black"
+                      <button type="button" className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-[var(--on-teal)]"
                         onClick={() => update(g => {
                           if (!g.weekQuest || g.weekQuest.week !== week || g.weekQuest.claimed.includes(q.id)) return "Nhiệm vụ này đã nhận thưởng rồi.";
                           g.weekQuest.claimed.push(q.id);
@@ -356,7 +356,7 @@ export function DayPlan({ game, update, goTab }: { game: Game; update: UpdateFn;
               g.dayPlan = { day: today, focus: id, done: keep?.done ?? [], streak: g.dayPlan?.streak ?? 0, lastFullDay: g.dayPlan?.lastFullDay ?? -1 };
               return `Trọng tâm hôm nay: ${label.replace(/^\S+ /, "")}. Ba việc nhỏ, làm thật.`;
             }, { act: "day-plan-focus", silent: true })}
-            className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${focus === id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{label}</button>
+            className={`min-h-10 rounded-full px-3.5 text-[13px] font-bold ${focus === id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{label}</button>
         ))}
       </div>
       <div className="mt-3 space-y-2">
@@ -391,7 +391,7 @@ export function DayPlan({ game, update, goTab }: { game: Game; update: UpdateFn;
                           g.dayPlan = cur;
                           log(g, m, "win"); return m;
                         }, { act: `day-plan-task-${t.id}`, hours: 1 })}
-                        className="flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-black"><Check size={14} /> Đã làm</button>
+                        className="flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--teal)] px-3.5 text-xs font-black text-[var(--on-teal)]"><Check size={14} /> Đã làm</button>
                     </span>
                   )}
               </div>

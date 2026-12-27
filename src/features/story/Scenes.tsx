@@ -77,7 +77,7 @@ export function WorkScene({ game, update }: { game: Game; update: UpdateFn }) {
       ) : (
         <div className="mt-3">
           <b>{scene[0]}</b>
-          <p className="pt-1 text-sm text-[#c6cddd]"><b className="text-[var(--teal)]">{scene[1]}:</b> {turn === 0 ? scene[2] : "Chuyện chưa xong — cách bạn xử lý vừa rồi tạo ra việc tiếp theo, và mọi người đang nhìn cách bạn chốt."}</p>
+          <p className="pt-1 text-sm text-[var(--soft)]"><b className="text-[var(--teal)]">{scene[1]}:</b> {turn === 0 ? scene[2] : "Chuyện chưa xong — cách bạn xử lý vừa rồi tạo ra việc tiếp theo, và mọi người đang nhìn cách bạn chốt."}</p>
           <div className="mt-3 grid gap-2">
             {((turn === 0 ? [
               ["Xắn tay xử lý gốc rễ, báo tiến độ rõ ràng", { smart: 5, stress: 6, social: 3 }, 9, "Bạn không hứa lèo: tìm nguyên nhân, nói rõ mốc thời gian, và giữ lời."],
@@ -140,7 +140,7 @@ export function FreeChat({ game, npc, update }: { game: Game; npc: Npc; update: 
       <b className="text-sm">Chat tự do — nói điều của bạn</b>
       <div className="flex flex-wrap gap-1.5 py-2" role="group" aria-label="Giọng điệu">
         {TONES.map(x => <button key={x} type="button" aria-pressed={tone === x} onClick={() => setTone(x)}
-          className={`min-h-9 rounded-full px-3 text-xs font-bold ${tone === x ? "bg-white text-black" : "bg-white/8"}`}>{x}</button>)}
+          className={`min-h-9 rounded-full px-3 text-xs font-bold ${tone === x ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x}</button>)}
       </div>
       {reply && <p className="mb-2 rounded-2xl bg-[var(--teal)]/12 p-3 text-sm"><b>{npc.name}:</b> “{reply}”</p>}
       <div className="flex gap-2">
@@ -171,9 +171,9 @@ export function Football({ game, update }: { game: Game; update: UpdateFn }) {
       {!f ? (<>
         <p className="pt-1 text-sm text-[var(--dim)]">Học viện từ 8 tuổi, tuyển chọn thật khắt khe: thể lực, kỹ thuật, tốc độ và kỷ luật. Phần lớn bị loại — đó là bóng đá.</p>
         <div className="flex flex-wrap gap-1.5 py-2" role="group" aria-label="Vị trí bóng đá">
-          {["Thủ môn", "Hậu vệ", "Tiền vệ", "Tiền đạo"].map(x => <button key={x} type="button" aria-pressed={pos === x} onClick={() => setPos(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${pos === x ? "bg-white text-black" : "bg-white/8"}`}>{x}</button>)}
+          {["Thủ môn", "Hậu vệ", "Tiền vệ", "Tiền đạo"].map(x => <button key={x} type="button" aria-pressed={pos === x} onClick={() => setPos(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${pos === x ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x}</button>)}
         </div>
-        <button type="button" className={`${btn} bg-[var(--teal)] text-black`} onClick={() => update(g => {
+        <button type="button" className={`${btn} bg-[var(--teal)] text-[var(--on-teal)]`} onClick={() => update(g => {
           const trial = g.stats.health * .45 + g.stats.smart * .15 + Math.random() * 38;
           if (trial < 58) { const m = `Tuyển chọn học viện: bạn bị loại ở vòng cuối (điểm ${Math.round(trial)}/58). HLV nói thật: tập thể lực và kỹ thuật cơ bản, năm sau thử lại.`; applyFx(g, { stress: 5, health: 3 }); log(g, m); return m; }
           g.football = { pos, club: `Học viện ${g.city} (hư cấu)`, pace: 52 + Math.round(Math.random() * 18), skill: 48 + Math.round(Math.random() * 18), stamina: 55, vision: 46, goals: 0, apps: 0, contract: 0, injured: 0, level: 0 };
@@ -198,7 +198,7 @@ export function Football({ game, update }: { game: Game; update: UpdateFn }) {
             const m = scored ? `GHI BÀN cho ${x.club}! Khán đài nổ tung, báo địa phương nhắc tên bạn.${bonus ? ` Thưởng ${bonus.toLocaleString("vi-VN")} USD.` : ""}` : `Trận đấu tròn vai cho ${x.club} — HLV ghi nhận kỷ luật chiến thuật.`;
             log(g, m, "good"); return `${m} ${fxText(got, countryOf(g.country), true)}`;
           }, { act: "football-match", cost: 1 })}>Ra sân trận này</button>
-          {f.level === 0 && game.age >= 16 && <button type="button" className="min-h-12 rounded-2xl bg-white px-4 text-sm font-black text-black" onClick={() => update(g => {
+          {f.level === 0 && game.age >= 16 && <button type="button" className="min-h-12 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-sm font-black text-[var(--text)]" onClick={() => update(g => {
             const x = g.football!; const r = (x.pace + x.skill + x.stamina + x.vision) / 4;
             if (r < 62) return `Đội một chưa gọi: chỉ số ${Math.round(r)}/62. Tập tiếp, đá giải trẻ và chờ cơ hội thật.`;
             x.level = 1; x.club = `CLB ${g.city} FC (hư cấu)`; x.contract = 3;

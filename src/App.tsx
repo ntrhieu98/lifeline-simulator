@@ -37,16 +37,6 @@ export function App() {
 
   return (
     <div className="min-h-dvh text-[var(--text)]">
-      {/* Co alpha cutout toàn app: cắt viền trắng mờ của sticker painted */}
-      <svg width="0" height="0" className="absolute" aria-hidden>
-        <defs>
-          <filter id="cutout-erode" x="-5%" y="-5%" width="110%" height="110%">
-            <feComponentTransfer>
-              <feFuncA type="linear" slope="1.7" intercept="-0.32" />
-            </feComponentTransfer>
-          </filter>
-        </defs>
-      </svg>
       {screen === "menu" && (
         <MainMenu
           saves={saves.data?.saves ?? []} loading={saves.isPending}
@@ -71,7 +61,7 @@ export function App() {
           onNew={() => setScreen("create")} />
       )}
       {notice && (
-        <div role="status" className="rise fixed inset-x-4 bottom-safe-offset-24 z-[60] mx-auto flex max-w-md items-start gap-2 rounded-2xl border border-[var(--border)] bg-[#232c44] py-3 pl-4 pr-2 text-sm font-medium leading-relaxed shadow-2xl lg:bottom-6">
+        <div role="status" className="rise fixed inset-x-4 bottom-safe-offset-24 z-[60] mx-auto flex max-w-md items-start gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] py-3 pl-4 pr-2 text-sm font-medium leading-relaxed shadow-2xl lg:bottom-6">
           <p className="min-w-0 flex-1">{notice}</p>
           <button type="button" aria-label="Đóng thông báo" onClick={() => setNotice("")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8"><X size={15} /></button>
         </div>

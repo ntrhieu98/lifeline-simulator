@@ -40,7 +40,7 @@ export function Procedures({ game, update, goTab }: { game: Game; update: Update
       <div className="mt-3 space-y-1.5">{children}</div>
     </section>
   );
-  const btn = "mt-2.5 min-h-12 w-full rounded-2xl bg-white px-4 font-black text-black disabled:opacity-35";
+  const btn = "mt-2.5 min-h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 font-black text-[var(--text)] disabled:opacity-35";
   const driveFee = costOf(game, 220), passFee = costOf(game, 90);
 
   return (
@@ -153,7 +153,7 @@ export function Procedures({ game, update, goTab }: { game: Game; update: Update
           <div className="flex gap-1.5 pt-1">
             {["trung thực", "nhấn mạnh điểm mạnh", "phóng đại"].map(m => (
               <button key={m} type="button" aria-pressed={cvMode === m} onClick={() => setCvMode(m)}
-                className={`min-h-10 flex-1 rounded-full text-xs font-black ${cvMode === m ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{m}</button>
+                className={`min-h-10 flex-1 rounded-full text-xs font-black ${cvMode === m ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{m}</button>
             ))}
           </div>
           <p className="text-xs text-[var(--dim)]">{cvMode === "phóng đại" ? "⚠ Phóng đại bằng cấp/kinh nghiệm: phỏng vấn sẽ hỏi xoáy và kiểm chứng — bị phát hiện là mất uy tín, cooldown dài." : "CV này được dùng thật trong luồng apply/phỏng vấn ở tab Nghề nghiệp."}</p>

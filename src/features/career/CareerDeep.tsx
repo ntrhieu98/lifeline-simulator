@@ -90,7 +90,7 @@ export function Interview({ game, job, update, onClose, onHired }: {
     <Sheet onClose={onClose} label={`Ứng tuyển ${job.name}`}>
       <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.16em] text-[var(--accent)]"><FileText size={14} /> Tin tuyển dụng · {game.city}</p>
       <h3 className="mt-1 text-2xl font-black">{job.name}</h3>
-      <p className="num pt-1 text-sm text-[#c6cddd]">
+      <p className="num pt-1 text-sm text-[var(--soft)]">
         {job.place ?? "Doanh nghiệp"} · lương nền {moneyFmt(Math.round(job.base * Math.pow(c.cost, .75) * diffOf(game).salary), c)}/năm · {rivals} ứng viên cạnh tranh · cần {EDU[job.edu]}
         {job.skill ? ` · ${skillOf(job.skill)?.name}` : ""} · phúc lợi: bảo hiểm, đào tạo, thưởng KPI
       </p>
@@ -98,7 +98,7 @@ export function Interview({ game, job, update, onClose, onHired }: {
       {appsToday >= 3 && <p className="mt-3 rounded-2xl bg-[var(--coral)]/12 p-3 text-sm font-bold">Hôm nay đã nộp 3 hồ sơ — nhà tuyển dụng cũng cần thời gian, và bạn cần hồ sơ tử tế hơn là rải đơn. Mai tiếp tục.</p>}
       {step === 0 && !cooldown && appsToday < 3 && (
         <div className="mt-4">
-          <Bar label="Điểm hồ sơ" value={Math.min(100, prof)} color={prof >= bar ? "#3ec6b8" : "#f06a6a"} />
+          <Bar label="Điểm hồ sơ" value={Math.min(100, prof)} color={prof >= bar ? "var(--teal)" : "var(--coral)"} />
           <p className="num pt-1.5 text-xs text-[var(--dim)]">Hồ sơ {prof} / ngưỡng sàng lọc {bar} — từ trí tuệ, kỹ năng {job.skill ? skillOf(job.skill)?.name : ""} {job.skill ? game.skills?.[job.skill] ?? 0 : ""}, học vấn, chứng chỉ, portfolio {game.projects?.length ?? 0} dự án, danh tiếng.</p>
           {prof < bar - 14
             ? <div className="mt-3">
@@ -136,9 +136,9 @@ export function Interview({ game, job, update, onClose, onHired }: {
       {step > qs.length && (
         <div className="mt-4">
           <b>Buổi phỏng vấn kết thúc.</b>
-          <p className="pt-1 text-sm text-[#c6cddd]">Hội đồng trao đổi sau cánh cửa. Nếu có offer, bạn có thể thương lượng — điểm cao thì có thế, điểm thấp thì rủi ro.</p>
+          <p className="pt-1 text-sm text-[var(--soft)]">Hội đồng trao đổi sau cánh cửa. Nếu có offer, bạn có thể thương lượng — điểm cao thì có thế, điểm thấp thì rủi ro.</p>
           <div className="mt-4 space-y-2">
-            <button type="button" onClick={() => finish(score, false)} className={`${btn} bg-white text-black`}>Nhận kết quả / offer như đề xuất</button>
+            <button type="button" onClick={() => finish(score, false)} className={`${btn} border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Nhận kết quả / offer như đề xuất</button>
             <button type="button" onClick={() => finish(score - 4, true)} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>Thương lượng lương & level cao hơn (rủi ro)</button>
           </div>
         </div>
@@ -190,11 +190,11 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
       <section className={card}>
         <h3 className="flex items-center gap-2 font-black"><Target size={18} className="text-[var(--accent)]" /> KPI & đánh giá</h3>
         <div className="mt-2 space-y-1.5">
-          <Bar label="KPI kỳ này" value={Math.min(100, kpi)} color={kpi >= 80 ? "#3ec6b8" : kpi >= 50 ? "#e8a33d" : "#f06a6a"} />
-          <Bar label="Hiệu suất" value={game.career?.perf ?? 0} color="#7aa2f7" />
+          <Bar label="KPI kỳ này" value={Math.min(100, kpi)} color={kpi >= 80 ? "var(--teal)" : kpi >= 50 ? "var(--accent)" : "var(--coral)"} />
+          <Bar label="Hiệu suất" value={game.career?.perf ?? 0} color="var(--sky)" />
         </div>
         <p className="num pt-1.5 text-xs text-[var(--dim)]">Nhiệm vụ và dự án cộng KPI. Đánh giá kỳ là lộ trình thăng chức thứ hai: tổng (KPI×0,6 + hiệu suất×0,4) ≥76, XP ≥60% mức cần, kỹ năng đạt ngưỡng bậc trên và không thua xa đối thủ cùng cấp thì lên cấp; 52–75 đạt + thưởng, &lt;52 cảnh báo/PIP.{game.career?.pip && <b className="text-[var(--coral)]"> Đang trong PIP — kỳ sau không đạt là mất việc.</b>}</p>
-        <button type="button" disabled={kpi < 20} className={`${btn} mt-3 bg-white text-black disabled:opacity-40`}
+        <button type="button" disabled={kpi < 20} className={`${btn} mt-3 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)] disabled:opacity-40`}
           onClick={() => update(g => {
             if (!g.career) return;
             const review = promotionStatus(g);
@@ -253,7 +253,7 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
           ))}
         </div>
         {!!(game.projects ?? []).length && (
-          <p className="pt-2 text-sm text-[#c6cddd]"><b>{job.id === "actor" ? "Filmography" : "Portfolio"}:</b> {game.projects!.map(p => `${p.name} (${p.year}, ${p.result} ${p.score})`).join(" · ")}</p>
+          <p className="pt-2 text-sm text-[var(--soft)]"><b>{job.id === "actor" ? "Filmography" : "Portfolio"}:</b> {game.projects!.map(p => `${p.name} (${p.year}, ${p.result} ${p.score})`).join(" · ")}</p>
         )}
       </section>
 
@@ -282,10 +282,10 @@ export function CompanyAndProjects({ game, job, update }: { game: Game; job: Car
       {person && (
         <Sheet onClose={() => setSel(null)} label={`Hồ sơ ${person.name}`}>
           <b className="text-xl font-black">{person.name}, {person.age}</b>
-          <p className="pt-1 text-sm text-[#c6cddd]">{person.role} · {LEVELS[person.level]} · phòng {person.dept} · {person.personality}.</p>
+          <p className="pt-1 text-sm text-[var(--soft)]">{person.role} · {LEVELS[person.level]} · phòng {person.dept} · {person.personality}.</p>
           <div className="mt-3 space-y-1.5">
-            <Bar label="Hiệu suất" value={person.perf} color="#7aa2f7" />
-            <Bar label="Quan hệ" value={person.rel} color="#3ec6b8" />
+            <Bar label="Hiệu suất" value={person.perf} color="var(--sky)" />
+            <Bar label="Quan hệ" value={person.rel} color="var(--teal)" />
           </div>
           <div className="mt-4 space-y-2">
             {([["Xin mentor / học hỏi", `“Được. Nhưng tôi khó tính — bài tập đầu tiên đây.”`, { smart: 6 }, 10, 8],

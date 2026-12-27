@@ -4,6 +4,7 @@ import type { PlaceRef } from "@/data/geo/cities";
 import type { Memory, Tier } from "@/data/storylets";
 import type { FamilyTree } from "@/game/family/types";
 import type { Appearance } from "./appearance";
+import type { Item as ApartmentItem } from "@/game/apartment/furniture";
 
 export type Habit = "exercise" | "language" | "family" | "relax";
 
@@ -92,7 +93,16 @@ export interface Game {
   familyTree?: FamilyTree; birthInfo?: { weightKg: number; lengthCm: number; date: string };
   /** Vật phẩm/nhà ở chi tiết (Detail.tsx). */
   inventory?: { id: string; catalogId: string; name: string; kind: string; year: number; price: number; color: string; condition: number; km?: number; battery?: number; plate?: string; upgrades: string[]; debt?: number }[];
-  home?: { id: string; style: string; condition: number; boughtYear: number; rented: boolean; decor: string[] };
+  apartmentRevision?: number;
+  home?: {
+    id: string;
+    style: string;
+    condition: number;
+    boughtYear: number;
+    rented: boolean;
+    decor: string[];
+    furnishings?: ApartmentItem[];
+  };
   /** Đồng hồ realtime từ 01/01/2026 + hoạt động đời thực (Activities.tsx). */
   clock?: { day: number; hour: number; min?: number; sec?: number };
   portfolio?: Record<string, { shares: number; avg: number }>;

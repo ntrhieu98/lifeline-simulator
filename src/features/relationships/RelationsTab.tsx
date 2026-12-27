@@ -169,7 +169,7 @@ export function RelationsTab({ game, update, setNotice, openNpc, goTab, doDating
           <div className="mb-3 flex items-start" aria-label="Tiến trình quan hệ">
             {["Làm quen", "Bạn bè", "Tìm hiểu", "Hẹn hò", "Chính thức", "Sống chung", "Kết hôn"].map((l, i) => (
               <div key={l} className="flex flex-1 flex-col items-center">
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-black ${i <= (mainRel(game)?.stage ?? 0) + 1 ? "bg-[var(--coral)] text-black" : "bg-white/10 text-[var(--dim)]"}`}>{i + 1}</span>
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-black ${i <= (mainRel(game)?.stage ?? 0) + 1 ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-white/10 text-[var(--dim)]"}`}>{i + 1}</span>
                 <span className="pt-1 text-center text-[9px] font-bold leading-tight text-[var(--dim)]">{l}</span>
               </div>
             ))}
@@ -187,8 +187,8 @@ export function RelationsTab({ game, update, setNotice, openNpc, goTab, doDating
       {false && (
         <section className={card}>
           <b className="flex items-center gap-2"><Users size={18} className="text-[var(--teal)]" /> {game.familySituation ?? "Gia đình"}</b>
-          <p className="pt-1.5 text-sm text-[#c6cddd]">{game.family}{game.guardian ? ` Người giám hộ: ${game.guardian}.` : ""}</p>
-          <button type="button" onClick={() => goTab("giapha")} className={`${btn} mt-3 bg-white text-black`}>Mở cây gia phả & tương tác họ hàng</button>
+          <p className="pt-1.5 text-sm text-[var(--soft)]">{game.family}{game.guardian ? ` Người giám hộ: ${game.guardian}.` : ""}</p>
+          <button type="button" onClick={() => goTab("giapha")} className={`${btn} mt-3 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Mở cây gia phả & tương tác họ hàng</button>
         </section>
       )}
 

@@ -32,7 +32,7 @@ export function JobTaskSheet({ task, j, setTask, game, c, doTask }: {
       <p className="num pt-3 text-xs font-bold text-[var(--dim)]">Thành công +{task.xp} XP{task.money ? ` + thưởng ~${moneyFmt(costOf(game, task.money), c)}` : ""} · {fxText(task.fx, c)} · trượt vẫn có XP kinh nghiệm · burnout {game.burnout ?? 20}/100</p>
       <div className="mt-4 space-y-2">
         <button type="button" onClick={() => doTask(task, "het-suc")} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>Dốc hết sức (dễ đậu hơn, +burnout)</button>
-        <button type="button" onClick={() => doTask(task, "can-bang")} className={`${btn} bg-white text-black`}>Làm cân bằng, giữ sức</button>
+        <button type="button" onClick={() => doTask(task, "can-bang")} className={`${btn} border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Làm cân bằng, giữ sức</button>
         <button type="button" onClick={() => doTask(task, "tu-choi")} className={`${btn} bg-white/8 text-sm`}>Từ chối để nghỉ · vẫn dùng {ACTIONS["job-task"]?.days} ngày</button>
       </div>
     </Sheet>

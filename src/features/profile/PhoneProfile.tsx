@@ -1,3 +1,4 @@
+import {latitudeOf} from "@/game/weather";
 // Profile (hồ sơ nhân vật) tách khỏi Điện thoại (khung máy thật, màn hình
 // chính có app: tin nhắn, mạng xã hội, dating, ngân hàng, lịch, bản đồ,
 // việc làm, shopping, creator, ảnh, danh bạ).
@@ -65,7 +66,7 @@ export function Profile({ game, goTab }: { game: Game; goTab: (t: string) => voi
 
       <section className={`${card} mt-4 border-[var(--accent)]/45`}>
         <b>Độ khó: {DIFFICULTIES[game.difficulty ?? "thuong"].label}</b>
-        <p className="text-sm text-[#c6cddd]">{DIFFICULTIES[game.difficulty ?? "thuong"].desc}</p>
+        <p className="text-sm text-[var(--soft)]">{DIFFICULTIES[game.difficulty ?? "thuong"].desc}</p>
         <div className="num mt-2 grid grid-cols-2 gap-1.5 text-xs font-semibold sm:grid-cols-4">
           {[["Chi phí sống", `×${D.living}`], ["Lương", `×${D.salary}`], ["Thuế", `${Math.round(D.tax * 100)}%`], ["Giá cả", `×${D.price}`],
             ["Sa thải", `×${D.layoff}`], ["Bệnh tật", `×${D.disease}`], ["Quan hệ nguội", `×${D.relDecay}`]].map(([k, v]) => (
@@ -75,7 +76,7 @@ export function Profile({ game, goTab }: { game: Game; goTab: (t: string) => voi
 
       <section className={`${card} mt-3`}>
         <div className="space-y-2.5">
-          {([["happy", "Hạnh phúc", "#e8a33d"], ["health", "Sức khỏe", "#3ec6b8"], ["smart", "Trí tuệ", "#7aa2f7"], ["looks", "Ngoại hình", "#f08ac0"], ["stress", "Stress", "#f06a6a"], ["fame", "Danh tiếng", "#c9a6f2"], ["social", "Quan hệ", "#8ad48a"]] as const)
+          {([["happy", "Hạnh phúc", "var(--accent)"], ["health", "Sức khỏe", "var(--teal)"], ["smart", "Trí tuệ", "var(--sky)"], ["looks", "Ngoại hình", "var(--rose)"], ["stress", "Stress", "var(--coral)"], ["fame", "Danh tiếng", "var(--plum)"], ["social", "Quan hệ", "#8ad48a"]] as const)
             .map(([k, l, col]) => <Bar key={k} label={l} value={game.stats[k]} color={col} />)}
         </div>
       </section>
@@ -93,7 +94,7 @@ export function Profile({ game, goTab }: { game: Game; goTab: (t: string) => voi
         <h3 className="font-black">Kỹ năng & chứng chỉ</h3>
         {Object.keys(game.skills ?? {}).length
           ? <div className="mt-2 space-y-1.5">{Object.entries(game.skills ?? {}).sort((a, b) => b[1] - a[1]).map(([id, v]) => (
-              <Bar key={id} label={skillOf(id)?.name ?? id} value={v} color="#3ec6b8" />))}
+              <Bar key={id} label={skillOf(id)?.name ?? id} value={v} color="var(--teal)" />))}
               <p className="text-xs text-[var(--dim)]">{Object.entries(game.skills ?? {}).map(([id, v]) => `${skillOf(id)?.name}: ${skillLevel(v)}`).join(" · ")}</p></div>
           : <p className="pt-1 text-sm text-[var(--dim)]">Chưa học kỹ năng nào — thanh nhạc, võ, ngoại ngữ, lập trình đều chờ.</p>}
         {!!(game.certs ?? []).length && <p className="pt-2 text-sm">🎓 {(game.certs ?? []).map(id => certOf(id)?.name ?? id).join(" · ")}</p>}
@@ -150,11 +151,11 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
 
   return (
     <div className="fixed inset-0 z-[55] flex items-center justify-center bg-black/75 p-3 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Điện thoại của bạn">
-      <div className="rise relative flex h-[min(780px,94dvh)] w-[min(392px,100%)] flex-col overflow-hidden rounded-[44px] border-[6px] border-[#22262e] bg-[#0b0e16] shadow-2xl">
+      <div className="keep-dark rise relative flex h-[min(780px,94dvh)] w-[min(392px,100%)] flex-col overflow-hidden rounded-[44px] border-[6px] border-[#22262e] bg-[var(--bg)] shadow-2xl">
         <div className="pointer-events-none absolute left-1/2 top-2 z-20 h-6 w-28 -translate-x-1/2 rounded-full bg-black" />
         <div className="num flex items-center justify-between px-6 pb-1 pt-2.5 text-xs font-black text-white">
           <span>{String(clock.hour).padStart(2, "0")}:{String(clock.min ?? 0).padStart(2, "0")}</span>
-          <span className="text-white/70">{game.city} · 5G ▂▄▆ 🔋</span>
+          <span className="text-white/70">5G ▂▄▆ 🔋</span>
         </div>
         {game.age < 10 ? (
           <div className="grid flex-1 place-items-center p-8 text-center">
@@ -165,11 +166,11 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
             </div>
           </div>
         ) : locked ? (
-          <div className="flex flex-1 flex-col px-5 pb-6" style={{ background: "linear-gradient(170deg,#14224a,#4a2456 55%,#b04a3b 130%)" }}>
+          <div className="flex flex-1 flex-col px-5 pb-6" style={{ background: "linear-gradient(170deg,#1b2a2e,#3a5352 55%,#b4743f 130%)" }}>
             <div className="pt-10 text-center text-white">
               <p className="text-sm font-semibold text-white/85">{game.city} · năm {game.year}</p>
               <p className="num text-6xl font-black">{String(clock.hour).padStart(2, "0")}:{String(clock.min ?? 0).padStart(2, "0")}</p>
-              <p className="text-xs text-white/75">{(() => { const d = new Date(Date.UTC(game.year, 0, 1) + clock.day * 86400000); const w = weatherOf(game.seed ?? 1, game.city, clock.day, d.getUTCMonth(), clock.hour, game.place?.lat ?? 16); return `${w.label} ${w.temp}°`; })()} · {game.age} tuổi · {moneyFmt(game.money, c)}</p>
+              <p className="text-xs text-white/75">{(() => { const d = new Date(Date.UTC(game.year, 0, 1) + clock.day * 86400000); const w = weatherOf(game.seed ?? 1, game.city, clock.day, d.getUTCMonth(), clock.hour, latitudeOf(game)); return `${w.label} ${w.temp}°`; })()} · {game.age} tuổi · {moneyFmt(game.money, c)}</p>
             </div>
             <div className="mt-6 space-y-2">
               {(game.social?.chats ?? []).slice(0, 3).map((n, i) => (
@@ -195,7 +196,7 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
             <p className="pt-2 text-center text-[11px] text-white/70">Giờ yên lặng 23:00–7:00 · badge {unread} chưa đọc</p>
           </div>
         ) : !app ? (
-          <div className="flex-1 overflow-y-auto px-5 pb-4" style={{ background: "linear-gradient(170deg,#1c2a52,#5a2e5e 55%,#c65d3b 130%)" }}>
+          <div className="flex-1 overflow-y-auto px-5 pb-4" style={{ background: "linear-gradient(170deg,#223337,#456361 55%,#c08048 130%)" }}>
             <div className="pb-4 pt-6 text-white">
               <p className="num text-4xl font-black">{String(clock.hour).padStart(2, "0")}:{String(clock.min ?? 0).padStart(2, "0")}</p>
               <p className="text-sm text-white/85">{game.year} · {game.city} · {game.age} tuổi · {moneyFmt(game.money, c)}</p>
@@ -277,17 +278,17 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
                   <Heart size={44} className="mx-auto text-[var(--coral)]" />
                   <b className="mt-2 block">{game.age >= 18 ? "Người quanh " + game.city : "Dating khóa dưới 18"}</b>
                   <p className="pt-1 text-sm text-[var(--dim)]">App dating, cafe, bar, bạn chung — tất cả kênh gặp gỡ nằm trong Quan hệ, với tỷ lệ người địa phương thật.</p>
-                  <button type="button" onClick={() => jump("quanhe")} className={`${btn} mt-4 bg-[var(--coral)] text-black`}>Mở Gặp gỡ mới</button>
+                  <button type="button" onClick={() => jump("quanhe")} className={`${btn} mt-4 bg-[var(--coral)] text-[var(--on-coral)]`}>Mở Gặp gỡ mới</button>
                 </div>
               )}
               {app === "ngan-hang" && (
                 <div>
-                  <div className="rounded-3xl bg-gradient-to-br from-[#0ea5e9] to-[#1e3a8a] p-5 text-white">
+                  <div className="rounded-3xl bg-gradient-to-br from-[#3f6f70] to-[#223337] p-5 text-white">
                     <p className="text-xs font-bold text-white/75">SỐ DƯ · {game.name.toUpperCase()}</p>
                     <p className="num pt-1 text-3xl font-black">{moneyFmt(game.money, c)}</p>
                     <p className="num pt-2 text-xs text-white/80">Tiết kiệm {moneyFmt(game.bank?.savings ?? 0, c)} · Nợ {moneyFmt(game.bank?.debt ?? 0, c)} · Tín dụng {game.creditScore ?? 70}/100</p>
                   </div>
-                  <button type="button" onClick={() => jump("hoatdong")} className={`${btn} mt-3 bg-white text-black`}>Ngân hàng & đầu tư chi tiết</button>
+                  <button type="button" onClick={() => jump("hoatdong")} className={`${btn} mt-3 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Ngân hàng & đầu tư chi tiết</button>
                 </div>
               )}
               {app === "lich" && (
@@ -304,12 +305,12 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
               {app === "suc-khoe" && (
                 <div>
                   <div className="space-y-2">
-                    <Bar label="Sức khỏe" value={game.stats.health} color="#3ec6b8" />
-                    <Bar label="Stress" value={game.stats.stress} color="#f06a6a" />
-                    <Bar label="Burnout" value={game.burnout ?? 20} color="#e8a33d" />
+                    <Bar label="Sức khỏe" value={game.stats.health} color="var(--teal)" />
+                    <Bar label="Stress" value={game.stats.stress} color="var(--coral)" />
+                    <Bar label="Burnout" value={game.burnout ?? 20} color="var(--accent)" />
                   </div>
-                  <p className="pt-3 text-sm text-[#c6cddd]">{game.medical?.conditions?.length ? `Đang theo dõi: ${game.medical.conditions.map(x => `${x.name} (${x.sev}/100)`).join(", ")}.` : "Không có bệnh đang theo dõi."}</p>
-                  <button type="button" onClick={() => jump("choi")} className={`${btn} mt-3 bg-[var(--teal)] text-black`}>Đến bệnh viện (Khám phá)</button>
+                  <p className="pt-3 text-sm text-[var(--soft)]">{game.medical?.conditions?.length ? `Đang theo dõi: ${game.medical.conditions.map(x => `${x.name} (${x.sev}/100)`).join(", ")}.` : "Không có bệnh đang theo dõi."}</p>
+                  <button type="button" onClick={() => jump("choi")} className={`${btn} mt-3 bg-[var(--teal)] text-[var(--on-teal)]`}>Đến bệnh viện (Khám phá)</button>
                 </div>
               )}
               {app === "anh" && (
@@ -326,15 +327,15 @@ export function Phone({ game, update, onClose, goTab, openNpc }: {
               {app === "creator" && (
                 <div>
                   <b className="flex items-center gap-2"><Sparkles size={18} className="text-[var(--accent)]" /> Creator</b>
-                  <p className="pt-1.5 text-sm text-[#c6cddd]">Livestream, affiliate, nền tảng creator{game.age >= 18 ? " và pack 18+ opt-in trong Living Diorama" : " (18+ khóa dưới 18)"}. Thu nhập biến động theo thuật toán, phí nền tảng và hoàn hàng.</p>
-                  <button type="button" onClick={() => jump("nghe")} className={`${btn} mt-3 bg-white text-black`}>Nghề creator / livestream</button>
+                  <p className="pt-1.5 text-sm text-[var(--soft)]">Livestream, affiliate, nền tảng creator{game.age >= 18 ? " và pack 18+ opt-in trong Living Diorama" : " (18+ khóa dưới 18)"}. Thu nhập biến động theo thuật toán, phí nền tảng và hoàn hàng.</p>
+                  <button type="button" onClick={() => jump("nghe")} className={`${btn} mt-3 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Nghề creator / livestream</button>
                   <button type="button" onClick={() => jump("choi")} className={`${btn} mt-2 bg-white/9 text-sm`}>Living Diorama & nền tảng</button>
                 </div>
               )}
               {[["ban-do", "bando", "Bản đồ thế giới, visa và vé"], ["viec-lam", "nghe", "Việc làm, chứng chỉ, nhiệm vụ"], ["shopping", "shopping", "Shopping đầy đủ"], ["dau-tu", "hoatdong", "Cổ phiếu, ngân hàng, thể thao"], ["cai-dat", "them", "Cài đặt, 18+, lưu trữ, avatar 2D"], ["video","quanhe","Video ngắn, livestream, làm quen creator"], ["hoc-tap","kynang","Kỹ năng, chứng chỉ, khóa học"], ["tin-tuc","lichsu","Tin đời bạn, lịch sử và chương đời"], ["email","nghe","Email tuyển dụng, phỏng vấn, công ty"], ["ghi-chu","lichsu","Nhật ký và ghi chú dòng đời"], ["giai-tri","hoatdong","Thể thao, mini-game, giải trí"], ["tai-san","taisan","Nhà, xe, inventory, tài sản"], ["giay-to","thutuc","Bằng lái, passport, ngân hàng, bảo hiểm, CV"], ["du-lich","bando","Du lịch, visa, vé máy bay/tàu"], ["dieu-khien","them","Trung tâm điều khiển: tốc độ đồng hồ, tự pause, giờ yên lặng"]].map(([id, t, d]) => app === id && (
                 <div key={id} className="text-center">
-                  <p className="pt-6 text-sm text-[#c6cddd]">{d}</p>
-                  <button type="button" onClick={() => jump(t!)} className={`${btn} mt-4 bg-white text-black`}>Mở {d}</button>
+                  <p className="pt-6 text-sm text-[var(--soft)]">{d}</p>
+                  <button type="button" onClick={() => jump(t!)} className={`${btn} mt-4 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Mở {d}</button>
                 </div>
               ))}
             </div>

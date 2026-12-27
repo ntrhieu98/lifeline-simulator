@@ -54,7 +54,7 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
         <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 py-2.5">
           {items.map(i => (
             <button key={i.id} type="button" aria-pressed={sel.id === i.id} onClick={() => setSel(i)}
-              className={`min-h-11 shrink-0 rounded-full px-3.5 text-xs font-bold ${sel.id === i.id ? "bg-white text-black" : "bg-white/8"}`}>{i.name}</button>
+              className={`min-h-11 shrink-0 rounded-full px-3.5 text-xs font-bold ${sel.id === i.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{i.name}</button>
           ))}
         </div>
         <h3 className="text-2xl font-black">{sel.name}</h3>
@@ -65,7 +65,7 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
         <div className="mt-3 flex flex-wrap gap-1.5">
           {items.filter(i => i.id !== sel.id).map(i => (
             <button key={i.id} type="button" onClick={() => setCompare(compare?.id === i.id ? null : i)} aria-pressed={compare?.id === i.id}
-              className={`min-h-9 rounded-full px-3 text-[11px] font-bold ${compare?.id === i.id ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>So với {i.name.split(" (")[0]}</button>
+              className={`min-h-9 rounded-full px-3 text-[11px] font-bold ${compare?.id === i.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>So với {i.name.split(" (")[0]}</button>
           ))}
         </div>
         {compare && (
@@ -81,7 +81,7 @@ export function ShopSheet({ game, update, setNotice, kinds, title, onClose }: {
           <button type="button" disabled={game.age < 16} onClick={() => buy(false)}
             className="min-h-13 rounded-2xl bg-[var(--accent)] px-3 font-bold text-[var(--on-accent)] disabled:opacity-40">Mua đứt</button>
           <button type="button" disabled={game.age < 18} onClick={() => buy(true)}
-            className="min-h-13 rounded-2xl bg-white px-3 font-bold text-black disabled:opacity-40">Trả góp 36 tháng</button>
+            className="min-h-13 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-3 font-bold text-[var(--text)] disabled:opacity-40">Trả góp 36 tháng</button>
         </div>
         {!!owned.length && (
           <div className="mt-5">

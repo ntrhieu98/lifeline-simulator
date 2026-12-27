@@ -18,7 +18,7 @@
 //    16 silhouette trang phục × 18 bảng màu × 6 họa tiết × phụ kiện/túi/
 //    giày × 5 biểu cảm × 7 giai đoạn tuổi — tổ hợp theo hash seed nên hai
 //    nhân vật khác seed gần như không bao giờ trùng y xì.
-import { PAINTED, paintedAvatar } from "@/art/avatarLib";
+import { pickedAvatar } from "@/art/avatarLib";
 import { soloOutfitImg } from "@/art/outfitArt";
 import { PHOTOS } from "@/art/photos";
 import { STICKER_CHARS } from "@/art/stickerChars";
@@ -32,7 +32,7 @@ export function Avatar2D({ appearance: a, age, female, seed = 1, height = 420, m
 }) {
   const cutout = (src: string, alt: string) => bare ? (
     <img src={src} alt={alt} draggable={false} loading="lazy" className="block select-none"
-      style={{ height, maxWidth: "100%", objectFit: "contain", objectPosition: "bottom", filter: "url(#cutout-erode) drop-shadow(0 14px 22px rgba(0,0,0,.45))" }} />
+      style={{ height, maxWidth: "100%", objectFit: "contain", objectPosition: "bottom", filter: "drop-shadow(0 14px 22px rgba(0,0,0,.45))" }} />
   ) : null;
   seed = a.gene ?? seed; // gene khóa trong nhân vật thắng mọi seed màn hình tự tính — 0 lệch mặt giữa các màn
   // Preset chuẩn: hình thật cùng gene 0 → 102 tuổi
@@ -40,7 +40,7 @@ export function Avatar2D({ appearance: a, age, female, seed = 1, height = 420, m
     const b = cutout(presetAgeImage(age), `Nhân vật nam châu Á áo da, ${age} tuổi`);
     if (b) return b;
     return (
-      <Stage seed={seed + 2026} height={height} fill={fill}><img src={presetAgeImage(age)} alt={`Nhân vật nam châu Á áo da, ${age} tuổi`} draggable={false}
+      <Stage height={height} fill={fill}><img src={presetAgeImage(age)} alt={`Nhân vật nam châu Á áo da, ${age} tuổi`} draggable={false}
         style={{ height: "108%", objectFit: "contain", objectPosition: "bottom", filter: "drop-shadow(0 10px 18px rgba(0,0,0,.4))" }} className="block select-none" /></Stage>
     );
   }
@@ -56,14 +56,13 @@ export function Avatar2D({ appearance: a, age, female, seed = 1, height = 420, m
       <div className="pointer-events-none absolute inset-0" aria-hidden style={{ background: "linear-gradient(180deg, transparent 62%, rgba(8,6,16,.38)), radial-gradient(90% 55% at 50% 0%, rgba(255,217,160,.14), transparent 60%)" }} />
     </div>
   );
-  const chosen = a.identity !== undefined ? PAINTED[a.identity] : undefined;
-  const painted = (age < 3 ? presetAgeImage(age) : undefined) ?? (a.sticker && age >= 18 ? STICKER_CHARS[a.sticker.outfit] : undefined) ?? a.customImage ?? (chosen && chosen[0] === (female ? 1 : 0) && (chosen[1] >= 16 ? age >= 18 && age < 55 : age >= chosen[1] - 2 && age <= chosen[2] + 3) ? chosen[4]
-    : paintedAvatar(female, age, a.identity !== undefined ? a.identity * 7919 + 104729 : seed, a.preset));
+  const painted = (age < 3 ? presetAgeImage(age) : undefined) ?? (a.sticker && age >= 18 ? STICKER_CHARS[a.sticker.outfit] : undefined) ?? a.customImage
+    ?? pickedAvatar(a.identity, female, age, seed, a.preset);
   if (painted) {
     const b = a.customImage ? null : cutout(painted, `Nhân vật ${female ? "nữ" : "nam"}, ${age} tuổi`);
     if (b) return b;
     return (
-    <Stage seed={seed} height={height} bgIx={a.sticker?.bg} fill={fill}><img src={painted} alt={`Nhân vật ${female ? "nữ" : "nam"}, ${age} tuổi`} draggable={false} loading="lazy"
+    <Stage height={height} bgIx={a.sticker?.bg} fill={fill}><img src={painted} alt={`Nhân vật ${female ? "nữ" : "nam"}, ${age} tuổi`} draggable={false} loading="lazy"
       style={{ height: "108%", objectFit: "contain", objectPosition: "bottom", filter: "drop-shadow(0 10px 18px rgba(0,0,0,.4))" }} className="block select-none" /></Stage>
     );
   }

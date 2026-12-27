@@ -46,7 +46,7 @@ export function MusicControl({ compact }: { compact?: boolean }) {
             {(Object.keys(MUSIC) as MusicScene[]).map(s => (
               <button key={s} type="button" aria-pressed={scene === s}
                 onClick={() => { music.unlock(); if (music.muted) music.toggle(); music.hold(s, 5 * 60_000); }}
-                className={`min-h-9 rounded-xl px-2.5 text-left text-xs font-bold ${scene === s ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/6"}`}>
+                className={`min-h-9 rounded-xl px-2.5 text-left text-xs font-bold ${scene === s ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/6"}`}>
                 {MUSIC[s].title}
               </button>
             ))}

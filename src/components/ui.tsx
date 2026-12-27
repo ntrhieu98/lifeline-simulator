@@ -42,7 +42,7 @@ export function Sheet({ children, onClose, label }: { children: ReactNode; onClo
       onClose();
     }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label={label}>
       <div className="rise max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] p-5 pb-safe sm:max-w-xl sm:rounded-3xl">
-        <button ref={close} type="button" aria-label="Đóng" onClick={onClose} className="float-right grid h-11 w-11 place-items-center rounded-full bg-white/8"><X size={17} /></button>
+        <button ref={close} type="button" aria-label="Đóng" onClick={onClose} className="float-right relative z-10 grid h-11 w-11 place-items-center rounded-full bg-[var(--surface2)]"><X size={17} /></button>
         {children}
       </div>
     </div>
@@ -61,7 +61,7 @@ export function Chips({ items, value, onChange, label }: { items: string[]; valu
     <div className="flex flex-wrap gap-1.5 py-2" role="group" aria-label={label}>
       {items.map(i => (
         <button key={i} type="button" onClick={() => onChange(i)} aria-pressed={value === i}
-          className={`min-h-10 rounded-full px-3.5 text-[13px] font-semibold ${value === i ? "bg-white text-black" : "bg-white/8"}`}>{i}</button>
+          className={`min-h-10 rounded-full px-3.5 text-[13px] font-semibold ${value === i ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{i}</button>
       ))}
     </div>
   );

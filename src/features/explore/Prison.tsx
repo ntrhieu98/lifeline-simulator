@@ -8,7 +8,7 @@ import { NpcLine } from "./NpcLine";
 export function Prison({ game, update }: { game: Game; update: UpdateFn }) {
   const cr = game.crime;
   if (!cr || cr.prisonYears <= 0) return (
-    <div className="text-sm text-[#c6cddd]">
+    <div className="text-sm text-[var(--soft)]">
       <p>Bạn đang tự do{(cr?.record ?? 0) > 0 ? ` — án tích ${cr!.record} lần vẫn ảnh hưởng việc nhà nước/ngân hàng và visa, nhẹ dần theo những năm sạch` : ""}{(cr?.probation ?? 0) > 0 ? `, còn ${cr!.probation} năm quản chế/tái hòa nhập` : ""}.</p>
       <p className="pt-2 text-[var(--dim)]">Nếu một ngày phải vào đây: lao động, học nghề, trị liệu, bồi thường — điểm cải tạo đổi được thời gian, trong trần luật định.</p>
     </div>
@@ -20,7 +20,7 @@ export function Prison({ game, update }: { game: Game; update: UpdateFn }) {
       <div className="rounded-3xl border border-[var(--coral)]/40 bg-[var(--surface2)] p-4">
         <b>Đang thụ án: còn {remaining} năm</b>
         <p className="text-xs text-[var(--dim)]">Án {cr.sentence ?? cr.prisonYears} năm · đã thụ {cr.served} · đã giảm {cr.reduced ?? 0}/{cap} năm (trần giảm án) · {cr.offenses.join(", ")}</p>
-        <div className="pt-2"><Bar label="Điểm cải tạo" value={cr.good} color="#3ec6b8" /></div>
+        <div className="pt-2"><Bar label="Điểm cải tạo" value={cr.good} color="var(--teal)" /></div>
         <p className="pt-1 text-xs text-[var(--dim)]">Đủ 60 điểm được xét giảm 1 năm. Vi phạm kỷ luật sẽ mất điểm. Mỗi năm tăng tuổi là một năm thụ án.</p>
       </div>
       <NpcLine who="Quản giáo" line="“Người ta không đánh giá cậu bằng ngày vào đây. Bằng ngày cậu bước ra.”" />
@@ -36,7 +36,7 @@ export function Prison({ game, update }: { game: Game; update: UpdateFn }) {
           </button>
         ))}
       </div>
-      <button type="button" disabled={cr.good < 60 || (cr.reduced ?? 0) >= cap} className={`${btn} mt-3 bg-[var(--teal)] text-black disabled:opacity-40`}
+      <button type="button" disabled={cr.good < 60 || (cr.reduced ?? 0) >= cap} className={`${btn} mt-3 bg-[var(--teal)] text-[var(--on-teal)] disabled:opacity-40`}
         onClick={() => update(g => {
           g.crime!.prisonYears = Math.max(g.crime!.served, g.crime!.prisonYears - 1);
           g.crime!.reduced = (g.crime!.reduced ?? 0) + 1; g.crime!.good = clamp(g.crime!.good - 60);

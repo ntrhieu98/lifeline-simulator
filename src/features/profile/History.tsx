@@ -30,18 +30,18 @@ function Chart({ game }: { game: Game }) {
     `${P + (i / (vals.length - 1)) * (W - P * 2)},${H - P - ((v - min) / Math.max(1, max - min)) * (H - P * 2)}`).join(" ");
   const money = y.map(x => x.money);
   const series: [string, string, string][] = [
-    ["Tiền", "#e8a33d", line(money, Math.min(0, ...money), Math.max(1, ...money))],
-    ["Sức khỏe", "#3ec6b8", line(y.map(x => x.health), 0, 100)],
-    ["Hạnh phúc", "#f08ac0", line(y.map(x => x.happy), 0, 100)],
-    ["Danh tiếng", "#c9a6f2", line(y.map(x => x.fame), 0, 100)],
+    ["Tiền", "var(--accent)", line(money, Math.min(0, ...money), Math.max(1, ...money))],
+    ["Sức khỏe", "var(--teal)", line(y.map(x => x.health), 0, 100)],
+    ["Hạnh phúc", "var(--rose)", line(y.map(x => x.happy), 0, 100)],
+    ["Danh tiếng", "var(--plum)", line(y.map(x => x.fame), 0, 100)],
   ];
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Biểu đồ đời người từ ${y[0]!.year} đến ${y.at(-1)!.year}`}>
         {[0, 25, 50, 75, 100].map(v => <line key={v} x1={P} x2={W - P} y1={H - P - (v / 100) * (H - P * 2)} y2={H - P - (v / 100) * (H - P * 2)} stroke="#ffffff14" />)}
         {series.map(([l, c, pts]) => <polyline key={l} points={pts} fill="none" stroke={c} strokeWidth="2.5" strokeLinejoin="round" />)}
-        <text x={P} y={H - 6} fill="#9aa3b8" fontSize="11">{y[0]!.year} · {y[0]!.age} tuổi</text>
-        <text x={W - P} y={H - 6} fill="#9aa3b8" fontSize="11" textAnchor="end">{y.at(-1)!.year} · {y.at(-1)!.age} tuổi</text>
+        <text x={P} y={H - 6} fill="var(--dim)" fontSize="11">{y[0]!.year} · {y[0]!.age} tuổi</text>
+        <text x={W - P} y={H - 6} fill="var(--dim)" fontSize="11" textAnchor="end">{y.at(-1)!.year} · {y.at(-1)!.age} tuổi</text>
       </svg>
       <div className="flex flex-wrap gap-3 text-xs font-bold">{series.map(([l, c]) => <span key={l} style={{ color: c }}>— {l}</span>)}
         <span className="text-[var(--dim)]">Tiền theo thang riêng (đỉnh {moneyFmt(Math.max(...money), countryOf(game.country))})</span></div>
@@ -78,7 +78,7 @@ export function LifeHistory({ game, goTab, update }: { game: Game; update?: Upda
       <section className="mt-3 grid gap-2 sm:grid-cols-2">
         {chapters.map(([k, c]) => (
           <div key={k} className={card}><b>Chương: {k}</b><span className="text-xs text-[var(--dim)]"> · {c.from}–{c.to} tuổi · {c.n} mốc</span>
-            <p className="line-clamp-2 pt-1 text-sm text-[#c6cddd]">{c.first}</p></div>
+            <p className="line-clamp-2 pt-1 text-sm text-[var(--soft)]">{c.first}</p></div>
         ))}
       </section>
       <label className="mt-4 flex min-h-11 items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5">
@@ -87,7 +87,7 @@ export function LifeHistory({ game, goTab, update }: { game: Game; update?: Upda
       </label>
       <Chips items={["Tất cả", ...GROUPS.map(g => g[0])]} value={group} onChange={setGroup} label="Nhóm mốc lịch sử" />
       <div className="flex flex-wrap gap-2 pb-2">
-        <button type="button" aria-pressed={bigOnly} onClick={() => setBigOnly(b => !b)} className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${bigOnly ? "bg-white text-black" : "bg-white/8"}`}>{bigOnly ? "Chỉ mốc lớn" : "Tất cả sự kiện"}</button>
+        <button type="button" aria-pressed={bigOnly} onClick={() => setBigOnly(b => !b)} className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${bigOnly ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{bigOnly ? "Chỉ mốc lớn" : "Tất cả sự kiện"}</button>
         <button type="button" className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/8 px-3.5 text-xs font-bold" onClick={() => {
           const text = [...game.log].reverse().map(l => `${l.year} · ${l.age} tuổi${l.city ? ` · ${l.city}` : ""} — ${l.text}`).join("\n");
           const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`LỊCH SỬ ĐỜI ${game.name}\n\n${text}`], { type: "text/plain" }));
@@ -103,7 +103,7 @@ export function LifeHistory({ game, goTab, update }: { game: Game; update?: Upda
             <div key={i} className="relative pb-3">
               {head && <div className="pb-1 pt-3 text-xs font-black uppercase tracking-wider"><span className="text-[var(--accent)]">{l.age} tuổi</span> <span className="text-[var(--dim)]">· {l.year} · {stageOf(l.age)}{l.city ? ` · ${l.city}` : ""}</span></div>}
               <span className="absolute -left-[31px] top-1 grid h-6 w-6 place-items-center rounded-full bg-[var(--surface2)] text-[var(--accent)]"><Icon size={13} /></span>
-              <p className={`text-sm leading-relaxed ${/NGUY KỊCH|qua đời/.test(l.text) ? "font-bold text-[var(--coral)]" : l.kind === "love" ? "text-[#f0c9d4]" : "text-[#c6cddd]"}`}>{l.text}</p>
+              <p className={`text-sm leading-relaxed ${/NGUY KỊCH|qua đời/.test(l.text) ? "font-bold text-[var(--coral)]" : l.kind === "love" ? "text-[var(--rose)]" : "text-[var(--soft)]"}`}>{l.text}</p>
               {typeof l.money === "number" && <p className="num text-[11px] text-[var(--dim)]">Tiền khi đó: {moneyFmt(l.money, countryOf(game.country))}</p>}
             </div>
           );

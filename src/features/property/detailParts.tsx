@@ -16,11 +16,12 @@ export function Model3D({ label, height = 300 }: {
     : /xe máy|motor|scooter|honda|yamaha|vespa/.test(l) ? CTX["garage-vehicles"]
     : /ô tô|car|sedan|suv|tesla|bmw|vinfast/.test(l) ? CTX["garage-vehicles"]
     : ART["gift"] ?? CTX["shopping-mall"];
+  // clip-path, not overflow: overflow would make the picture shrink beside the floated close button.
   return (
-    <div className="relative overflow-hidden" style={{ height }} role="img" aria-label={label}>
+    <div className="relative [clip-path:inset(0)]" style={{ height }} role="img" aria-label={label}>
       <img src={src} alt="" loading="lazy" className="bg-pan absolute inset-0 h-full w-full object-cover" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[26%] bg-gradient-to-t from-black/65 to-transparent" />
-      <span className="absolute bottom-2.5 left-3 max-w-[86%] rounded-2xl bg-black/62 px-3 py-1.5 text-[11px] font-bold text-white/92">{label.replace("Model 3D ", "")} · tranh 2D (3D đang tắt chờ phát triển)</span>
+      <span className="absolute bottom-2.5 left-3 max-w-[86%] rounded-2xl bg-black/62 px-3 py-1.5 text-[11px] font-bold text-white/92">{label.replace("Model 3D ", "").replace(" dollhouse cắt tường", "")}</span>
     </div>
   );
 }
@@ -29,7 +30,7 @@ export function Sheet({ children, onClose }: { children: ReactNode; onClose: () 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true">
       <div className="rise max-h-[94dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] pb-safe sm:max-w-2xl sm:rounded-3xl">
-        <button type="button" aria-label="Đóng" onClick={onClose} className="float-right m-3 grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button>
+        <button type="button" aria-label="Đóng" onClick={onClose} className="float-right relative z-10 m-3 grid h-9 w-9 place-items-center rounded-full bg-[var(--surface2)]"><X size={17} /></button>
         {children}
       </div>
     </div>

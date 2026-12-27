@@ -45,7 +45,7 @@ export function Pastimes({ game, update, goTab }: { game: Game; update: UpdateFn
           {people.map(n => <option key={n.id} value={n.id}>Cùng {n.name}</option>)}
         </select>}
         <p>{game.age < age ? `Mở từ ${age} tuổi` : game.money < price ? "Không đủ tiền" : count === 4 ? "Tiếp tục để thư giãn." : "Ba buổi tập mở hoạt động đặc biệt ở buổi thứ tư."}</p>
-        <button type="button" disabled={game.age < age || game.money < price} className={`${btn} bg-[var(--teal)] text-black`}
+        <button type="button" disabled={game.age < age || game.money < price} className={`${btn} bg-[var(--teal)] text-[var(--on-teal)]`}
           onClick={() => update(g => pursue(g, id, withId), { act: "pastime" })}>{label} · {price ? moneyFmt(price, countryOf(game.country)) : "Miễn phí"} · 1 ngày</button>
         <button type="button" className="min-h-11 font-bold" onClick={() => goTab("lichsu")}>Xem album trong Nhật ký</button>
       </div>

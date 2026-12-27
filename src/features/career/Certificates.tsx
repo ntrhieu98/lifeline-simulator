@@ -27,7 +27,7 @@ export function Certificates({ game, c, update, D }: { game: Game; c: Country; u
                 <p className="text-xs text-[var(--dim)]">{ct.where} · {ct.time} · {moneyFmt(costOf(game, ct.cost), c)}</p>
                 {owned ? <p className="pt-1 text-xs font-black text-[var(--teal)]">✓ Đã có — mở nghề chuyên môn tương ứng</p>
                   : block ? <div className="pt-1.5"><Locked text={block} /></div>
-                  : <button type="button" disabled={game.money < costOf(game, ct.cost)} className="mt-2 min-h-10 rounded-xl bg-white px-3.5 text-sm font-black text-black disabled:opacity-40"
+                  : <button type="button" disabled={game.money < costOf(game, ct.cost)} className="mt-2 min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm font-black text-[var(--text)] disabled:opacity-40"
                       onClick={() => update(g => {
                         const cost = costOf(g, ct.cost);
                         if (g.money < cost) return `Cần ${moneyFmt(cost, c)} học phí + lệ phí thi.`;

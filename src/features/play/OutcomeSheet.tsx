@@ -19,7 +19,7 @@ export function OutcomeSheet({ outcome, onClose }: {
             ))}
           </div>
         )}
-        <button type="button" onClick={onClose} className={`${btn} mt-5 min-h-13 bg-white py-3.5 text-black`}>Tiếp tục cuộc đời</button>
+        <button type="button" onClick={onClose} className={`${btn} mt-5 min-h-13 bg-[var(--accent)] py-3.5 text-[var(--on-accent)]`}>Tiếp tục cuộc đời</button>
       </div>
     </ModalSheet>
   );

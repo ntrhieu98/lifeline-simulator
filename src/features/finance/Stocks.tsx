@@ -94,7 +94,7 @@ export function Stocks({ game, update }: { game: Game; update: UpdateFn }) {
           const chg = (p / prev - 1) * 100;
           return (
             <button key={t.id} type="button" aria-pressed={sel.id === t.id} onClick={() => setSel(t)}
-              className={`rounded-xl px-2.5 py-2 text-left ${sel.id === t.id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/6"}`}>
+              className={`rounded-xl px-2.5 py-2 text-left ${sel.id === t.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/6"}`}>
               <b className="block text-xs">{t.id}</b>
               <span className="num block text-[13px] font-bold">{p >= 1000 ? Math.round(p).toLocaleString("vi-VN") : p.toFixed(2)}</span>
               <span className={`num text-[11px] font-bold ${sel.id === t.id ? "" : chg >= 0 ? "text-emerald-400" : "text-red-400"}`}>{chg >= 0 ? "▲" : "▼"} {Math.abs(chg).toFixed(1)}%/tuần</span>
@@ -102,29 +102,29 @@ export function Stocks({ game, update }: { game: Game; update: UpdateFn }) {
           );
         })}
       </div>
-      <div className="mt-3 rounded-2xl bg-[#0e1320] p-3">
+      <div className="mt-3 rounded-2xl bg-[var(--bg)] p-3">
         <b className="text-sm">{sel.name} <span className="font-normal text-[var(--dim)]">· {sel.sector}{sel.div ? ` · cổ tức ${(sel.div * 100).toFixed(1)}%/năm` : ""}</span></b>
         <svg viewBox="0 0 560 160" className="mt-1 w-full" role="img" aria-label={`Biểu đồ giá ${sel.id} một năm`}>
           {[0, 1, 2, 3].map(i => <line key={i} x1={0} x2={560} y1={20 + i * 40} y2={20 + i * 40} stroke="rgba(255,255,255,.08)" />)}
-          <polyline points={pts} fill="none" stroke={up ? "#34d399" : "#f87171"} strokeWidth={2.5} />
+          <polyline points={pts} fill="none" stroke={up ? "var(--teal)" : "var(--coral)"} strokeWidth={2.5} />
           <polygon points={`0,160 ${pts} 560,160`} fill={up ? "rgba(52,211,153,.12)" : "rgba(248,113,113,.12)"} />
         </svg>
-        <p className="num text-xs text-[var(--dim)]">1 năm · thấp {min.toFixed(2)} · cao {max.toFixed(2)} · nay <b className="text-white">{price.toFixed(2)} USD</b>{held ? ` · bạn giữ ${held.shares} @ ${held.avg.toFixed(2)} (${((price / held.avg - 1) * 100).toFixed(1)}%)` : ""}</p>
+        <p className="num text-xs text-[var(--dim)]">1 năm · thấp {min.toFixed(2)} · cao {max.toFixed(2)} · nay <b className="text-[var(--text)]">{price.toFixed(2)} USD</b>{held ? ` · bạn giữ ${held.shares} @ ${held.avg.toFixed(2)} (${((price / held.avg - 1) * 100).toFixed(1)}%)` : ""}</p>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#0e1320] p-3">
+        <div className="rounded-2xl bg-[var(--bg)] p-3">
           <b className="text-xs uppercase tracking-wider text-[var(--dim)]">Biểu đồ nến · MA</b>
           <svg viewBox="0 0 280 110" className="mt-1 w-full" role="img" aria-label={`Nến giá ${sel.id}`}>
             {series.filter((_, i) => i % 2 === 0).map((p, i, a) => {
               const o = a[Math.max(0, i - 1)] ?? p, hi = Math.max(o, p) * 1.008, lo = Math.min(o, p) * .992;
               const y = (v: number) => 104 - ((v - min * .98) / Math.max(.01, max * 1.02 - min * .98)) * 96;
-              const x = 6 + i * 9, col = p >= o ? "#34d399" : "#f87171";
+              const x = 6 + i * 9, col = p >= o ? "var(--teal)" : "var(--coral)";
               return <g key={i}><line x1={x + 3} x2={x + 3} y1={y(hi)} y2={y(lo)} stroke={col} /><rect x={x} y={Math.min(y(o), y(p))} width={6} height={Math.max(2, Math.abs(y(p) - y(o)))} fill={col} /></g>;
             })}
           </svg>
           <p className="num text-[11px] text-[var(--dim)]">OHLC theo ngày game · khối lượng {(Math.abs(today * 7919) % 900 + 120)}k · P/E {(12 + Math.abs(today) % 22)} · spread 0,08%</p>
         </div>
-        <div className="rounded-2xl bg-[#0e1320] p-3 text-[12px]">
+        <div className="rounded-2xl bg-[var(--bg)] p-3 text-[12px]">
           <b className="text-xs uppercase tracking-wider text-[var(--dim)]">Sổ lệnh (order book)</b>
           {[5,4,3,2,1].map(i => <p key={"a"+i} className="num flex justify-between text-red-300"><span>Bán {(price * (1 + i * .0008)).toFixed(2)}</span><span>{(Math.abs(today * (i+3)) % 800 + 40)}</span></p>)}
           <p className="num py-1 text-center font-black">{price.toFixed(2)} USD</p>

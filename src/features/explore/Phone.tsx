@@ -83,7 +83,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Điện thoại trong game">
-      <div className="rise flex max-h-[96dvh] w-full max-w-[410px] flex-col overflow-hidden rounded-t-[2.2rem] border border-white/15 bg-[#0d1120] shadow-2xl sm:rounded-[2.2rem]">
+      <div className="keep-dark rise flex max-h-[96dvh] w-full max-w-[410px] flex-col overflow-hidden rounded-t-[2.2rem] border border-white/15 bg-[var(--bg)] shadow-2xl sm:rounded-[2.2rem]">
         <div className="flex items-center justify-between px-5 pb-1 pt-3 text-xs font-bold text-white/85">
           <span className="num">{game.year} · {game.city}</span>
           <span className="h-5 w-24 rounded-full bg-black" />
@@ -95,8 +95,8 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
               <h2 className="py-2 text-xl font-black">Chào {game.name.split(" ").at(-1)}</h2>
               <div className="grid grid-cols-4 gap-2.5 py-2">
                 {([
-                  ["chat", MessageCircle, "Tin nhắn", "#3ec6b8"], ["dating", Heart, "Hẹn hò", "#f06a6a"],
-                  ["social", Camera, "Mạng XH", "#c9a6f2"], ["work", Briefcase, "Công việc", "#e8a33d"],
+                  ["chat", MessageCircle, "Tin nhắn", "var(--teal)"], ["dating", Heart, "Hẹn hò", "var(--coral)"],
+                  ["social", Camera, "Mạng XH", "var(--plum)"], ["work", Briefcase, "Công việc", "var(--accent)"],
                 ] as const).map(([id, Icon, t, col]) => (
                   <button key={id} type="button" onClick={() => { setApp(id); if (id === "dating" && !candidate) newCandidate(); }}
                     className="flex flex-col items-center gap-1.5 active:scale-95">
@@ -110,7 +110,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                 {notes.map((n, i) => (
                   <button key={i} type="button" onClick={() => setApp(n.app)} className="w-full rounded-2xl bg-white/7 p-3.5 text-left backdrop-blur active:scale-[.99]">
                     <b className="text-sm">{n.from}</b>
-                    <p className="text-sm leading-snug text-[#c6cddd]">{n.t}</p>
+                    <p className="text-sm leading-snug text-[var(--soft)]">{n.t}</p>
                   </button>
                 ))}
               </div>
@@ -123,7 +123,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
               {rels.length ? rels.map(r => (
                 <button key={r.id} type="button" onClick={() => { setChatId(r.id); setThread([{ me: false, t: pick(["Này, hôm nay của cậu thế nào?", "Em/anh vừa nghĩ đến cậu đấy.", "Kể nghe chuyện gì hay đi, ngày của em/anh chán lắm."]) }]); }}
                   className="mb-2 flex w-full items-center gap-3 rounded-2xl bg-white/7 p-3 text-left">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--coral)] font-black text-black">{r.name.split(" ").at(-1)?.[0]}</span>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--coral)] font-black text-[var(--on-coral)]">{r.name.split(" ").at(-1)?.[0]}</span>
                   <span className="min-w-0"><b className="block truncate">{r.name}</b><span className="text-xs text-[var(--dim)]">{STAGES[r.stage]} · sức hút {r.attraction} · tin tưởng {r.trust}</span></span>
                 </button>
               )) : <p className="py-8 text-center text-sm text-[var(--dim)]">Chưa có ai để nhắn. Mở app Hẹn hò hoặc ra cafe gặp người thật.</p>}
@@ -135,7 +135,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
               <h2 className="text-lg font-black">{chatNpc.name} <span className="text-xs text-[var(--dim)]">· {STAGES[chatNpc.stage]}</span></h2>
               <div className="space-y-2 py-3">
                 {thread.map((m, i) => (
-                  <div key={i} className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.me ? "ml-auto bg-[#2b6cb0] text-white" : "bg-white/10"}`}>{m.t}</div>
+                  <div key={i} className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.me ? "ml-auto bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/10"}`}>{m.t}</div>
                 ))}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -145,7 +145,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                   <button key={k} type="button" onClick={() => reply(k)} className="min-h-11 rounded-2xl bg-white/9 text-sm font-bold active:scale-95">{t}</button>
                 ))}
               </div>
-              <button type="button" onClick={() => openNpc(chatNpc.id)} className={`${btn} mt-3 bg-[var(--coral)] text-black`}>Gặp {chatNpc.name.split(" ").at(-1)} ngoài đời</button>
+              <button type="button" onClick={() => openNpc(chatNpc.id)} className={`${btn} mt-3 bg-[var(--coral)] text-[var(--on-coral)]`}>Gặp {chatNpc.name.split(" ").at(-1)} ngoài đời</button>
             </>
           )}
 
@@ -176,12 +176,12 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                     </div>
                     <div className="flex items-center justify-center gap-4 py-4">
                       <button type="button" aria-label="Bỏ qua hồ sơ này" onClick={() => swipe(false)} className="grid h-14 w-14 place-items-center rounded-full bg-white/10 text-[var(--coral)] active:scale-90"><X size={24} /></button>
-                      <button type="button" aria-label="Thích hồ sơ này" onClick={() => swipe(true)} className="grid h-16 w-16 place-items-center rounded-full bg-[var(--coral)] text-black active:scale-90"><Heart size={27} fill="currentColor" /></button>
+                      <button type="button" aria-label="Thích hồ sơ này" onClick={() => swipe(true)} className="grid h-16 w-16 place-items-center rounded-full bg-[var(--coral)] text-[var(--on-coral)] active:scale-90"><Heart size={27} fill="currentColor" /></button>
                     </div>
                     <p className="text-center text-xs text-[var(--dim)]">Vuốt thẻ hoặc bấm nút. Match phụ thuộc ngoại hình, quan hệ và một chút may mắn.</p>
                   </>
                 ) : (
-                  <button type="button" onClick={newCandidate} className={`${btn} mt-6 bg-[var(--coral)] text-black`}><Heart size={17} /> Xem hồ sơ tiếp theo</button>
+                  <button type="button" onClick={newCandidate} className={`${btn} mt-6 bg-[var(--coral)] text-[var(--on-coral)]`}><Heart size={17} /> Xem hồ sơ tiếp theo</button>
                 )}
             </>
           )}
@@ -197,7 +197,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                   ["Xu hướng", "Creator economy, xe điện, chăm sóc người cao tuổi và những nghề chưa có tên năm 2020."],
                 ].map(([t, d]) => (
                   <article key={t} className="rounded-2xl bg-white/7 p-3.5">
-                    <b className="text-sm">{t}</b><p className="text-sm leading-relaxed text-[#c6cddd]">{d}</p>
+                    <b className="text-sm">{t}</b><p className="text-sm leading-relaxed text-[var(--soft)]">{d}</p>
                   </article>
                 ))}
               </div>
@@ -206,7 +206,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
                 applyFx(g, viral ? { fame: 9, happy: 7, money: 1200 } : { fame: 2, social: 2 });
                 const m = viral ? "Bài đăng của bạn bùng nổ qua đêm. Người lạ tranh luận, nhãn hàng nhắn tin, bạn cũ bỗng nhớ ra bạn." : "Bạn đăng một khoảnh khắc thật của đời mình. Ít like, nhưng là của bạn.";
                 log(g, m); return m;
-              }, { act: "post" })} className={`${btn} mt-3 bg-[#c9a6f2] text-black`}><Camera size={16} /> Đăng khoảnh khắc của bạn</button>
+              }, { act: "post" })} className={`${btn} mt-3 bg-[var(--accent)] text-black`}><Camera size={16} /> Đăng khoảnh khắc của bạn</button>
             </>
           )}
 
@@ -216,7 +216,7 @@ export function Phone({ game, update, onClose, openNpc, setNotice }: {
               <div className="rounded-2xl bg-white/7 p-4">
                 <p className="text-xs text-[var(--dim)]">Số dư</p>
                 <p className={`num text-2xl font-black ${game.money < 0 ? "text-[var(--coral)]" : "text-[var(--teal)]"}`}>{moneyFmt(game.money, c)}</p>
-                <p className="pt-1 text-sm text-[#c6cddd]">
+                <p className="pt-1 text-sm text-[var(--soft)]">
                   {game.career ? `${careerOf(game.career.id)?.name} · ${LEVELS[game.career.level]} · ${moneyFmt(salaryOf(game), c)}/năm · hiệu suất ${game.career.perf}` : "Chưa có việc chính thức. Tab Nghề và thử thách Phỏng vấn đang chờ."}
                 </p>
               </div>

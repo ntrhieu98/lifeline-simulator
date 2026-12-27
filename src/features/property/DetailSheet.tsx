@@ -13,8 +13,8 @@ export function DetailPlaces({ game, update, setNotice }: { game: Game; update: 
   const [open, setOpen] = useState<"gym" | "tech" | "cars" | "bikes" | "home" | null>(null);
   const cards = [
     ["gym", Dumbbell, "Phòng gym thật", "Rack, dumbbell ghi kg, treadmill — bấm máy để tập", game.age >= 12],
-    ["home", Home, "Nhà của tôi", "Nhà vẽ painted, sơ đồ phòng, từng phòng, trang trí", true],
-    ["tech", Laptop, "Cửa hàng điện máy", "Laptop/điện thoại: hình painted + thông số đầy đủ", game.age >= 12],
+    ["home", Home, "Nhà của tôi", "Sơ đồ phòng, từng phòng, trang trí", true],
+    ["tech", Laptop, "Cửa hàng điện máy", "Laptop/điện thoại: hình và thông số đầy đủ", game.age >= 12],
     ["cars", Car, "Showroom ô tô", "EV, SUV, sedan, coupe — lái thử trong đầu, mua thật", game.age >= 16],
     ["bikes", Bike, "Showroom xe máy", "Xe ga, xe điện, sportbike + biển số của bạn", game.age >= 16],
   ] as const;

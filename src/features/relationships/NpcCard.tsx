@@ -34,7 +34,7 @@ export function NpcCard({ r, game, update, repairOpen, setRepairOpen, setChatId,
           {r.ex ? "Người cũ" : paired ? "Đã có đôi" : r.kind === "bạn" ? "Bạn bè" : r.kind === "công việc" ? "Công việc" : r.kind === "fwb" ? "FWB" : STAGES[r.stage]}
         </span>
       </div>
-      <p className="py-2 text-sm text-[#c6cddd]">{r.personality}.{r.reason ? ` ${r.reason}.` : ""}{r.lastMemory ? ` Ký ức: ${r.lastMemory}.` : ""}</p>
+      <p className="py-2 text-sm text-[var(--soft)]">{r.personality}.{r.reason ? ` ${r.reason}.` : ""}{r.lastMemory ? ` Ký ức: ${r.lastMemory}.` : ""}</p>
       {latest?.year === game.year && (
         <button type="button" onClick={() => openNpc(r.id)}
           className="mb-3 flex min-h-11 w-full items-center gap-2 rounded-xl bg-[var(--teal)]/10 px-3 py-2 text-left text-sm">
@@ -44,16 +44,16 @@ export function NpcCard({ r, game, update, repairOpen, setRepairOpen, setChatId,
         </button>
       )}
       <div className="space-y-1.5">
-        <Bar label="Sức hút" value={r.attraction} color="#f06a6a" />
-        <Bar label="Tin tưởng" value={r.trust} color="#3ec6b8" />
-        <Bar label="Thân mật" value={r.intimacy} color="#f08ac0" />
+        <Bar label="Sức hút" value={r.attraction} color="var(--coral)" />
+        <Bar label="Tin tưởng" value={r.trust} color="var(--teal)" />
+        <Bar label="Thân mật" value={r.intimacy} color="var(--rose)" />
       </div>
       <RelHealthCard game={game} r={r} update={update} repairOpen={repairOpen} setRepairOpen={setRepairOpen} />
       <div className="mt-3 flex flex-wrap gap-1.5">
-        <button type="button" onClick={() => setChatId(r.id)} className="flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-black text-black"><MessageCircle size={15} /> Nhắn tin</button>
-        <button type="button" onClick={() => openNpc(r.id)} className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-sm font-black text-black">{paired ? "Xem hồ sơ" : "Hồ sơ & hẹn hò"}</button>
+        <button type="button" onClick={() => setChatId(r.id)} className="flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm font-black text-[var(--text)]"><MessageCircle size={15} /> Nhắn tin</button>
+        <button type="button" onClick={() => openNpc(r.id)} className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-sm font-black text-[var(--on-coral)]">{paired ? "Xem hồ sơ" : "Hồ sơ & hẹn hò"}</button>
         {!r.ex && <button type="button" aria-expanded={repairOpen === r.id} onClick={() => setRepairOpen(repairOpen === r.id ? null : r.id)}
-          className="min-h-10 rounded-xl bg-[var(--coral)]/16 px-3.5 text-sm font-bold text-[#ffb4b4]">
+          className="min-h-10 rounded-xl bg-[var(--coral)]/16 px-3.5 text-sm font-bold text-[var(--coral)]">
           {(r.resentment ?? 0) > 35 || r.jealousy > 45 ? "💬 Hòa giải ngay" : "💬 Nói chuyện khó"}</button>}
         <button type="button" onClick={() => goTab("shopping")} className="min-h-10 rounded-xl bg-white/9 px-3.5 text-sm font-bold">Mua quà / nhẫn</button>
         <button type="button" aria-label={`Chặn ${r.name}`} onClick={() => update(g => { const n = g.rels.find(x => x.id === r.id)!; n.blocked = true; return `Đã chặn ${r.name}. Ranh giới của bạn, quyền của bạn.`; }, { act: "block" })}

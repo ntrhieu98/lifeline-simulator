@@ -27,7 +27,7 @@ export function WorkplaceTalk({ talk, j, setTalk, game, update, c }: {
           <button key={who} type="button" className="flex w-full gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5 text-left disabled:opacity-40"
             onClick={() => { setTalk(null); update(g => { applyFx(g, fx); if (g.career) g.career.xp = (g.career.xp ?? 0) + 6; const m = `${who}: ${line} (+6 XP nghề · ${fxText(fx, c)})`; log(g, m); return m; }, { act: "job-talk", cost: 1 }); }}>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--accent)]/20 font-black text-[var(--accent)]">{who[0]}</span>
-            <span><b className="text-sm">{who}</b><span className="block text-sm text-[#c6cddd]">{line}</span></span>
+            <span><b className="text-sm">{who}</b><span className="block text-sm text-[var(--soft)]">{line}</span></span>
           </button>
         ))}
       </div>

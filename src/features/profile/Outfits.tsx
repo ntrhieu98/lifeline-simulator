@@ -173,7 +173,7 @@ export function OutfitDay({ game, update, goTab }: { game: Game; update: UpdateF
               className="group relative overflow-hidden rounded-2xl text-left">
               <img src={c.img} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.04]" />
               <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent px-2.5 pb-2 pt-7 text-[13px] font-black leading-tight text-white">
-                {c.label}{c.adult ? <span className="ml-1.5 rounded-full bg-[var(--coral)] px-1.5 py-0.5 align-middle text-[9px] font-black text-black">18+</span> : null}
+                {c.label}{c.adult ? <span className="ml-1.5 rounded-full bg-[var(--coral)] px-1.5 py-0.5 align-middle text-[9px] font-black text-[var(--on-coral)]">18+</span> : null}
               </span>
             </button>
           ))}

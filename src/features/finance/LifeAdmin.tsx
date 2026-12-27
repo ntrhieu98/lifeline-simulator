@@ -13,7 +13,7 @@ export function LifeAdmin({ game, update }: { game: Game; update: UpdateFn }) {
     <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5">
       <span className="min-w-0 flex-1"><b className="block text-sm">{t}</b><span className="text-xs text-[var(--dim)]">{d}</span></span>
       <button type="button" disabled={disabled} onClick={() => update(g => { g.bank ??= { ...b }; return fn(g); }, { ...(cost ? { cost } : undefined), act: "bank-action" })}
-        className="min-h-10 shrink-0 rounded-full bg-white px-3.5 text-xs font-bold text-black disabled:opacity-35">{btn}</button>
+        className="min-h-10 shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-xs font-bold text-[var(--text)] disabled:opacity-35">{btn}</button>
     </div>
   );
   return (

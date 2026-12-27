@@ -18,7 +18,7 @@ export function DeathScreen({ game, setGame, setNotice, view, setView, onContinu
     <main className="mx-auto max-w-2xl px-5 pb-16 pt-10">
       <p className="text-xs font-bold uppercase tracking-[.25em] text-[var(--dim)]">{game.year - game.age} — {game.year}</p>
       <h1 className="mt-2 text-4xl font-black">{game.name}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-[#d8dcea]">{legacyText(game)}</p>
+      <p className="mt-4 text-lg leading-relaxed text-[var(--soft)]">{legacyText(game)}</p>
       <div className="mt-6 space-y-2">{STAT_META.map(([k, l, col]) => <Bar key={k} label={l} value={game.stats[k]} color={col} />)}</div>
       {heirs.length > 0 && (
         <div className="mt-8">
@@ -35,8 +35,8 @@ export function DeathScreen({ game, setGame, setNotice, view, setView, onContinu
       <button type="button" onClick={onNew} className={`${btn} mt-4 min-h-14 border border-[var(--border)] bg-[var(--surface)] text-lg`}>Sống một cuộc đời khác</button>
       <button type="button" onClick={onMenu} className={`${btn} mt-2 border border-[var(--border)] bg-[var(--surface)]`}>Về màn hình chính</button>
       <div className="mt-8 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setView(view === "lichsu" ? "" : "lichsu")} className="min-h-12 flex-1 rounded-2xl bg-white px-4 font-bold text-black">Dòng thời gian lịch sử đầy đủ</button>
-        <button type="button" onClick={() => setView(view === "revert" ? "" : "revert")} className="min-h-12 flex-1 rounded-2xl bg-white/10 px-4 font-bold">Quay lại checkpoint trước biến cố</button>
+        <button type="button" onClick={() => setView(view === "lichsu" ? "" : "lichsu")} className="min-h-12 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 font-bold text-[var(--text)]">Dòng thời gian lịch sử đầy đủ</button>
+        <button type="button" onClick={() => setView(view === "revert" ? "" : "revert")} className="min-h-12 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 font-bold text-[var(--text)]">Quay lại checkpoint trước biến cố</button>
       </div>
       {view === "lichsu" && <Suspense fallback={<TabFallback />}><LifeHistory game={game} goTab={() => setView("revert")} /></Suspense>}
       {view === "revert" && <Timeline game={game} setGame={setGame} setNotice={setNotice} />}

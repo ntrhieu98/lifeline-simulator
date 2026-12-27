@@ -44,6 +44,7 @@ export const ACTIONS: Record<string, ActionMeta> = {
   "home-decor": M("Nâng cấp nội thất", { days: 21, energy: 1.0, cd: 90, why: "nội thất mới thay, đổi nữa chỉ là đốt tiền", cat: "nhà ở" }),
   "home-sell": M("Bán nhà đang ở", { days: 45, energy: 1.4, cat: "nhà ở" }),
   "home-rent-part": M("Cho thuê một phần nhà nửa năm", { days: 7, energy: 0.8, cd: 180, why: "hợp đồng thuê nửa năm đang chạy — hết kỳ mới ký lại được", cat: "nhà ở" }),
+  "apartment-layout": M("Bố cục căn hộ", { hours: 0, energy: 0, cat: "nhà ở" }),
   "home-activity": M("Sinh hoạt ở nhà", { hours: 2, energy: 0.7 }),
   // ── Mua sắm / tài sản ──
   "shop-buy": M("Mua sắm", { hours: 2, energy: 0.7, cat: "mua sắm" }),

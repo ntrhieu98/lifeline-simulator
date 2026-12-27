@@ -43,32 +43,13 @@ export const PALETTES: [string, string, string, string, string][] = [
   ["#f0e2d4", "#ffffff", "#8a6e56", "#6e4a2e", "#a83a5e"], ["#171d2e", "#d8e2f2", "#171d2e", "#10131c", "#7aa2f7"],
 ];
 
-/** Sân khấu lung linh thay nền trắng: gradient + vòm + bokeh + sparkle +
-    hoa văn chấm, ổn định theo seed nhân vật, không che mặt. */
-const STAGES = [
-  ["#2b1b3d", "#7a3b69", "#f2b8c6", "#ffd9a0"], ["#0f2e3d", "#14665e", "#7fe0d0", "#ffe3ae"],
-  ["#3d1f14", "#a3542e", "#f2c094", "#fff0d0"], ["#1b2440", "#3d5a99", "#a8c4f2", "#ffd9a0"],
-  ["#33182b", "#8a3b5e", "#f2a8c0", "#ffe8f0"], ["#14301f", "#3f7a4e", "#b8e6c0", "#fff2c0"],
-  ["#2e2410", "#97702a", "#f2d894", "#fff6da"], ["#241436", "#5e3d99", "#c4a8f2", "#ffd9ec"],
-] as const;
-
-export function Stage({ seed, height, children, bgIx, fill }: { seed: number; height: number; children: React.ReactNode; bgIx?: number; fill?: boolean }) {
-  const c = STAGES[Math.abs(hash(seed, 7)) % STAGES.length]!;
-  const sparks = Array.from({ length: 26 }, (_, i) => ({ x: hash(seed, i + 11) % 100, y: hash(seed, i + 41) % 88, r: 1 + hash(seed, i + 71) % 3, o: .35 + (hash(seed, i + 91) % 60) / 100 }));
+/** Plain studio backdrop so the person stands out; a picture only when the player picked one. */
+export function Stage({ height, children, bgIx, fill }: { height: number; children: React.ReactNode; bgIx?: number; fill?: boolean }) {
   return (
-    <div className="relative mx-auto overflow-hidden rounded-3xl shadow-[0_18px_50px_rgba(0,0,0,.45)]"
-      style={{ height, ...(fill ? { width: "100%" } : { aspectRatio: "2/3", maxWidth: "100%" }),
-        background: `radial-gradient(90% 60% at 50% 8%, ${c[3]}55, transparent 60%), radial-gradient(70% 50% at 85% 30%, ${c[2]}44, transparent 65%), radial-gradient(60% 45% at 12% 70%, ${c[2]}33, transparent 65%), linear-gradient(168deg, ${c[1]}, ${c[0]} 72%)` }}>
-      <img src={AVBG[bgIx !== undefined ? Math.abs(bgIx) % AVBG.length : Math.abs(hash(seed, 13)) % AVBG.length]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0 opacity-25" aria-hidden style={{ backgroundImage: `radial-gradient(${c[3]} 1.2px, transparent 1.6px), radial-gradient(${c[2]} 1px, transparent 1.4px)`, backgroundSize: "26px 26px, 38px 38px", backgroundPosition: "0 0, 13px 19px" }} />
-      <div className="absolute left-1/2 top-[5%] h-[86%] w-[74%] -translate-x-1/2 rounded-t-full border-2" aria-hidden
-        style={{ borderColor: `${c[3]}88`, background: `linear-gradient(180deg, ${c[2]}3d, ${c[0]}22 70%)`, boxShadow: `inset 0 0 60px ${c[3]}33, 0 0 34px ${c[2]}33` }} />
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden>
-        {sparks.map((s, i) => i % 3
-          ? <circle key={i} cx={s.x} cy={s.y * 1.5} r={s.r * .45} fill={c[3]} opacity={s.o} />
-          : <path key={i} d={`M${s.x} ${s.y * 1.5 - 2.4} L${s.x + .7} ${s.y * 1.5 - .7} L${s.x + 2.4} ${s.y * 1.5} L${s.x + .7} ${s.y * 1.5 + .7} L${s.x} ${s.y * 1.5 + 2.4} L${s.x - .7} ${s.y * 1.5 + .7} L${s.x - 2.4} ${s.y * 1.5} L${s.x - .7} ${s.y * 1.5 - .7} Z`} fill={c[3]} opacity={s.o} />)}
-      </svg>
-      <div className="absolute bottom-[3%] left-1/2 h-4 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-md" aria-hidden />
+    <div className="relative mx-auto overflow-hidden rounded-3xl bg-[radial-gradient(90%_60%_at_50%_20%,#e6e0d7,#cfc7bb)]"
+      style={{ height, ...(fill ? { width: "100%" } : { aspectRatio: "2/3", maxWidth: "100%" }) }}>
+      {bgIx !== undefined && <img src={AVBG[Math.abs(bgIx) % AVBG.length]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+      <div className="absolute bottom-[3%] left-1/2 h-4 w-[62%] -translate-x-1/2 rounded-[50%] bg-black/30 blur-md" aria-hidden />
       <div className="relative flex h-full items-end justify-center">{children}</div>
     </div>
   );

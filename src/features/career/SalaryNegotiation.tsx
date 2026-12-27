@@ -16,7 +16,7 @@ export function SalaryNegotiation({ game, j, c, update }: { game: Game; j: Caree
   return (
     <section aria-label="Đàm phán lương" className="mt-3 rounded-2xl border border-[var(--teal)]/35 bg-[var(--teal)]/[.06] p-3.5">
       <h3 className="font-black">🤝 Đàm phán lương — bằng chứng quyết định, không phải may rủi</h3>
-      <p className="num pt-1 text-[13px] leading-relaxed text-[#c6cddd]">
+      <p className="num pt-1 text-[13px] leading-relaxed text-[var(--soft)]">
         Điểm bằng chứng <b className="text-[var(--teal)]">{evidence}/100</b> = hiệu suất {car.perf} ×50% + XP bậc {(car.xp ?? 0)}/{xpNeed(car.level)} ×25% + kỹ năng nghề {skillHave} ×25%.
         Lương hiện tại {moneyFmt(salaryOf(game), c)}/năm{(car.salaryMul ?? 1) > 1 ? ` (đã gồm hệ số đàm phán ×${(car.salaryMul ?? 1).toFixed(2)})` : ""}.
         {cool > 0 ? ` Đã đàm phán gần đây — chờ ${cool} ngày game nữa (mỗi 180 ngày một lần).` : " Chọn mức đề nghị: đòi cao cần bằng chứng cao, trượt vẫn giữ nguyên lương nhưng sếp nhớ."}
@@ -27,7 +27,7 @@ export function SalaryNegotiation({ game, j, c, update }: { game: Game; j: Caree
           const chance = Math.max(5, Math.min(95, 50 + (evidence - need) * 2));
           return (
             <button key={pct} type="button" disabled={cool > 0}
-              className="min-h-11 rounded-xl bg-[var(--teal)] px-3.5 text-sm font-black text-black disabled:opacity-40"
+              className="min-h-11 rounded-xl bg-[var(--teal)] px-3.5 text-sm font-black text-[var(--on-teal)] disabled:opacity-40"
               onClick={() => update(g => {
                 if (!g.career) return;
                 const sk = j.skill ? (g.skills?.[j.skill] ?? 0) : 50;

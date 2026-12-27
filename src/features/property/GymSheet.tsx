@@ -48,7 +48,7 @@ export function GymSheet({ game, update, onClose }: { game: Game; update: Update
         <div className="mt-3 flex flex-wrap gap-1.5">
           {EQUIPMENT.map(e => (
             <button key={e.id} type="button" aria-pressed={eq.id === e.id} onClick={() => { setEq(e); setLoad(e.def); }}
-              className={`min-h-10 rounded-full px-3 text-xs font-bold ${eq.id === e.id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{e.name}</button>
+              className={`min-h-10 rounded-full px-3 text-xs font-bold ${eq.id === e.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{e.name}</button>
           ))}
         </div>
         <div className="mt-4 rounded-2xl bg-white/5 p-4">

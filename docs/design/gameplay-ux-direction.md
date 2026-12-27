@@ -10,7 +10,7 @@ Theo thứ tự ưu tiên, cần làm rõ ảnh hưởng lâu dài của lựa c
 
 - Thiết kế lại vòng lặp chơi và giao diện theo từng hệ thống. Tận dụng luật hiện có và giữ khả năng mở bản lưu cũ.
 - Cho phép chơi từng ngày hoặc tua đến cột mốc. Người chơi giữ quyền quyết định ở những bước ngoặt lớn.
-- Dùng minh họa 2D và hội thoại để kể chuyện. Phân cấp thông tin rõ ràng. Giữ 3D tắt.
+- Dùng minh họa 2D và hội thoại để kể chuyện. Phân cấp thông tin rõ ràng. Mặc định là 2D; 3D là tuỳ chọn trong Cài đặt.
 - Trên điện thoại, ưu tiên thao tác một tay và lựa chọn phù hợp với tình huống. Trên máy tính, cho phép theo dõi nhân vật, thế giới và diễn biến cuộc đời cùng lúc.
 
 ## Tiêu chí đánh giá khi chơi thử

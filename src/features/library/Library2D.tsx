@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { local, type PackAsset } from "@/services/localdb";
 import { Download, FastForward, Play, Shuffle, Upload } from "lucide-react";
-import { PAINTED } from "@/art/avatarLib";
+import { FIRST_GENERATED, PAINTED } from "@/art/avatarLib";
 import { AVBG } from "@/art/avbg";
 import { LIVE, POSES, SCENE } from "@/art/bg";
 import { CTX } from "@/components/Character3D";
@@ -59,7 +59,7 @@ export function AvatarPicker({ female, age, value, onPick }: {
   const [show, setShow] = useState(18);
   const [shuf, setShuf] = useState(0);
   const rows = useMemo(() => {
-    let r = PAINTED.map((p, ix) => ({ p, ix })).filter(({ p }) => p[0] === (female ? 1 : 0));
+    let r = PAINTED.slice(0, FIRST_GENERATED).map((p, ix) => ({ p, ix })).filter(({ p }) => p[0] === (female ? 1 : 0));
     const near = r.filter(({ p }) => age >= p[1] - 3 && age <= p[2] + 3);
     if (near.length >= 12) r = near;
     if (region !== "Tất cả vùng") r = r.filter(({ p }) => REGIONS[p[3]] === region);
@@ -67,10 +67,23 @@ export function AvatarPicker({ female, age, value, onPick }: {
     if (shuf) r = [...r].sort((x, y) => ((x.ix * 2654435761 + shuf * 40503) >>> 0) % 997 - ((y.ix * 2654435761 + shuf * 40503) >>> 0) % 997);
     return r;
   }, [female, age, region, q, shuf]);
+  const people = PAINTED.map((p, ix) => ({ p, ix })).slice(FIRST_GENERATED).filter(({ p }) => p[0] === (female ? 1 : 0) && p[4]);
   return (
     <section className="mt-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
-      <b className="text-sm">Chọn tạo hình có sẵn — {PAINTED.length} nhân vật painted</b>
-      <p className="pb-2 pt-0.5 text-xs text-[var(--dim)]">Lọc sẵn theo giới và tuổi {age} (nới ±3 năm), nền lung linh họa tiết theo từng người — không nền trắng. Chọn xong mặt được khóa vào save, lớn lên không random lại thành người khác.</p>
+      {people.length > 0 && <>
+        <b className="text-sm">Nhân vật mới</b>
+        <p className="pb-2 pt-0.5 text-xs text-[var(--dim)]">Hiện khi nhân vật 18–54 tuổi. Lúc nhỏ và khi về già dùng tranh có sẵn.</p>
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          {people.map(({ p, ix }, n) => (
+            <button key={ix} type="button" aria-pressed={value === ix} aria-label={`Chọn nhân vật mới ${n + 1}`} onClick={() => onPick(ix)}
+              className={`overflow-hidden rounded-2xl border-2 bg-[#d9d2c8] ${value === ix ? "border-[var(--teal)]" : "border-transparent"}`}>
+              <img src={p[4]} alt="" loading="lazy" className="aspect-[2/3] w-full object-contain object-bottom" />
+            </button>
+          ))}
+        </div>
+      </>}
+      <b className="text-sm">Chọn tạo hình có sẵn — {FIRST_GENERATED} nhân vật</b>
+      <p className="pb-2 pt-0.5 text-xs text-[var(--dim)]">Lọc sẵn theo giới và tuổi {age} (nới ±3 năm). Chọn xong thì giữ nguyên gương mặt này khi lớn lên.</p>
       <div className="flex gap-2">
         <input aria-label="Tìm mẫu tạo hình" value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm: đông á, mẫu 120, 25 tuổi…"
           className="min-h-11 min-w-0 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm" />
@@ -84,7 +97,7 @@ export function AvatarPicker({ female, age, value, onPick }: {
         {rows.slice(0, show).map(({ p, ix }) => (
           <button key={ix} type="button" aria-pressed={value === ix} aria-label={`Chọn mẫu ${ix + 1}, ${REGIONS[p[3]]}, ${p[1]} đến ${p[2]} tuổi`}
             onClick={() => onPick(ix)}
-            className={`relative overflow-hidden rounded-2xl border-2 text-left ${value === ix ? "border-[var(--accent)]" : "border-transparent"}`}>
+            className={`relative overflow-hidden rounded-2xl border-2 text-left ${value === ix ? "border-[var(--teal)]" : "border-transparent"}`}>
             <img src={AVBG[(ix * 37) % AVBG.length]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             <img src={p[4]} alt="" loading="lazy" className="relative aspect-[3/4] w-full object-contain object-bottom" />
             <span className="num absolute inset-x-0 bottom-0 bg-black/62 px-2 py-1 text-[10px] font-black text-white">#{ix + 1} · {REGIONS[p[3]]} · {p[1]}–{p[2]}</span>
@@ -114,7 +127,7 @@ export function StickerStudio({ appearance: a, female, age, seed, onChange }: {
   const st = a.sticker ?? { face: 0, hair: 0, outfit: "painted", palette: 0, pattern: 0, expression: "vui", bg: Math.abs(seed) % AVBG.length };
   const [pose, setPose] = useState("");
   const set = (p: Partial<typeof st>) => onChange({ ...a, sticker: { ...st, ...p } });
-  const chip = (on: boolean) => `min-h-9 rounded-full px-3 text-xs font-bold ${on ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/9"}`;
+  const chip = (on: boolean) => `min-h-9 rounded-full px-3 text-xs font-bold ${on ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/9"}`;
   const exportWebp = async () => {
     const cv = document.createElement("canvas"); cv.width = 800; cv.height = 1200;
     const cx = cv.getContext("2d")!;
@@ -128,18 +141,18 @@ export function StickerStudio({ appearance: a, female, age, seed, onChange }: {
   };
   return (
     <section className="mt-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3.5">
-      <b className="text-sm">Sticker painted — ghép lớp trên nhân vật đẹp của bạn</b>
-      <p className="pt-0.5 text-xs text-[var(--dim)]">Hình chính luôn là nhân vật painted sắc nét, cute/xinh/có nét bạn đã chọn ở trên — không hình flat. Bạn ghép thêm nền lung linh trong {AVBG.length} họa tiết, khung, pose hành động và xuất ảnh; recipe lưu vào save, đổi nền không đổi mặt.</p>
+      <b className="text-sm">Nhãn dán — ghép lớp trên nhân vật đẹp của bạn</b>
+      <p className="pt-0.5 text-xs text-[var(--dim)]">Ghép nhân vật của bạn với một trong {AVBG.length} nền, thêm khung và dáng rồi xuất ảnh. Đổi nền không đổi gương mặt.</p>
       <div className={`relative mx-auto mt-2 max-w-[300px] overflow-hidden rounded-[2rem] ${FRAMES[st.palette % FRAMES.length]![1]}`}>
         <Avatar2D appearance={{ ...a, sticker: st }} age={Math.max(3, age)} female={female} seed={seed} height={400} />
         {pose && POSES[pose] && <img src={POSES[pose]} alt="" className="actor-live absolute bottom-2 right-1 h-[46%] object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,.5)]" />}
       </div>
-      <div className="pt-3"><span className="text-[11px] font-black uppercase tracking-wider text-[var(--dim)]">Nhân vật sticker painted (16+)</span>
+      <div className="pt-3"><span className="text-[11px] font-black uppercase tracking-wider text-[var(--dim)]">Nhân vật nhãn dán (16+)</span>
         <div className="mt-1 grid grid-cols-4 gap-1.5">
-          <button type="button" onClick={() => set({ outfit: "painted" })} className={`rounded-2xl border-2 p-2 text-[11px] font-black ${!STICKER_CHARS[st.outfit] ? "border-[var(--accent)]" : "border-white/12"}`}>Nhân vật của tôi</button>
+          <button type="button" onClick={() => set({ outfit: "painted" })} className={`rounded-2xl border-2 p-2 text-[11px] font-black ${!STICKER_CHARS[st.outfit] ? "border-[var(--teal)]" : "border-white/12"}`}>Nhân vật của tôi</button>
           {STICKER_LABELS.filter(([, , f]) => f === female).map(([id, label]) => (
             <button key={id} type="button" aria-label={`Sticker ${label}`} aria-pressed={st.outfit === id} onClick={() => set({ outfit: id })}
-              className={`relative overflow-hidden rounded-2xl border-2 ${st.outfit === id ? "border-[var(--accent)]" : "border-transparent"}`}>
+              className={`relative overflow-hidden rounded-2xl border-2 ${st.outfit === id ? "border-[var(--teal)]" : "border-transparent"}`}>
               <img src={AVBG[(id.length * 31) % AVBG.length]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
               <img src={STICKER_CHARS[id]} alt="" loading="lazy" className="relative aspect-[3/4] w-full object-contain" />
               <span className="absolute inset-x-0 bottom-0 bg-black/62 px-1 py-0.5 text-[9px] font-black text-white">{label}</span>
@@ -156,7 +169,7 @@ export function StickerStudio({ appearance: a, female, age, seed, onChange }: {
         <div className="mt-1 grid grid-cols-6 gap-1.5">
           {Array.from({ length: 12 }, (_, i) => (st.bg + i * 29) % AVBG.length).map(ix => (
             <button key={ix} type="button" aria-label={`Nền họa tiết ${ix + 1}`} onClick={() => set({ bg: ix })}
-              className={`overflow-hidden rounded-xl border-2 ${st.bg === ix ? "border-[var(--accent)]" : "border-transparent"}`}>
+              className={`overflow-hidden rounded-xl border-2 ${st.bg === ix ? "border-[var(--teal)]" : "border-transparent"}`}>
               <img src={AVBG[ix]} alt="" loading="lazy" className="aspect-[3/4] w-full object-cover" />
             </button>
           ))}
@@ -165,7 +178,7 @@ export function StickerStudio({ appearance: a, female, age, seed, onChange }: {
         <button type="button" onClick={() => set({ bg: Math.floor(Math.random() * AVBG.length) })} className="min-h-11 rounded-2xl bg-white/10 text-sm font-bold">Random nền</button>
         <button type="button" onClick={() => { set({ bg: Math.floor(Math.random() * AVBG.length), palette: Math.floor(Math.random() * FRAMES.length) }); setPose(POSE_PICKS[1 + Math.floor(Math.random() * (POSE_PICKS.length - 1))]!); }}
           className="min-h-11 rounded-2xl bg-white/10 text-sm font-bold">Random sticker</button>
-        <button type="button" onClick={() => void exportWebp()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl bg-white text-sm font-black text-black"><Download size={15} /> Xuất WebP</button>
+        <button type="button" onClick={() => void exportWebp()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] text-sm font-black text-[var(--text)]"><Download size={15} /> Xuất WebP</button>
       </div>
       <p className="num pt-2 text-[11px] text-[var(--dim)]">Recipe: nền #{st.bg + 1}/{AVBG.length} · khung {FRAMES[st.palette % FRAMES.length]![0]}{a.identity !== undefined ? ` · nhân vật #${a.identity + 1}` : " · nhân vật theo seed"} — xuất kèm trong .lifechar ở mục Thêm.</p>
     </section>
@@ -191,8 +204,8 @@ export function BackgroundGallery() {
   const rows = (all[tab] ?? []).filter(([k]) => !q.trim() || norm(k).includes(norm(q)));
   return (
     <section className={`${card} mt-4`}>
-      <b>Thư viện background 2D — {BG_COUNT} nền + {Object.keys(POSES).length} pose</b>
-      <p className="pb-2 pt-0.5 text-xs text-[var(--dim)]">3D đang tắt chờ chốt công nghệ; mọi bối cảnh dùng tranh painted có safe zone cho nhân vật/NPC/UI, parallax và ánh sáng theo buổi. Bấm một nền để tải ảnh về.</p>
+      <b>Ảnh nền: {BG_COUNT} nền, {Object.keys(POSES).length} dáng</b>
+      <p className="pb-2 pt-0.5 text-xs text-[var(--dim)]">Bấm một nền để tải ảnh về.</p>
       <Chips items={Object.keys(all)} value={tab} onChange={setTab} label="Nhóm background" />
       <input aria-label="Tìm background" value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm: cafe, cruise, wedding, gym…"
         className="mb-2 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm" />
@@ -344,7 +357,7 @@ export function AssetPacks({ game, update }: { game: Game; update: UpdateFn }) {
         </select>
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => void exportChar()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl bg-white text-[13px] font-black text-black"><Download size={14} /> .lifechar</button>
+        <button type="button" onClick={() => void exportChar()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] text-[13px] font-black text-[var(--text)]"><Download size={14} /> .lifechar</button>
         <button type="button" onClick={() => void exportPack()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl bg-white/10 text-[13px] font-bold"><Download size={14} /> Pack .zip</button>
         <button type="button" onClick={() => ref.current?.click()} className="flex min-h-11 items-center justify-center gap-1 rounded-2xl bg-[var(--accent)] text-[13px] font-black text-[var(--on-accent)]"><Upload size={14} /> Import</button>
       </div>

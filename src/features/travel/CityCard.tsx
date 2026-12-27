@@ -62,15 +62,15 @@ export function CityCard({ selected, selCountry, samePlace, dist, flight, here, 
           </button>
         </div>
       </div>
-      <p className="py-2.5 leading-relaxed text-[#d3d9e8]">{selected.vibe}</p>
+      <p className="py-2.5 leading-relaxed text-[var(--soft)]">{selected.vibe}</p>
       <p className="text-sm text-[var(--dim)]"><b className="text-[var(--text)]">Ngành mạnh:</b> {selected.fields}. {selCountry.culture}</p>
       <div className="mt-3 grid gap-x-5 gap-y-1.5 sm:grid-cols-2">
-        <Meter label="Chi phí sống" value={clamp(selCountry.cost * selected.cost * 62)} color="#f06a6a" />
-        <Meter label="Việc & lương" value={selected.jobs} color="#e8a33d" />
-        <Meter label="Học tập" value={selected.study} color="#7aa2f7" />
-        <Meter label="Hẹn hò / đêm" value={selected.night} color="#f08ac0" />
+        <Meter label="Chi phí sống" value={clamp(selCountry.cost * selected.cost * 62)} color="var(--coral)" />
+        <Meter label="Việc & lương" value={selected.jobs} color="var(--accent)" />
+        <Meter label="Học tập" value={selected.study} color="var(--sky)" />
+        <Meter label="Hẹn hò / đêm" value={selected.night} color="var(--rose)" />
         <Meter label="An toàn" value={selected.safe} />
-        <Meter label="Văn hóa" value={selected.culture} color="#c9a6f2" />
+        <Meter label="Văn hóa" value={selected.culture} color="var(--plum)" />
       </div>
       <p className="pt-2 text-[11px] text-[var(--dim)]">
         {selected.curated ? "Thành phố curated chi tiết của game. " : "Chỉ số game suy ra từ dân số, GDP PPP/người của quốc gia, vĩ độ và cấp hành chính — thang tương đối để chơi, không phải thống kê chính thức. "}
@@ -92,7 +92,7 @@ export function CityCard({ selected, selCountry, samePlace, dist, flight, here, 
         <button type="button" disabled={samePlace || flying || !ticket} onClick={travel} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}>
           <Plane size={16} /> {!ticket ? "Cần giấy tờ & vé trước" : !ticket.checkedIn ? "Check-in trước khi khởi hành" : `Khởi hành · ở lại ${moneyFmt(stay, here)}`}
         </button>
-        <button type="button" disabled={samePlace || flying || game.age < 16 || !ticket} onClick={() => move(false)} className={`${btn} bg-white text-black`}>
+        <button type="button" disabled={samePlace || flying || game.age < 16 || !ticket} onClick={() => move(false)} className={`${btn} border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>
           <Home size={16} /> Chuyển đến sống
         </button>
         <button type="button" disabled={samePlace || flying || game.age < 16 || !ticket} onClick={() => move(true)} className={`${btn} border border-[var(--border)] bg-[var(--surface2)]`}>
@@ -102,7 +102,7 @@ export function CityCard({ selected, selCountry, samePlace, dist, flight, here, 
           <Briefcase size={16} /> Việc remote / local
         </button>
         <button type="button" disabled={flying || game.age < 18 || game.rating === "safe"} onClick={meet}
-          className={`${btn} col-span-2 bg-[var(--coral)] text-black`}>
+          className={`${btn} col-span-2 bg-[var(--coral)] text-[var(--on-coral)]`}>
           <Heart size={16} /> Gặp người địa phương ở {selected.name}
         </button>
       </div>

@@ -31,7 +31,7 @@ export function Activities({ game, update }: { game: Game; update: UpdateFn }) {
       <div className="mt-2.5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {cards.filter(x => x[4]).map(([id, Icon, t, d]) => (
           <button key={id} type="button" onClick={() => setOpen(id)}
-            className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left transition active:scale-[.98]">
+            className="flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left transition active:scale-[.98]">
             <span className="relative block">
               <img src={CARD_IMG[id]} alt="" loading="lazy" className="h-24 w-full object-cover sm:h-28" />
               <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-xl bg-black/55 text-[var(--accent)] backdrop-blur"><Icon size={17} /></span>
