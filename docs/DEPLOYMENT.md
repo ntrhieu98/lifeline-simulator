@@ -4,7 +4,7 @@ Repository: `ntrhieu98/lifeline-simulator`
 Game: **Một Đời** (Vietnamese) / **Lifeline** (English, working title)
 Target public URL after Pages is enabled: `https://ntrhieu98.github.io/lifeline-simulator/`
 
-> Status: source is live in `src/`, CI (`.github/workflows/ci.yml`) and GitHub Pages deploy (`.github/workflows/deploy-pages.yml`) use pnpm (pinned by `packageManager` in `package.json`). Asset binaries are **not** committed to Git; runtime asset hosting via Cloudflare R2 is planned (currently the Pages workflow pulls the v1 asset pack from GitHub Releases).
+> Status: source is live in `src/`, CI (`.github/workflows/ci.yml`) and GitHub Pages deploy (`.github/workflows/deploy-pages.yml`) use pnpm (pinned by `packageManager` in `package.json`). Asset binaries are **not** committed to Git; runtime asset hosting via Cloudflare R2 is planned (currently the Pages workflow pulls the v2 asset pack from GitHub Releases).
 
 ## 1. Goals
 

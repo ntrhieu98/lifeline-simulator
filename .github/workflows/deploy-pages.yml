@@ -15,9 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ASSET_TAG: assets-v1
-  ASSET_ZIP: lifeline-assets-v1.zip
-  ASSET_SHA256: ab0d4dc77eb62235c548f9875d31bb3fe2c151ce2c06b0e1f0e2562509a02012
+  ASSET_TAG: assets-v2
+  ASSET_ZIP: lifeline-assets-v2.zip
+  ASSET_SHA256: a9ee0c54bbde2bc3ba0c4a117e1875efb7c3fef2915f682663b9db6cdc922581
 
 jobs:
   deploy:
@@ -38,29 +38,12 @@ jobs:
           cache: pnpm
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
-      - name: Get asset pack (bootstrap Release on first run)
+      - name: Get asset pack
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if gh release view "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release download "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET_ZIP.part-*" --pattern "$ASSET_ZIP.sha256"
-          else
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-00" "https://muse.ai/files/1350310551502959/1698017115352531/txg76rqu8h643dwzq5wbfwld/lifeline-assets-v1.zip.part-00"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-01" "https://muse.ai/files/1350310551502959/1649562736383265/zqyghor8d050qmk3eejdoxmu/lifeline-assets-v1.zip.part-01"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-02" "https://muse.ai/files/1350310551502959/1040652895762548/mifmdqg4xl4rky715u13ipgd/lifeline-assets-v1.zip.part-02"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-03" "https://muse.ai/files/1350310551502959/2145063302828146/cfcbr6hntokjp62nwonhl3md/lifeline-assets-v1.zip.part-03"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-04" "https://muse.ai/files/1350310551502959/29524417167212896/rt6zz3cwphui1qf2ikq2a5gx/lifeline-assets-v1.zip.part-04"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-05" "https://muse.ai/files/1350310551502959/1489051963427141/b17d6um19z7lcjoqmf0qywza/lifeline-assets-v1.zip.part-05"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-06" "https://muse.ai/files/1350310551502959/1687913672888290/wzn9hcyb21z3wejfbflhnqtn/lifeline-assets-v1.zip.part-06"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-07" "https://muse.ai/files/1350310551502959/1198240579616647/nf4i45ux0exiihqoz1b4v0pw/lifeline-assets-v1.zip.part-07"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-08" "https://muse.ai/files/1350310551502959/1646893456700651/12iuxgeunqrzap5uo3ybbijo/lifeline-assets-v1.zip.part-08"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.part-09" "https://muse.ai/files/1350310551502959/1555455003151589/tw9lnm0gog0nlj7g2wv8i10e/lifeline-assets-v1.zip.part-09"
-            curl -fL --retry 3 -o "lifeline-assets-v1.zip.sha256" "https://muse.ai/files/1350310551502959/1158331290162865/phzb12llngrl0pmu0mx4x13a/lifeline-assets-v1.zip.sha256"
-            cat "$ASSET_ZIP".part-* > "$ASSET_ZIP"
-            echo "$ASSET_SHA256  $ASSET_ZIP" | sha256sum --check --strict
-            gh release create "$ASSET_TAG" "$ASSET_ZIP".part-* "$ASSET_ZIP.sha256" --repo "$GITHUB_REPOSITORY" --title "Asset pack v1" --notes "Runtime asset pack for Một Đời · Lifeline (3,226 files). Art CC BY-NC-SA 4.0; GeoNames CC BY 4.0."
-          fi
+          gh release download "$ASSET_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET_ZIP.part-*" --pattern "$ASSET_ZIP.sha256"
           cat "$ASSET_ZIP".part-* > "$ASSET_ZIP"
           rm -f "$ASSET_ZIP".part-*
       - name: Verify asset pack SHA-256

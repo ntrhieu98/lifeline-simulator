@@ -38,8 +38,10 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
   Giấy phép MIT của repo cũng không phủ mô tả nhân vật trong `data/`, nên dự
   án không dùng phần chữ đó: nhân vật và prompt trong `scripts/art/` là tự viết.
 - **FLUX.2 [klein]** (Black Forest Labs, bản `x/flux2-klein` trên Ollama) — model
-  chạy tại máy để tạo ảnh trong `src/assets/generated/` và vẽ lại một phần
-  `src/assets/painted/` (danh sách: `scripts/art/redraws.json`). Giấy phép **Apache 2.0**.
+  chạy tại máy để tạo ảnh trong `src/assets/generated/` và vẽ lại toàn bộ
+  `src/assets/painted/`, `src/assets/ages/` cùng 8 ảnh trang phục trong
+  `src/assets/sticker/` (danh sách: `scripts/art/redraws.json`). Người trong ảnh do
+  AI tạo, không phải người thật. Giấy phép của model: **Apache 2.0**.
 - **Claude Code Game Studios** 1.3.0 — bốn skill, năm agent và tài liệu kèm
   theo trong `.claude/`, giấy phép **MIT**
   (`.claude/docs/GAME-STUDIOS-LICENSE`,
@@ -53,10 +55,10 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
   artwork AI-generated và procedural tạo riêng cho dự án này, nguyên
   bản, không sao chép nhân vật/thương hiệu của bên thứ ba. Giấy phép
   phát hành của dự án là **CC BY-NC-SA 4.0** (`LICENSE-ART.md`) trừ khi
-  manifest ghi khác; các binary này chưa upload lên GitHub trong lúc chờ
-  đóng gói/storage plan, `assets/manifest.json` là hồ sơ đầy đủ để
-  chốt quyết định, và `pnpm run assets:placeholder` sinh placeholder
-  1×1 để CI build được trong lúc chờ.
+  manifest ghi khác; các binary này không nằm trong Git mà ở gói
+  `assets-v2` trong GitHub Releases, `assets/manifest.json` là hồ sơ đầy đủ,
+  và `pnpm run assets:placeholder` sinh placeholder 1×1 để CI build được
+  khi không tải gói.
 - **Microsoft Rocketbox** (MIT, © 2020 Microsoft) — model GLB 3D
   **không** nằm trong bản export này (3D đang tắt chờ chốt công nghệ).
   Nếu bật lại, kèm nguyên văn giấy phép MIT của Rocketbox.

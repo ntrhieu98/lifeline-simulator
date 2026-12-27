@@ -12,8 +12,13 @@ const ASSETS = join(ROOT, "src/assets");
 // "project" = tạo cho dự án này (AI-generated/procedural, nguyên bản);
 // giấy phép phát hành của dự án chưa chốt nên binary chưa upload cho tới
 // khi maintainer quyết định — manifest là hồ sơ để quyết định đó.
+const FLUX = { origin: "AI-generated for this project with FLUX.2 [klein]", license: "CC-BY-NC-SA-4.0 (see LICENSE-ART.md)" };
 const PROVENANCE = {
   bgm: { origin: "original loops composed for this project", license: "CC0-1.0 (see src/assets/bgm/LICENSE-BGM.md)" },
+  generated: FLUX,
+  painted: FLUX,
+  ages: FLUX,
+  models: { origin: "MakeHuman base mesh and targets (CC0-1.0); hair, clothes, materials and motion made for this project", license: "CC-BY-NC-SA-4.0 (see LICENSE-ART.md)" },
   "cities.geo": { origin: "GeoNames cities500 + countryInfo + admin1Codes", license: "CC-BY-4.0 (attribution in docs/ATTRIBUTION.md)" },
   "earth.jpg": { origin: "NASA Blue Marble via three-globe example assets, resized 2048x1024", license: "NASA public domain imagery; verify before redistribution" },
 };
