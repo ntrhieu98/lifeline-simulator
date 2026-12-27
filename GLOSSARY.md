@@ -44,6 +44,19 @@ _Avoid_: Daily quest, day plan
 A moment when the player must choose how to respond before the character’s life can advance.
 _Avoid_: Notification, reminder
 
+**Action Queue**:
+The ordered list of activities the player has requested for the playable character, such as sitting down to eat and then going to bed.
+_Avoid_: Event queue, activity log
+
+**Daily Need**:
+One of six changing conditions that motivate a character’s everyday choices, covering hunger, energy, hygiene, bladder, fun and social contact.
+
+**Autonomy**:
+A character’s ability to choose activities based on needs, personality, preferences and schedule. The player can switch it off for the playable character.
+
+**Temporary Mood**:
+A time-limited emotional response that affects choices and expressions. The event behind it may remain an **NPC Memory** after the feeling fades.
+
 ### Social Life
 
 **NPC Memory**:
@@ -69,3 +82,23 @@ _Avoid_: Event queue
 **Life Album**:
 A chronological collection of illustrated milestones, people, places and choices from a character’s life. Family keepsakes in the album can be revisited by later generations.
 _Avoid_: Activity log, NPC memory
+
+### Character Appearance
+
+**Appearance Recipe**:
+A reusable set of choices for a character’s face, body, hair, makeup, clothing and accessories.
+_Avoid_: Portrait, character identity
+
+**Inherited Features**:
+Physical characteristics passed down through a character’s family, such as eye shape, jawline and natural hair color. Relatives can share recognizable features while retaining individual differences.
+_Avoid_: Outfit, family reputation
+
+### Housing
+
+**Home Layout**:
+The arrangement of rooms across floors and the placement of furnishings in a household’s home.
+_Avoid_: Decoration list
+
+**Furnishing**:
+An individual item placed in a home, with its own position, orientation, appearance and condition. A character can use a furnishing for activities such as sleeping in a bed or working at a desk.
+_Avoid_: Furniture category

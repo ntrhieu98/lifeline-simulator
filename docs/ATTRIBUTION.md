@@ -23,6 +23,27 @@ kích thước, SHA-256, nguồn gốc, giấy phép). Kiểm tra bằng
   resize 2048×1024) từ ảnh NASA Blue Marble qua three-globe example
   assets. Ảnh NASA thuộc public domain; xác nhận lại trước khi
   redistributate kèm giấy phép dự án.
+- **MakeHuman** — thân, mặt và các biến dạng khuôn mặt của
+  `src/assets/models/an.glb` và `minh.glb` lấy từ base mesh và targets của
+  MakeHuman, giấy phép **CC0-1.0**
+  (https://static.makehumancommunity.org/about/license.html), đọc qua add-on
+  [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/). Mã của MPFB
+  theo GPL, chỉ dùng lúc dựng trong Blender và không nằm trong game. Tóc,
+  quần áo, giày, vật liệu và chuyển động do dự án tự làm.
+- **AI Pose Gallery** — chỉ dùng để tham khảo bằng mắt cho trang phục và
+  dáng đứng của An và Minh (thẻ `char_015`, `char_885`, `full_single_P015`)
+  và cho định hướng hình ảnh (`char_002`, `char_003`, `char_006`), từ
+  https://github.com/anhao/ai-pose-gallery-zh. Ảnh thuộc tác giả gốc, không
+  nằm trong giấy phép MIT của mã nguồn, và không có trong game.
+  Giấy phép MIT của repo cũng không phủ mô tả nhân vật trong `data/`, nên dự
+  án không dùng phần chữ đó: nhân vật và prompt trong `scripts/art/` là tự viết.
+- **FLUX.2 [klein]** (Black Forest Labs, bản `x/flux2-klein` trên Ollama) — model
+  chạy tại máy để tạo ảnh trong `src/assets/generated/` và vẽ lại một phần
+  `src/assets/painted/` (danh sách: `scripts/art/redraws.json`). Giấy phép **Apache 2.0**.
+- **Claude Code Game Studios** 1.3.0 — bốn skill, năm agent và tài liệu kèm
+  theo trong `.claude/`, giấy phép **MIT**
+  (`.claude/docs/GAME-STUDIOS-LICENSE`,
+  https://github.com/Donchitos/Claude-Code-Game-Studios). Không nằm trong game.
 
 ## Asset của dự án
 

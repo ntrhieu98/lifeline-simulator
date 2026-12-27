@@ -1,0 +1,3 @@
+# Derive character bodies from the MakeHuman base mesh
+
+The Blender handoff asked for original models, but a semi-realistic body scripted from nothing would take far longer and look worse, and the 34 saved face parameters need matching deformations. We start from the CC0 MakeHuman base mesh and its shape targets through MPFB, and make the hair, clothing, materials and motion ourselves. MPFB itself is GPL and stays a build tool: only its CC0 mesh data reaches the exported models. The cost is a shared topology for every character, so replacing the base later means rebuilding the clothing and the parameter mapping.

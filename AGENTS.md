@@ -90,7 +90,7 @@ pnpm run build
 
 - Sexual content requires the player character and every NPC involved to be 18 or older. Check both ages in the rule itself, not only in the UI.
 - It also requires consent and stays fade-to-black. Never loosen or bypass an existing age check.
-- Keep 3D off. Do not import `three`, `models3d.ts`, `baby.ts` or `characterCustom.ts` into the running app.
+- Keep 3D off by default. Load Three.js, React Three Fiber and Drei only in lazy chunks, for the experimental apartment and for the main-screen character when the player picks 3D in the display settings (`view` in `src/services/display.ts`). Keep 2D available and do not import `src/legacy3d/` into the running app.
 
 ## Assets
 
@@ -140,3 +140,7 @@ GitHub Issues in `ntrhieu98/lifeline-simulator` via the `gh` CLI (PRs as a reque
 ### Domain docs
 
 Single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+## **awesome-gamedev-agent-skills**
+
+For any game-development task, load the `router` skill first and follow the skill it points to.
