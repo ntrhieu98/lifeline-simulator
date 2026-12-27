@@ -42,8 +42,8 @@ export function Dark({ game, update }: { game: Game; update: UpdateFn }) {
   return (
     <div>
       <div className="rounded-2xl bg-[var(--coral)]/10 p-3">
-        <Bar label="Dấu vết / điều tra" value={heat} color="#f06a6a" />
-        <p className="pt-1.5 text-xs text-[#c6cddd]">{heat < 30 ? "Cảnh sát chưa để ý. Dừng lúc này là dễ nhất." : heat < 60 ? "⚠ Đã có hồ sơ theo dõi. Mỗi việc nữa đều cộng dồn chứng cứ." : "🚨 Điều tra đang khép vòng. Việc tiếp theo rất dễ là còng tay."} Án tích: {game.crime?.record ?? 0} · tiền nhanh luôn có hóa đơn.</p>
+        <Bar label="Dấu vết / điều tra" value={heat} color="var(--coral)" />
+        <p className="pt-1.5 text-xs text-[var(--soft)]">{heat < 30 ? "Cảnh sát chưa để ý. Dừng lúc này là dễ nhất." : heat < 60 ? "⚠ Đã có hồ sơ theo dõi. Mỗi việc nữa đều cộng dồn chứng cứ." : "🚨 Điều tra đang khép vòng. Việc tiếp theo rất dễ là còng tay."} Án tích: {game.crime?.record ?? 0} · tiền nhanh luôn có hóa đơn.</p>
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {DARK_JOBS.map(j => (
@@ -70,7 +70,7 @@ export function Dark({ game, update }: { game: Game; update: UpdateFn }) {
           </button>
         ))}
       </div>
-      <button type="button" className={`${btn} mt-3 bg-[var(--teal)] text-black`} onClick={() => update(g => {
+      <button type="button" className={`${btn} mt-3 bg-[var(--teal)] text-[var(--on-teal)]`} onClick={() => update(g => {
         g.crime ??= { heat: 0, record: 0, prisonYears: 0, served: 0, good: 0, offenses: [] };
         g.crime.heat = clamp(g.crime.heat - 22); applyFx(g, { happy: 8, stress: -10 });
         const m = "Bạn rời nhóm, trả nốt món nợ và cắt liên lạc. Hoàn lương không ồn ào — nó chỉ là mỗi ngày chọn lại điều đúng."; log(g, m); return m;
@@ -79,10 +79,10 @@ export function Dark({ game, update }: { game: Game; update: UpdateFn }) {
         <Sheet onClose={() => sentence(trial, "tu-bao")} label="Phiên tòa">
           <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[.18em] text-[var(--coral)]"><Scale size={15} /> Điều tra → Phiên tòa</p>
           <h3 className="mt-1 text-2xl font-black">Bị truy tố: {trial}</h3>
-          <p className="pt-2 text-sm text-[#c6cddd]">Chứng cứ {heat}/100, án tích {game.crime?.record ?? 0}. Kết quả phụ thuộc chứng cứ và cách bạn đối diện — không phải một lần tung xúc xắc mù.</p>
+          <p className="pt-2 text-sm text-[var(--soft)]">Chứng cứ {heat}/100, án tích {game.crime?.record ?? 0}. Kết quả phụ thuộc chứng cứ và cách bạn đối diện — không phải một lần tung xúc xắc mù.</p>
           <div className="mt-4 space-y-2">
-            <button type="button" onClick={() => sentence(trial, "luat-su")} className={`${btn} bg-white text-black`}>Thuê luật sư giỏi · {moneyFmt(costOf(game, 6000), c)}</button>
-            <button type="button" onClick={() => sentence(trial, "nhan-toi")} className={`${btn} bg-[var(--teal)] text-black`}>Nhận tội + bồi thường nạn nhân (giảm án)</button>
+            <button type="button" onClick={() => sentence(trial, "luat-su")} className={`${btn} border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Thuê luật sư giỏi · {moneyFmt(costOf(game, 6000), c)}</button>
+            <button type="button" onClick={() => sentence(trial, "nhan-toi")} className={`${btn} bg-[var(--teal)] text-[var(--on-teal)]`}>Nhận tội + bồi thường nạn nhân (giảm án)</button>
             <button type="button" onClick={() => sentence(trial, "tu-bao")} className={`${btn} bg-white/8 text-sm`}>Tự bào chữa, phó mặc</button>
           </div>
         </Sheet>

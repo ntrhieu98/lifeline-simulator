@@ -24,7 +24,7 @@ export function RepairTalk({ r, repairOpen, game, setRepairOpen, update }: {
       : (
     <div className="flex flex-wrap gap-1.5 pt-1.5">
       {([["apology", "Xin lỗi cụ thể, không biện minh"], ["listen", "Lắng nghe hết, không cắt lời"], ["space", "Cho không gian, hẹn ngày nói lại"]] as const).map(([how, label]) => (
-        <button key={how} type="button" className="min-h-9 rounded-full bg-[var(--coral)]/16 px-3 text-xs font-bold text-[#ffb4b4]"
+        <button key={how} type="button" className="min-h-9 rounded-full bg-[var(--coral)]/16 px-3 text-xs font-bold text-[var(--coral)]"
           onClick={() => { setRepairOpen(null); update(g => {
             const n = g.rels.find(x => x.id === r.id)!;
             const res = n.resentment ?? 0;

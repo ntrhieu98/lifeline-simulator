@@ -34,7 +34,7 @@ export function Specialization({ game, open }: { game: Game; open: (task: JobTas
         <ol className="space-y-2">
           {stages.map(([name], i) => (
             <li key={name} className={`flex items-center gap-2 text-sm ${i === step ? "font-bold" : "text-[var(--dim)]"}`}>
-              <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${i <= step ? "bg-[var(--teal)] text-black" : "bg-white/10"}`}>
+              <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs ${i <= step ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/10"}`}>
                 {i < step ? "✓" : i + 1}
               </span>{name}
             </li>
@@ -43,7 +43,7 @@ export function Specialization({ game, open }: { game: Game; open: (task: JobTas
         {task ? <>
           <p className="mt-3 text-sm leading-relaxed">{task.d}</p>
           <button type="button" disabled={!available} onClick={() => open(task)}
-            className="mt-3 min-h-11 w-full rounded-xl bg-[var(--teal)] px-2 text-sm font-black text-black disabled:opacity-50">
+            className="mt-3 min-h-11 w-full rounded-xl bg-[var(--teal)] px-2 text-sm font-black text-[var(--on-teal)] disabled:opacity-50">
             {available ? `Xem nhiệm vụ · ${days} ngày · +${task.xp} XP nếu đạt` : `Còn ${daysLeft(game)} ngày, cần ${days} ngày`}
           </button>
         </> : <p className="mt-3 text-sm font-bold text-[var(--teal)]">Bạn đã hoàn tất nhánh {branch.title}.</p>}

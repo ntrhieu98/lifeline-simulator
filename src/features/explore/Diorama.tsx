@@ -87,9 +87,9 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
     const grad = ctx.createLinearGradient(0, H - 120, 0, H);
     grad.addColorStop(0, "rgba(8,10,18,0)"); grad.addColorStop(1, "rgba(8,10,18,.82)");
     ctx.fillStyle = grad; ctx.fillRect(0, H - 120, W, 120);
-    ctx.fillStyle = "#f2ede4"; ctx.font = "800 34px 'Be Vietnam Pro', system-ui, sans-serif";
+    ctx.fillStyle = "var(--text)"; ctx.font = "800 34px 'Be Vietnam Pro', system-ui, sans-serif";
     ctx.fillText(`${state.name} · ${ageOf(state)} tuổi — ${event}`, 36, H - 58, W - 72);
-    ctx.fillStyle = "#e8a33d"; ctx.font = "700 22px 'Be Vietnam Pro', system-ui, sans-serif";
+    ctx.fillStyle = "var(--accent)"; ctx.font = "700 22px 'Be Vietnam Pro', system-ui, sans-serif";
     ctx.fillText(`Một Đời · Living Diorama · Quý ${quarterOf(state)}/${yearOf(state)} · ${MOOD_VI[dominantMood(state)]}`, 36, H - 24, W - 72);
     const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, "image/webp", 0.86));
     if (!blob) return;
@@ -142,7 +142,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#10141f] text-[var(--text)] lg:block lg:overflow-hidden" role="dialog" aria-modal="true" aria-label="Living Diorama">
+    <div className="keep-dark fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[var(--bg)] text-[var(--text)] lg:block lg:overflow-hidden" role="dialog" aria-modal="true" aria-label="Living Diorama">
       {/* Layer 0: canvas */}
       <div ref={canvasBox} className="relative order-2 h-[400px] shrink-0 lg:absolute lg:inset-0 lg:h-auto" style={{ filter: dir.filter }}>
         <Character3D appearance={appearance} age={ageOf(s)} female={game.female} sky={c.sky}
@@ -172,7 +172,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
         </div>
         {!!snaps.length && (
           <div className="pointer-events-none absolute left-4 top-24 hidden gap-1.5 lg:flex" aria-hidden>
-            {snaps.slice(-4).map(x => <img key={x.id} src={x.url} alt="" className="h-14 w-20 rounded-md border-2 border-[#c8a24a]/80 object-cover shadow-xl" />)}
+            {snaps.slice(-4).map(x => <img key={x.id} src={x.url} alt="" className="h-14 w-20 rounded-md border-2 border-[var(--accent)]/80 object-cover shadow-xl" />)}
           </div>
         )}
         {fade && <div className="fadeblack pointer-events-none absolute inset-0 z-20 bg-black" aria-hidden />}
@@ -208,7 +208,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
                 {story.milestone ? "Cột mốc" : story.adult ? "Storylet 18+ · fade-to-black" : "Storylet"} · Quý {quarterOf(s)}/{yearOf(s)}
               </p>
               <h2 className="mt-1 text-2xl font-black leading-tight">{story.title}</h2>
-              <p className="pt-2 text-[15px] leading-relaxed text-[#d3d9e8]">{story.body}</p>
+              <p className="pt-2 text-[15px] leading-relaxed text-[var(--soft)]">{story.body}</p>
               <div className="mt-4 space-y-2">
                 {story.choices.map(choice => {
                   const locked = choice.lockMood?.includes(mood);
@@ -226,12 +226,12 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
             <div>
               <h2 className="font-black">{s.finished ? "Mười năm đã khép lại" : "Dòng đời"}</h2>
               {outcome && <p className="mt-2 rounded-2xl bg-[var(--accent)]/10 p-3 text-sm leading-relaxed">{outcome}</p>}
-              {!!notes.length && <ul className="mt-2 space-y-1.5 text-[13px] text-[#c6cddd]">{notes.map((n, i) => <li key={i}>· {n}</li>)}</ul>}
+              {!!notes.length && <ul className="mt-2 space-y-1.5 text-[13px] text-[var(--soft)]">{notes.map((n, i) => <li key={i}>· {n}</li>)}</ul>}
               {s.finished && (
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <button type="button" onClick={() => setPanel("recap")} className="min-h-12 rounded-2xl bg-[var(--accent)] font-black text-[var(--on-accent)]">Xem Life Recap</button>
                   <button type="button" onClick={() => { setS(newDiorama(game.seed + Date.now() % 99991, game.name, s.rating)); setNotes([]); setOutcome(""); }}
-                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-white font-black text-black"><RotateCcw size={15} /> Chơi kiếp khác</button>
+                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-black text-[var(--text)]"><RotateCcw size={15} /> Chơi kiếp khác</button>
                 </div>
               )}
               <h3 className="mb-2 mt-5 text-sm font-black">Người thân thiết</h3>
@@ -246,7 +246,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
               </div>
               <h3 className="mb-1.5 mt-5 text-sm font-black">Nhật ký gần đây</h3>
               {s.log.slice(0, 7).map((l, i) => (
-                <p key={i} className="border-b border-white/7 py-2 text-[13px] leading-relaxed text-[#c6cddd]">
+                <p key={i} className="border-b border-white/7 py-2 text-[13px] leading-relaxed text-[var(--soft)]">
                   <b className="num text-[var(--accent)]">L{l.turn}</b> {l.text}
                 </p>
               ))}
@@ -258,7 +258,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
       {/* Drawer của dock */}
       {panel && (
         <section className={`order-4 z-40 m-3 max-h-[70dvh] overflow-y-auto rounded-3xl p-4 lg:absolute lg:bottom-24 lg:left-4 lg:m-0 lg:w-[430px] ${glass}`} aria-label="Bảng điều khiển">
-          <button type="button" aria-label="Đóng bảng" onClick={() => setPanel(null)} className="float-right grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={16} /></button>
+          <button type="button" aria-label="Đóng bảng" onClick={() => setPanel(null)} className="float-right relative z-10 grid h-9 w-9 place-items-center rounded-full bg-[var(--surface2)]"><X size={16} /></button>
           <Panels panel={panel} s={s} setS={setS} setToast={setToast} appearance={appearance}
             setAppearance={setAppearance} female={game.female} snaps={snaps}
             onCapture={() => void capture(`Quý ${quarterOf(s)}/${yearOf(s)} — ${ROOMS[s.room]!.name}`, s)} />
@@ -270,9 +270,9 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
         <nav className={`no-scrollbar flex gap-1 overflow-x-auto rounded-3xl p-2 ${glass}`} aria-label="Dock diorama">
           {dock.map(([id, Icon, label, badge]) => (
             <button key={label} type="button" aria-pressed={panel === id} onClick={() => setPanel(panel === id ? null : id)}
-              className={`relative flex min-h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[10px] font-bold ${panel === id ? "bg-white text-black" : "text-[#c6cddd] hover:bg-white/8"}`}>
+              className={`relative flex min-h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-[10px] font-bold ${panel === id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "text-[var(--soft)] hover:bg-white/8"}`}>
               <Icon size={19} />{label}
-              {!!badge && <span className="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-white">{badge}</span>}
+              {!!badge && <span className="absolute right-1 top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-[var(--on-coral)]">{badge}</span>}
             </button>
           ))}
         </nav>
@@ -282,7 +282,7 @@ export function Diorama({ game, onClose }: { game: Game; onClose: () => void }) 
         </button>
       </footer>
       {toast && (
-        <button type="button" onClick={() => setToast("")} className="fixed bottom-28 left-1/2 z-[60] w-[min(92vw,480px)] -translate-x-1/2 rounded-2xl bg-white px-4 py-3 text-left text-sm font-bold text-black shadow-2xl">
+        <button type="button" onClick={() => setToast("")} className="fixed bottom-28 left-1/2 z-[60] w-[min(92vw,480px)] -translate-x-1/2 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-4 py-3 text-left text-sm font-bold text-[var(--text)] shadow-2xl">
           {toast}
         </button>
       )}

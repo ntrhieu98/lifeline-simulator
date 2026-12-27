@@ -54,7 +54,7 @@ function Card({ icon: Icon, title, tint, children }: { icon: typeof IdCard; titl
     </section>
   );
 }
-const btn = "mt-3 min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-40";
+const btn = "mt-3 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)] disabled:opacity-40";
 
 export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn }) {
   const c = countryOf(game.country);
@@ -62,7 +62,7 @@ export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn })
   const r = ageRulesOf(game.country, game.female);
   const hasId = d.idCard ?? game.age >= r.id;
   const locked = (need: number, what: string) => (
-    <p className="flex items-start gap-2 text-[#c6cddd]"><Lock size={15} className="mt-0.5 shrink-0 text-[var(--coral)]" />
+    <p className="flex items-start gap-2 text-[var(--soft)]"><Lock size={15} className="mt-0.5 shrink-0 text-[var(--coral)]" />
       <span>Đủ <b>{need} tuổi</b> tại {c.name} mới được đăng ký/cấp {what} — dự kiến năm {game.year + need - game.age}.</span></p>
   );
   const [q, setQ] = useState("");
@@ -75,22 +75,22 @@ export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn })
       <h2 className="text-xl font-black">Hồ sơ & giấy tờ</h2>
       <p className="pb-3 text-sm text-[var(--dim)]">Ví giấy tờ của {game.name}. Số hiệu ẩn một phần; thủ tục mô phỏng trong game.</p>
       <div className="grid gap-3 lg:grid-cols-2">
-        <Card icon={Baby} title={`HỒ SƠ CHÀO ĐỜI · ${c.name}`} tint="linear-gradient(120deg,#3a2c4e,#5a4480)">
+        <Card icon={Baby} title={`HỒ SƠ CHÀO ĐỜI · ${c.name}`} tint="linear-gradient(120deg,#4a3029,#7a4a3a)">
           <p><b>{game.name}</b>{game.birthInfo ? ` · sinh ${game.birthInfo.date} · ${game.birthInfo.weightKg} kg · ${game.birthInfo.lengthCm} cm` : ""}</p>
           {d.birthCert
             ? <p className="text-[var(--dim)]">Giấy khai sinh & mã định danh: <b className="text-[var(--teal)]">đã đăng ký</b> — nền của mọi giấy tờ sau này.</p>
             : (<>
-              <p className="text-[#c6cddd]">Mới chào đời nên chưa có giấy tờ cá nhân nào — chỉ có hồ sơ bệnh viện. Cha mẹ/người giám hộ đăng ký khai sinh và quốc tịch theo luật {c.name}.</p>
+              <p className="text-[var(--soft)]">Mới chào đời nên chưa có giấy tờ cá nhân nào — chỉ có hồ sơ bệnh viện. Cha mẹ/người giám hộ đăng ký khai sinh và quốc tịch theo luật {c.name}.</p>
               <button type="button" className={btn} onClick={() => update(g => { g.docs ??= {}; g.docs.birthCert = true; const m = `Cha mẹ đã đăng ký khai sinh cho ${g.name} tại ${c.name}: có giấy khai sinh và mã định danh cá nhân.`; log(g, m, "year"); return m; }, { act: "doc-birth" })}>Cha mẹ đăng ký khai sinh</button>
             </>)}
         </Card>
-        <Card icon={IdCard} title={`CCCD / ID · ${c.name}`} tint="linear-gradient(120deg,#1c3a5e,#33506e)">
+        <Card icon={IdCard} title={`CCCD / ID · ${c.name}`} tint="linear-gradient(120deg,#24343d,#466370)">
           {game.age < r.id ? locked(r.id, "CCCD/ID") : hasId ? (<>
             <p><b>{game.name}</b> · {game.age} tuổi · {game.city}</p>
             <p className="num text-[var(--dim)]">Số {mask(docNo(game, "0"))} · còn hạn</p>
             <p className="pt-1 text-xs text-[var(--dim)]">Dùng cho: vé nội địa, ngân hàng, thuê nhà, việc làm.</p>
           </>) : (<>
-            <p className="text-[#c6cddd]">Đã đủ {r.id} tuổi — đi chụp ảnh, lấy vân tay và nhận thẻ căn cước đầu tiên.</p>
+            <p className="text-[var(--soft)]">Đã đủ {r.id} tuổi — đi chụp ảnh, lấy vân tay và nhận thẻ căn cước đầu tiên.</p>
             <button type="button" className={btn} onClick={() => update(g => { g.docs ??= {}; g.docs.idCard = true; applyFx(g, { stress: 2, happy: 3 }); const m = `Đã nhận CCCD/ID ${c.name} — cột mốc thành người có giấy tờ.`; log(g, m, "year"); return m; }, { act: "doc-id" })}>Làm CCCD / ID</button>
           </>)}
         </Card>
@@ -103,16 +103,16 @@ export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn })
               : <button type="button" className={btn} onClick={() => update(g => registerPassport(g), { act: "doc-passport" })}>{passportOk(game) ? "Cấp lại (mất/hỏng)" : "Gia hạn passport"}</button>}
           </>) : (<>
             {!d.birthCert && !hasId
-              ? <p className="flex items-start gap-2 text-[#c6cddd]"><Lock size={15} className="mt-0.5 shrink-0 text-[var(--coral)]" /><span>Chưa có giấy khai sinh thì chưa làm passport được — cha mẹ đăng ký khai sinh trước.</span></p>
+              ? <p className="flex items-start gap-2 text-[var(--soft)]"><Lock size={15} className="mt-0.5 shrink-0 text-[var(--coral)]" /><span>Chưa có giấy khai sinh thì chưa làm passport được — cha mẹ đăng ký khai sinh trước.</span></p>
               : (<>
-                <p className="text-[#c6cddd]">Chưa có passport — không xuất cảnh được. {game.age < r.passportSolo ? `Dưới ${r.passportSolo} tuổi tại ${c.name}: cha mẹ/người giám hộ đăng ký hộ, kèm giấy khai sinh + đồng ý của người đi cùng, hạn 5 năm.` : "Tự đăng ký được, hạn 10 năm."}</p>
+                <p className="text-[var(--soft)]">Chưa có passport — không xuất cảnh được. {game.age < r.passportSolo ? `Dưới ${r.passportSolo} tuổi tại ${c.name}: cha mẹ/người giám hộ đăng ký hộ, kèm giấy khai sinh + đồng ý của người đi cùng, hạn 5 năm.` : "Tự đăng ký được, hạn 10 năm."}</p>
                 <button type="button" className={btn} onClick={() => update(g => registerPassport(g), { act: "doc-passport" })}>Đăng ký passport · {game.age < 18 ? "cha mẹ nộp phí" : moneyFmt(60, c)}</button>
               </>)}
           </>)}
         </Card>
         <Card icon={Car} title="GIẤY PHÉP LÁI XE" tint="linear-gradient(120deg,#4a3418,#7a5a24)">
           {d.license ? <p className="num">Số {mask(d.license.no)} · hạng {d.license.classes} · hết hạn {d.license.expires}</p>
-            : game.age < r.moto ? locked(r.moto, `bằng lái xe máy (ô tô từ ${r.car} tuổi)`) : <p className="text-[#c6cddd]">Chưa có bằng — không tự lái được. {game.age < r.car ? `Đủ tuổi xe máy (${r.moto}); ô tô chờ tới ${r.car} tuổi tại ${c.name}.` : ""}</p>}
+            : game.age < r.moto ? locked(r.moto, `bằng lái xe máy (ô tô từ ${r.car} tuổi)`) : <p className="text-[var(--soft)]">Chưa có bằng — không tự lái được. {game.age < r.car ? `Đủ tuổi xe máy (${r.moto}); ô tô chờ tới ${r.car} tuổi tại ${c.name}.` : ""}</p>}
           {!d.license && game.age >= r.moto && (
             <button type="button" className={btn} onClick={() => update(g => {
               g.docs ??= {}; applyFx(g, { money: -320, stress: 6 });
@@ -122,7 +122,7 @@ export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn })
               const m = `Đậu bằng lái ${g.docs.license.classes}. Đường dài từ nay thuộc về bạn.`; log(g, m); return m;
             }, { act: "doc-license" })}>Học & thi bằng lái · {moneyFmt(320, c)}</button>)}
         </Card>
-        <Card icon={ShieldCheck} title="BẢO HIỂM & NGÂN HÀNG" tint="linear-gradient(120deg,#2c2444,#4a3a6e)">
+        <Card icon={ShieldCheck} title="BẢO HIỂM & NGÂN HÀNG" tint="linear-gradient(120deg,#2c3432,#4d605a)">
           {game.age < r.bank ? locked(r.bank, "tài khoản ngân hàng & thẻ riêng (trước đó cha mẹ giữ hộ)")
             : <p className="num"><CreditCard size={14} className="mr-1 inline" />Thẻ •••• {String(game.seed % 10000).padStart(4, "0")} · điểm tín dụng {game.bank?.credit ?? 650}</p>}
           <p className="text-[var(--dim)]">Bảo hiểm y tế/du lịch: {d.insured || game.bank?.insured ? "Đang hiệu lực" : "Chưa mua — visa nhiều nước yêu cầu"}</p>
@@ -160,7 +160,7 @@ export function DocumentsTab({ game, update }: { game: Game; update: UpdateFn })
       {visas.length ? <div className="grid gap-2.5 sm:grid-cols-2">{visas.map(([code, v]) => (
         <div key={code} className="rounded-3xl border border-[var(--teal)]/40 bg-[var(--teal)]/7 p-4">
           <b>{countryOf(code).flag} {countryOf(code).name}</b>
-          <p className="text-sm text-[#c6cddd]">{v.type} · {v.purpose} · lưu trú {v.stay} · hết hạn {v.expires}</p>
+          <p className="text-sm text-[var(--soft)]">{v.type} · {v.purpose} · lưu trú {v.stay} · hết hạn {v.expires}</p>
         </div>))}</div>
         : <p className="rounded-3xl bg-[var(--surface)] p-4 text-sm text-[var(--dim)]">Chưa có visa nào. Chọn một thành phố quốc tế ở Bản đồ — game sẽ chỉ rõ cần miễn visa, e-visa hay phỏng vấn.</p>}
 
@@ -214,7 +214,7 @@ export function TravelPanel({ game, update, toName, toCountry, dist, ticket, set
     <section className="mt-3 rounded-3xl border border-[var(--accent)]/40 bg-[var(--accent)]/6 p-4" aria-label="Giấy tờ và vé cho chuyến đi">
       <b className="flex items-center gap-2">{intl ? <Plane size={17} /> : <Bus size={17} />}
         {intl ? `Xuất cảnh: ${here.name} → ${dest.name}` : `Đi trong nước tới ${toName} — không cần passport/visa`}</b>
-      <p className="pt-1 text-sm text-[#c6cddd]">{req.label}{intl ? ` · lưu trú ${req.stay}` : ""}. Khoảng {dist.toLocaleString("vi-VN")} km.</p>
+      <p className="pt-1 text-sm text-[var(--soft)]">{req.label}{intl ? ` · lưu trú ${req.stay}` : ""}. Khoảng {dist.toLocaleString("vi-VN")} km.</p>
 
       {intl && !hasPassport && (
         <div className="mt-3 rounded-2xl bg-[var(--coral)]/12 p-3 text-sm">
@@ -223,7 +223,7 @@ export function TravelPanel({ game, update, toName, toCountry, dist, ticket, set
             ? <button type="button" className={btn} onClick={() => update(g => { g.docs!.passport!.pending = false; return "Đã nhận passport."; }, { act: "doc-passport-pickup" })}>Nhận passport đã đăng ký</button>
             : !game.docs?.birthCert && !game.docs?.idCard
               ? (<>
-                  <p className="pt-1 text-[#c6cddd]">Chưa có giấy khai sinh thì chưa làm passport được — cha mẹ/người giám hộ đăng ký khai sinh và quốc tịch trước.</p>
+                  <p className="pt-1 text-[var(--soft)]">Chưa có giấy khai sinh thì chưa làm passport được — cha mẹ/người giám hộ đăng ký khai sinh và quốc tịch trước.</p>
                   <button type="button" className={btn} onClick={() => update(g => { g.docs ??= {}; g.docs.birthCert = true; const m = `Cha mẹ đã đăng ký khai sinh cho ${g.name} tại ${here.name}: có giấy khai sinh và mã định danh cá nhân.`; log(g, m, "year"); return m; }, { act: "doc-birth" })}>Cha mẹ đăng ký khai sinh trước</button>
                 </>)
               : <button type="button" className={btn} onClick={() => update(g => registerPassport(g), { act: "doc-passport" })}>Đăng ký passport ngay</button>}
@@ -232,7 +232,7 @@ export function TravelPanel({ game, update, toName, toCountry, dist, ticket, set
       {intl && hasPassport && !hasVisa && (
         <div className="mt-3 rounded-2xl bg-[var(--coral)]/12 p-3 text-sm">
           <b className="text-[var(--coral)]">Bị chặn: chưa có visa {dest.name}.</b>
-          <p className="pt-1 text-[#c6cddd]">Hồ sơ: passport, ảnh, chứng minh tài chính, vé khứ hồi dự kiến, khách sạn, bảo hiểm du lịch{req.kind === "embassy" ? ", lịch phỏng vấn" : ""}. Cơ hội đậu khoảng {chance}%{chance < 50 ? " — dưới ngưỡng hồ sơ, gần như chắc chắn bị trả lại để bổ sung" : ""}.{attempts ? ` Đã bị từ chối ${attempts} lần — lần này hồ sơ bổ sung sổ tiết kiệm, hợp đồng lao động và lịch trình chặt hơn (+${attempts * 14}%).` : ""}</p>
+          <p className="pt-1 text-[var(--soft)]">Hồ sơ: passport, ảnh, chứng minh tài chính, vé khứ hồi dự kiến, khách sạn, bảo hiểm du lịch{req.kind === "embassy" ? ", lịch phỏng vấn" : ""}. Cơ hội đậu khoảng {chance}%{chance < 50 ? " — dưới ngưỡng hồ sơ, gần như chắc chắn bị trả lại để bổ sung" : ""}.{attempts ? ` Đã bị từ chối ${attempts} lần — lần này hồ sơ bổ sung sổ tiết kiệm, hợp đồng lao động và lịch trình chặt hơn (+${attempts * 14}%).` : ""}</p>
           <label className="mt-2 flex items-center gap-2 text-sm">Mục đích
             <select aria-label="Mục đích visa" value={purpose} onChange={e => setPurpose(e.target.value)} className="min-h-10 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5">
               {(game.age < 18 ? ["Du lịch cùng gia đình", "Thăm thân", "Du học (có bảo trợ)"] : ["Du lịch", "Du học", "Làm việc", "Thăm thân", "Định cư"]).map(p => <option key={p}>{p}</option>)}
@@ -255,7 +255,7 @@ export function TravelPanel({ game, update, toName, toCountry, dist, ticket, set
       {(game.age < 12 || (intl && game.age < 18)) && !guardian && !ticket && (
         <div className="mt-3 rounded-2xl bg-[var(--coral)]/12 p-3 text-sm">
           <b className="text-[var(--coral)]">{game.age} tuổi: không tự mua vé hay {intl ? "xuất cảnh" : "đi xa"} một mình.</b>
-          <p className="pt-1 text-[#c6cddd]">Cần cha mẹ/người giám hộ đi cùng, giấy khai sinh{intl ? ", passport trẻ em và văn bản đồng ý" : ""} theo luật {here.name} và hãng vận chuyển.</p>
+          <p className="pt-1 text-[var(--soft)]">Cần cha mẹ/người giám hộ đi cùng, giấy khai sinh{intl ? ", passport trẻ em và văn bản đồng ý" : ""} theo luật {here.name} và hãng vận chuyển.</p>
           <button type="button" className={btn} onClick={() => setGuardian(true)}>{game.age < 12 ? "Cha mẹ / người giám hộ đi cùng" : "Có đồng ý bằng văn bản của cha mẹ / người giám hộ"}</button>
         </div>
       )}
@@ -305,7 +305,7 @@ export function TravelPanel({ game, update, toName, toCountry, dist, ticket, set
       {ticket && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-[var(--teal)]/12 p-3 text-sm">
           <b className="text-[var(--teal)]">✓ Vé {ticket.mode} → {toName}</b>
-          <span className="text-xs text-[#c6cddd]">{ticket.detail} · ~{ticket.hours} giờ{intl && ticket.hours > 6 ? " · sẽ jet lag" : ""}</span>
+          <span className="text-xs text-[var(--soft)]">{ticket.detail} · ~{ticket.hours} giờ{intl && ticket.hours > 6 ? " · sẽ jet lag" : ""}</span>
           <button type="button" className="ml-auto min-h-9 rounded-full bg-white/10 px-3 text-xs font-bold"
             onClick={() => { update(g => { const t = (g.tickets ?? []).find(x => !x.used && x.to === toName && x.mode === ticket.mode); if (!t) return "Vé này đã hủy hoặc đã dùng rồi — hãng không hoàn tiền hai lần cho một vé."; t.used = true; t.detail += " · ĐÃ HỦY"; applyFx(g, { moneyExact: g.age < 18 ? 0 : Math.round(t.price * 0.7) }); return `Đã hủy vé ${t.mode} → ${toName}, hoàn 70% (${moneyFmt(Math.round(t.price * 0.7), here)}). Vé bị vô hiệu ngay, không khởi hành bằng vé đã hủy được.`; }, { act: "ticket-cancel" }); setTicket(null); }}>
             Hủy vé (hoàn 70%)</button>

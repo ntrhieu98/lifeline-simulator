@@ -45,7 +45,7 @@ export function MiniGame({ kind, game, update, onClose }: {
       <div className="p-5">
         <p className="text-[11px] font-black uppercase tracking-[.2em] text-[var(--accent)]">Kết quả</p>
         <p className="mt-2 text-[17px] leading-relaxed">{done}</p>
-        <button type="button" onClick={onClose} className={`${btn} mt-5 bg-white text-black`}>Tiếp tục cuộc đời</button>
+        <button type="button" onClick={onClose} className={`${btn} mt-5 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}>Tiếp tục cuộc đời</button>
       </div>
     </Sheet>
   );

@@ -18,10 +18,10 @@ export const ICONS: Record<string, LucideIcon> = {
   trophy: Trophy, food: UtensilsCrossed, tool: Wrench,
 };
 export const TINTS = [
-  "linear-gradient(135deg,#3a2c44,#7a4a6e)", "linear-gradient(135deg,#1c2a44,#2e6e7a)",
+  "linear-gradient(135deg,#3a2f2a,#7a5a44)", "linear-gradient(135deg,#1f3338,#3f6f70)",
   "linear-gradient(135deg,#2c2118,#8a5a2e)", "linear-gradient(135deg,#1e332c,#3a6e4a)",
-  "linear-gradient(135deg,#33182a,#7a2e44)", "linear-gradient(135deg,#22262e,#4a5a7a)",
-  "linear-gradient(135deg,#2e2a14,#6e6a2e)", "linear-gradient(135deg,#141e33,#3a4a8a)",
+  "linear-gradient(135deg,#3a221e,#8a4a3a)", "linear-gradient(135deg,#262d31,#55656c)",
+  "linear-gradient(135deg,#2e2a14,#6e6a2e)", "linear-gradient(135deg,#24303a,#4a6a80)",
 ];
 export const tintOf = (id: string) => TINTS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length]!;
 

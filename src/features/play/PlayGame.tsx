@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { canEnterApartment } from "@/game/homeActivity";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { DoorOpen } from "lucide-react";
 import { Phone } from "@/features/profile/PhoneProfile";
 import { NpcSheet } from "@/features/relationships/NpcSheet";
 import { BeatModal } from "@/features/story/BeatModal";
@@ -22,9 +24,12 @@ import { useNavigation } from "./useNavigation";
 import { usePlayGame } from "./usePlayGame";
 import { YearSummarySheet } from "./YearSummarySheet";
 
+const Apartment = lazy(() => import("@/features/apartment/Apartment"));
+
 export function PlayGame({ game, setGame: setGameRaw, setNotice, onMenu, onNew, saveState }: {
   game: Game; setGame: (g: Game) => void; setNotice: (s: string) => void; onMenu: () => void; onNew: () => void; saveState?: string;
 }) {
+  const [atHome, setAtHome] = useState(false);
   const [compact, setCompact] = useState(false);
   const [light, setLight] = useState(lightJournal);
   const toggleTheme = () => {
@@ -52,11 +57,28 @@ export function PlayGame({ game, setGame: setGameRaw, setNotice, onMenu, onNew, 
 
   const selNpc = game.rels.find(r => r.id === npcId);
   const openingPending = game.flags.includes("opening-pending");
+  const canVisit = canEnterApartment(game);
+  if (atHome && canVisit) {
+    return (
+      <Suspense fallback={<p>Đang mở căn hộ…</p>}>
+        <Apartment life={{ game, update, saveState, exit: () => setAtHome(false) }} />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="journal-shell" data-compact={compact} data-light={light} data-home={tab === "doi"}>
       <GameHeader onTick={play.onTick} light={light} toggleTheme={toggleTheme} game={game} update={update} goTab={goTab} saveState={saveState} eventOpen={!!(event || npcId || beat || play.notes || play.outcome || nav.optionOpen || nav.phoneOpen || nav.helpOpen)}
         onJump={play.jumpEvent} onOpenPhone={() => nav.setPhoneOpen(true)} onMenu={onMenu} />
+      {canVisit && tab === "doi" && !openingPending && !event && !beat && !play.notes && !play.outcome && (
+        <button type="button" className="mx-auto my-2 flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-semibold"
+          onClick={() => {
+            play.syncClock();
+            setAtHome(true);
+          }}>
+          <DoorOpen size={18} aria-hidden /> Vào căn hộ 74 m²
+        </button>
+      )}
       <SectionTabs tab={tab} goTab={goTab} />
       {tab === "doi" && (
         <LifeTab doAction={play.doAction} game={game} update={update} goTab={goTab} doAgeUp={play.doAgeUp} confirmAge={play.confirmAge}

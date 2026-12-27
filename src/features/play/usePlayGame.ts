@@ -195,6 +195,7 @@ export function usePlayGame({ game, setGameRaw, setNotice, setTab }: {
     setGame(g); setTab("doi");
   };
   return {
+    syncClock: () => setGame(clone()),
     onTick, setGame, update, doAction, relAction, triggerEvent, continueAs, jumpEvent, nextDecision,
     doAgeUp, confirmAge, skipYears: skip, confirmSkip, afterYear, choose,
     event, outcome, setOutcome, notes, beat, setBeat, npcId, setNpcId,

@@ -112,10 +112,10 @@ export function CareerTab({ game, update, goTab, onStudy }: { onStudy: (id: stri
       {game.age < workAge && (
         <section className={`${card} mt-3`}>
           <b>{game.age === 0 ? "Chưa có nghề — sơ sinh" : "Chưa có nghề"}</b>
-          <p className="pt-1 text-sm text-[#c6cddd]">{game.age === 0
+          <p className="pt-1 text-sm text-[var(--soft)]">{game.age === 0
             ? "Nghề nghiệp trống đúng nghĩa: không lương, không KPI, không nhiệm vụ. Việc của bạn là lớn lên trong vòng tay gia đình."
             : `Lao động hợp pháp tại ${c.name} từ ${workAge} tuổi. Trước đó: học, kỹ năng, câu lạc bộ — đầu tư lãi nhất đời.`}</p>
-          <button type="button" onClick={() => goTab("kynang")} className={`${btn} mt-3 bg-white text-black`}><GraduationCap size={17} /> Xem kỹ năng học được từ nhỏ</button>
+          <button type="button" onClick={() => goTab("kynang")} className={`${btn} mt-3 border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}><GraduationCap size={17} /> Xem kỹ năng học được từ nhỏ</button>
         </section>
       )}
 
@@ -154,7 +154,7 @@ export function CareerTab({ game, update, goTab, onStudy }: { onStudy: (id: stri
                 </div>
                 <div className="num shrink-0 text-right text-sm font-black text-[var(--teal)]">{moneyFmt(Math.round(job.base * Math.pow(c.cost, .75) * D.salary), c)}<span className="block text-[10px] font-medium text-[var(--dim)]">/năm · cấp giữa · vào nghề ~{moneyFmt(Math.round(job.base * 0.55 * Math.pow(c.cost, .75) * D.salary), c)}</span></div>
               </div>
-              <p className="py-2 text-sm text-[#c6cddd]">{job.desc}</p>
+              <p className="py-2 text-sm text-[var(--soft)]">{job.desc}</p>
               <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                 <span className={`num rounded-full px-2 py-1 font-black ${fitOf(job) >= 70 ? "bg-[var(--teal)]/20 text-[var(--teal)]" : fitOf(job) >= 50 ? "bg-[var(--accent)]/20 text-[var(--accent)]" : "bg-white/6"}`}>Phù hợp {fitOf(job)}%</span>
                 <span className="rounded-full bg-white/6 px-2 py-1">Ổn định {job.stability}</span>
@@ -179,12 +179,12 @@ export function CareerTab({ game, update, goTab, onStudy }: { onStudy: (id: stri
               </button>
               <button type="button" aria-pressed={compareIds.includes(job.id)}
                 onClick={() => setCompareIds(ids => ids.includes(job.id) ? ids.filter(x => x !== job.id) : [...ids.slice(-1), job.id])}
-                className={`mt-3 min-h-10 w-full rounded-xl text-sm font-black ${compareIds.includes(job.id) ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>
+                className={`mt-3 min-h-10 w-full rounded-xl text-sm font-black ${compareIds.includes(job.id) ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
                 {compareIds.includes(job.id) ? `Đang so sánh ${job.name} — bấm để bỏ` : `So sánh ${job.name} với nghề khác`}
               </button>
               {block ? <div className="pt-2"><Locked text={block} /></div> : (
                 <button type="button" disabled={game.career?.id === job.id} onClick={() => job.kind === "gig" ? hire(job) : setInterview(job)}
-                  className="mt-3 min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-35">
+                  className="mt-3 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)] disabled:opacity-35">
                   {game.career?.id === job.id ? "Đang làm nghề này" : job.kind === "gig" ? `Nhận việc ${job.name} ngay` : job.kind === "art" ? `Casting ${job.name} — sàng lọc + thử vai` : `Ứng tuyển ${job.name} — hồ sơ + phỏng vấn`}
                 </button>
               )}
@@ -196,7 +196,7 @@ export function CareerTab({ game, update, goTab, onStudy }: { onStudy: (id: stri
 
       <section className="mt-6 rounded-3xl border border-[var(--coral)]/40 bg-[var(--coral)]/6 p-4">
         <h3 className="flex items-center gap-2 font-black text-[var(--coral)]"><TriangleAlert size={18} /> Mặt tối của xã hội</h3>
-        <p className="pt-1 text-sm text-[#c6cddd]">Chợ đen, lừa đảo, bảo kê, cá cược trái phép… tiền nhanh nhưng dấu vết tích lũy: điều tra → tòa án → tù → án tích. Tách riêng ở Khám phá → Khu phố mặt tối, chỉ người trưởng thành, mô phỏng hệ quả.</p>
+        <p className="pt-1 text-sm text-[var(--soft)]">Chợ đen, lừa đảo, bảo kê, cá cược trái phép… tiền nhanh nhưng dấu vết tích lũy: điều tra → tòa án → tù → án tích. Tách riêng ở Khám phá → Khu phố mặt tối, chỉ người trưởng thành, mô phỏng hệ quả.</p>
         <button type="button" onClick={() => goTab("choi")} className={`${btn} mt-3 bg-white/9 text-sm`}>Mở Khám phá → Mặt tối & may rủi</button>
       </section>
 

@@ -30,7 +30,7 @@ export function Globe3D({ current, selected, markers, visitedIds, flying, onSele
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_42%,transparent_55%,rgba(4,8,20,.55)_100%)]" />
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <path d={`M${px(current.lon)} ${py(current.lat)} Q${(px(current.lon) + px(selected.lon)) / 2} ${Math.min(py(current.lat), py(selected.lat)) - 14} ${px(selected.lon)} ${py(selected.lat)}`}
-          stroke={flying ? "#ffd98a" : "#e8a33d"} strokeWidth=".45" strokeDasharray="1.6 1.1" fill="none" opacity=".95" />
+          stroke={flying ? "#ffd98a" : "var(--accent)"} strokeWidth=".45" strokeDasharray="1.6 1.1" fill="none" opacity=".95" />
       </svg>
       {shown.map(m => (
         <button key={cityKey(m)} type="button" aria-label={`Chọn ${m.name}`} title={m.name}
@@ -38,7 +38,7 @@ export function Globe3D({ current, selected, markers, visitedIds, flying, onSele
           className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ left: `${px(m.lon)}%`, top: `${py(m.lat)}%`, minHeight: 14 }}>
           <span className="mx-auto block h-[7px] w-[7px] rounded-full border border-black/50"
-            style={{ background: cityKey(m) === cityKey(current) ? "#e8a33d" : visitedIds.has(cityKey(m)) ? "#3ec6b8" : m.feat === "PPLC" ? "#ffd98a" : "#dbe5f8" }} />
+            style={{ background: cityKey(m) === cityKey(current) ? "var(--accent)" : visitedIds.has(cityKey(m)) ? "var(--teal)" : m.feat === "PPLC" ? "#ffd98a" : "#dbe5f8" }} />
         </button>
       ))}
       <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-full pb-1" style={{ left: `${px(selected.lon)}%`, top: `${py(selected.lat)}%` }}>

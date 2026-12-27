@@ -32,27 +32,27 @@ export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc:
   const canSex = !paired && !ended && game.rating === "adult" && game.ageVerified && game.age >= 18 && npc.age >= 18 && npc.stage >= 2;
   const B = ({ k, t, hot, show = true }: { k: string; t: string; hot?: boolean; show?: boolean }) => show ? (
     <button type="button" onClick={() => { setReply(""); setPending(k); }}
-      className={`min-h-12 rounded-2xl px-3 text-sm font-bold disabled:opacity-40 ${hot ? "bg-[var(--coral)] text-black" : "bg-[var(--surface2)] border border-[var(--border)]"}`}>{t}</button>
+      className={`min-h-12 rounded-2xl px-3 text-sm font-bold disabled:opacity-40 ${hot ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-[var(--surface2)] border border-[var(--border)]"}`}>{t}</button>
   ) : null;
   return (
     <ModalSheet wide onClose={onClose}>
       {game.use3D
         ? <Character3D appearance={npc.appearance} age={npc.age} female={npc.female} sky={countryOf(npc.country).sky} seed={[...npc.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7)} wealth={1} lowQuality={game.lowQuality} height={300} scene="cafe" pose="talk" />
-        : <Avatar2D appearance={npc.appearance} age={npc.age} female={npc.female} seed={[...npc.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7)} height={340} mood={npc.mood} />}
+        : <div className="relative h-[340px]"><div className="absolute inset-0"><Avatar2D appearance={npc.appearance} age={npc.age} female={npc.female} seed={[...npc.name].reduce((x, ch) => x * 31 + ch.charCodeAt(0), 7)} height={340} mood={npc.mood} /></div></div>}
       <div className="p-5 pt-4">
         <div className="flex items-start justify-between gap-2">
           <div><h2 className="text-2xl font-black">{npc.name}, {npc.age}</h2>
             <p className="text-sm text-[var(--dim)]">{npc.job} · {npc.city}, {countryOf(npc.country).name} · Ngoại hình {npc.looks}</p></div>
           <span className="shrink-0 rounded-full bg-[var(--coral)]/15 px-3 py-1.5 text-xs font-bold text-[var(--coral)]">{deceased ? "Đã qua đời" : npc.endReason === "divorce" ? "Đã ly hôn" : ended ? "Đã chia tay" : paired ? "Đã có đôi" : STAGES[npc.stage]}</span>
         </div>
-        <p className="py-2.5 text-sm leading-relaxed text-[#c6cddd]">{npc.personality}. Green flag: {npc.green.toLowerCase()}. Cần lưu ý: {npc.red.toLowerCase()}.</p>
+        <p className="py-2.5 text-sm leading-relaxed text-[var(--soft)]">{npc.personality}. Green flag: {npc.green.toLowerCase()}. Cần lưu ý: {npc.red.toLowerCase()}.</p>
         <div className="space-y-1.5">
-          <Bar label="Sức hút" value={npc.attraction} color="#f06a6a" />
-          <Bar label="Tin tưởng" value={npc.trust} color="#3ec6b8" />
-          <Bar label="Thân mật" value={npc.intimacy} color="#f08ac0" />
-          <Bar label="Tương thích" value={npc.compat} color="#7aa2f7" />
-          <Bar label="Ghen tuông" value={npc.jealousy} color="#e8a33d" />
-          <Bar label="Cam kết" value={npc.commit} color="#c9a6f2" />
+          <Bar label="Sức hút" value={npc.attraction} color="var(--coral)" />
+          <Bar label="Tin tưởng" value={npc.trust} color="var(--teal)" />
+          <Bar label="Thân mật" value={npc.intimacy} color="var(--rose)" />
+          <Bar label="Tương thích" value={npc.compat} color="var(--sky)" />
+          <Bar label="Ghen tuông" value={npc.jealousy} color="var(--accent)" />
+          <Bar label="Cam kết" value={npc.commit} color="var(--plum)" />
         </div>
         {(() => {
           const mems = sharedMemories(game, npc);
@@ -62,7 +62,7 @@ export function NpcSheet({ game, npc, onClose, act, update }: { game: Game; npc:
             <section className="mt-4 rounded-2xl bg-white/5 p-3.5" aria-label={`Ký ức chung với ${npc.name}`}>
               <h3 className="text-xs font-black uppercase tracking-wider text-[var(--dim)]">Ký ức chung · {mems.length} mốc</h3>
               {stale && <p className="pt-1.5 text-xs font-semibold text-[var(--accent)]">Đã {gameDay(game) - (npc.lastContact ?? 0)} ngày chưa liên lạc — quan hệ nguội dần nếu để lâu.</p>}
-              {npc.lastMemory && !mems.some(m => m.what === npc.lastMemory) && <p className="pt-1.5 text-sm text-[#c6cddd]">Họ vẫn nhớ: {npc.lastMemory}.</p>}
+              {npc.lastMemory && !mems.some(m => m.what === npc.lastMemory) && <p className="pt-1.5 text-sm text-[var(--soft)]">Họ vẫn nhớ: {npc.lastMemory}.</p>}
               {!!mems.length && (
                 <ol className="mt-2 space-y-2 border-l border-white/12 pl-3.5">
                   {mems.slice(0, 8).map(m => (

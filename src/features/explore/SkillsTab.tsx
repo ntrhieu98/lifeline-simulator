@@ -60,7 +60,7 @@ export function SkillsTab({ game, update, practice, onFocus }: { game: Game; upd
           <span className="num text-sm text-[var(--dim)]">tổng {total} điểm · {vals.filter(x => x.v >= 45).length} kỹ năng thành thạo+ · {teachable.length} dạy kèm được</span>
         </div>
         {top.length
-          ? <div className="mt-2.5 space-y-1.5">{top.map(({ s, v }) => <Bar key={s.id} label={s.name} value={v} color="#3ec6b8" />)}</div>
+          ? <div className="mt-2.5 space-y-1.5">{top.map(({ s, v }) => <Bar key={s.id} label={s.name} value={v} color="var(--teal)" />)}</div>
           : <p className="pt-2 text-sm text-[var(--dim)]">Chưa có kỹ năng nào được ghi nhận. Chọn một kỹ năng dưới đây và học/tự luyện — hồ sơ này sẽ là bằng chứng khi phỏng vấn, thi chứng chỉ và đàm phán lương.</p>}
         {!!synergyOn.length && <p className="pt-2.5 text-sm"><b className="text-[var(--teal)]">Cặp bổ trợ đang mở:</b> {synergyOn.map(([a, b, d]) => `${SKILLS.find(s => s.id === a)?.name} + ${SKILLS.find(s => s.id === b)?.name} — ${d}`).join(" · ")}. Dạy kèm/nhận việc bằng các kỹ năng này được cộng giá.</p>}
         {!!synergyNear.length && <p className="pt-1.5 text-[13px] text-[var(--dim)]">Sắp mở cặp bổ trợ: {synergyNear.map(([a, b]) => `${SKILLS.find(s => s.id === a)?.name} ${game.skills?.[a] ?? 0}/35 + ${SKILLS.find(s => s.id === b)?.name} ${game.skills?.[b] ?? 0}/35`).join(" · ")}.</p>}
@@ -83,8 +83,8 @@ export function SkillsTab({ game, update, practice, onFocus }: { game: Game; upd
                 </div>
                 <span className="shrink-0 rounded-full bg-white/8 px-2.5 py-1 text-[11px] font-black">{skillLevel(v)}</span>
               </div>
-              <p className="py-2 text-sm text-[#c6cddd]">{s.desc}</p>
-              <Bar label="Cấp độ" value={v} color="#3ec6b8" />
+              <p className="py-2 text-sm text-[var(--soft)]">{s.desc}</p>
+              <Bar label="Cấp độ" value={v} color="var(--teal)" />
               <p className="num pt-1.5 text-xs text-[var(--dim)]">
                 {v >= 100 ? "Đã chạm trần 100 — giờ là lúc dạy người khác." : `Mốc tiếp theo: ${nextMilestone(v)} (${skillLevel(nextMilestone(v))}) · còn ${nextMilestone(v) - v} điểm ≈ ${Math.max(1, Math.ceil((nextMilestone(v) - v) / 3))} khóa học`}
                 {" · "}{CAREERS.filter(x => x.skill === s.id).length} nghề dùng kỹ năng này
@@ -94,7 +94,7 @@ export function SkillsTab({ game, update, practice, onFocus }: { game: Game; upd
               {game.age < s.minAge
                 ? <div className="pt-2"><Locked text={`Mở từ ${s.minAge} tuổi (hiện ${game.age}).`} /></div>
                 : <div className="mt-3 space-y-2">
-                  <button type="button" className="min-h-11 w-full rounded-xl bg-white font-bold text-black disabled:opacity-40"
+                  <button type="button" className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)] disabled:opacity-40"
                     onClick={() => update(g => {
                       if (g.money < cost) return `Khóa ${s.name} cần ${moneyFmt(cost, c)}.`;
                       g.money -= cost; g.skills ??= {};

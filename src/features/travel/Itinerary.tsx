@@ -71,12 +71,12 @@ export function Itinerary({ compare, roundTrip, current, nights, game, setRoundT
             {[2, 3, 5].map(n => (
               <button key={n} type="button" aria-pressed={nightsOf(c) === n} aria-label={`${c.name} ${n} đêm`}
                 onClick={() => setNights(prev => ({ ...prev, [cityKey(c)]: n }))}
-                className={`min-h-8 min-w-8 rounded-full px-1.5 text-xs font-black ${nightsOf(c) === n ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{n}</button>
+                className={`min-h-8 min-w-8 rounded-full px-1.5 text-xs font-black ${nightsOf(c) === n ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{n}</button>
             ))}
           </span>
         ))}
       </div>
-      <p className="num pt-2 text-[13px] leading-relaxed text-[#c6cddd]">
+      <p className="num pt-2 text-[13px] leading-relaxed text-[var(--soft)]">
         Tổng {totalKm.toLocaleString("vi-VN")} km · vé ~{moneyFmt(totalFare, here)} + lưu trú {compare.reduce((s, c) => s + nightsOf(c), 0)} đêm ~{moneyFmt(stayCost, here)} = <b className="text-[var(--accent)]">~{moneyFmt(totalFare + stayCost, here)}</b> · gợi ý {days} ngày
         {game.money >= totalFare + stayCost ? " · ngân sách hiện tại đủ cho chuyến này." : ` · còn thiếu ~${moneyFmt(totalFare + stayCost - game.money, here)} so với tiền hiện có.`}
       </p>
@@ -95,7 +95,7 @@ export function Itinerary({ compare, roundTrip, current, nights, game, setRoundT
           onClick={() => setCompare([...compare].sort((a, b) => distanceKm(current, a) - distanceKm(current, b)))}>
           Sắp xếp chặng gần → xa</button>
         {savedKm > 50 && (
-          <button type="button" className="min-h-10 rounded-xl bg-[var(--teal)] px-3.5 text-sm font-black text-black"
+          <button type="button" className="min-h-10 rounded-xl bg-[var(--teal)] px-3.5 text-sm font-black text-[var(--on-teal)]"
             onClick={() => setCompare(optimized)}>
             Tối ưu lộ trình — tiết kiệm {savedKm.toLocaleString("vi-VN")} km</button>
         )}

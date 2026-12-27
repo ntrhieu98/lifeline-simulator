@@ -20,7 +20,7 @@ export function ConsentSignals({ candidate, channel }: { candidate: Npc; channel
         </span>
       </div>
       <ul className="mt-2 space-y-1 text-[13px] leading-relaxed">
-        {signals.map(([ok, t]) => <li key={t} className={ok ? "text-[#c6e8dd]" : "text-[#e8c9a8]"}>{ok ? "✓" : "•"} {t}</li>)}
+        {signals.map(([ok, t]) => <li key={t} className={ok ? "text-[var(--teal)]" : "text-[var(--accent)]"}>{ok ? "✓" : "•"} {t}</li>)}
       </ul>
       <p className="pt-2 text-xs text-[var(--dim)]">Tín hiệu không phải lời hứa: NPC vẫn có thể đồng ý, từ chối, hoãn, ghosting hoặc đặt ranh giới. Tôn trọng câu trả lời luôn là lựa chọn đúng.</p>
     </section>

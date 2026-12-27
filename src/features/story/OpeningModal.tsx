@@ -92,7 +92,7 @@ export function OpeningModal({ game, update, onDone }: { game: Game; update: Upd
         <h2 className="text-[26px] font-black leading-tight">{s.title}</h2>
         {!out ? (
           <>
-            <p className="mt-2 leading-relaxed text-[#d3d9e8]">{s.body(game)}</p>
+            <p className="mt-2 leading-relaxed text-[var(--soft)]">{s.body(game)}</p>
             <div className="mt-4 space-y-2">
               {s.choices.map(ch => (
                 <button key={ch.t} type="button" onClick={() => choose(ch)}

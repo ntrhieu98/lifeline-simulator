@@ -200,12 +200,12 @@ export function MapTab({ game, update, setNotice, openNpc }: {
   }, { silent: true });
 
   const btn = "flex min-h-12 items-center justify-center gap-2 rounded-2xl px-3 text-sm font-bold transition active:scale-[.98] disabled:opacity-40";
-  const chip = (on: boolean) => `min-h-9 shrink-0 rounded-full px-3 text-xs font-bold ${on ? "bg-white text-black" : "bg-white/8"}`;
+  const chip = (on: boolean) => `min-h-9 shrink-0 rounded-full px-3 text-xs font-bold ${on ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`;
   const bc = countryOf(browse);
 
   return (
     <main className="pb-4">
-      <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#1b2a4d_0%,#0b101f_62%,#070a14_100%)]">
+      <div className="relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_35%,#2a3b40_0%,#192226_62%,#12171a_100%)]">
         <Globe3D current={current} selected={selected} markers={markers} visitedIds={visitedIds} flying={flying} onSelect={c => pickCity(c, false)} />
         {flying && (
           <div className="absolute inset-x-0 top-3 grid place-items-center">
@@ -238,7 +238,7 @@ export function MapTab({ game, update, setNotice, openNpc }: {
 
         <div className="flex flex-wrap gap-1.5">
           <button type="button" onClick={() => setShowCountries(v => !v)} aria-expanded={showCountries}
-            className="flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 text-sm font-bold text-[var(--on-accent)]">
+            className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm font-bold">
             <Globe2 size={15} /> {bc.flag} {bc.name} · đổi quốc gia
           </button>
           <button type="button" onClick={randomPlace} disabled={!db} className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/8 px-3 text-xs font-bold disabled:opacity-40"><Shuffle size={14} /> Ngẫu nhiên</button>
@@ -254,7 +254,7 @@ export function MapTab({ game, update, setNotice, openNpc }: {
           <button type="button" onClick={() => { setContinent(""); setProvince(""); }} className="min-h-9 rounded-full bg-white/8 px-3">🌍 Thế giới</button><span className="text-[var(--dim)]">›</span>
           <button type="button" onClick={() => setShowCountries(true)} className="min-h-9 rounded-full bg-white/8 px-3">{continent ? continentVi(continent) : continentVi(bc.continent)}</button><span className="text-[var(--dim)]">›</span>
           <button type="button" onClick={() => { setProvince(""); setMode("country"); }} className="min-h-9 rounded-full bg-white/8 px-3">{bc.flag} {bc.name}</button>
-          {province && <><span className="text-[var(--dim)]">›</span><span className="rounded-full bg-white px-3 py-2 text-black">{province}</span></>}
+          {province && <><span className="text-[var(--dim)]">›</span><span className="rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 py-2 text-[var(--text)]">{province}</span></>}
           <span className="text-[var(--dim)]">› {selected.name}</span>
         </nav>
         {mode === "country" && !debounced && provinces.length > 1 && (
@@ -312,7 +312,7 @@ export function MapTab({ game, update, setNotice, openNpc }: {
                 return (
                   <button key={`${c.country}:${c.name}`} type="button" aria-pressed={on}
                     onClick={() => setCompare(prev => on ? prev.filter(x => !(x.name === c.name && x.country === c.country)) : [...prev.slice(-2), c])}
-                    className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${on ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>
+                    className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${on ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
                     {on ? "✓ " : "+ "}{countryOf(c.country).flag} {c.name} · {distanceKm(current, c).toLocaleString("vi-VN")} km
                   </button>
                 );
@@ -336,7 +336,7 @@ export function MapTab({ game, update, setNotice, openNpc }: {
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {results.slice(0, shown).map(c => (
             <button key={`${c.id ?? 0}:${c.country}:${c.name}`} type="button" onClick={() => pickCity(c)}
-              className={`rounded-2xl border p-3.5 text-left ${cityKey(selected) === cityKey(c) ? "border-[var(--accent)] bg-[var(--accent)]/10" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+              className={`rounded-2xl border p-3.5 text-left ${cityKey(selected) === cityKey(c) ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-[var(--surface)]"}`}>
               <span className="flex items-center justify-between gap-2">
                 <b className="min-w-0 truncate">{c.feat === "PPLC" ? "★ " : ""}{c.name}</b>
                 <span className="shrink-0 text-xs text-[var(--dim)]">{countryOf(c.country).flag} {countryOf(c.country).name}{visitedIds.has(cityKey(c)) ? " · ✓" : ""}</span>

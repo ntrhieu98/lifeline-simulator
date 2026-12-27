@@ -36,16 +36,16 @@ export function CandidateSheet({ candidate, channel, setCandidate, intent, game,
           <p className="text-xs font-semibold text-[var(--teal)]">{candidate.reason} · {candidate.language}</p>
         </div>
       </div>
-      <p className="pt-3 text-sm leading-relaxed text-[#c6cddd]">{candidate.personality}. Thích {candidate.interests?.join(", ")}. Trạng thái: {candidate.status}. Tâm trạng: {candidate.mood?.toLowerCase()}.</p>
+      <p className="pt-3 text-sm leading-relaxed text-[var(--soft)]">{candidate.personality}. Thích {candidate.interests?.join(", ")}. Trạng thái: {candidate.status}. Tâm trạng: {candidate.mood?.toLowerCase()}.</p>
       {game.age >= 18 && (() => { const o = orientationOf(game, candidate); return (
-        <p className="pt-1.5 text-[13px] text-[#c6cddd]">{o.known
+        <p className="pt-1.5 text-[13px] text-[var(--soft)]">{o.known
           ? <>Họ tự chia sẻ: bị thu hút bởi <b>{o.to}</b> · mục đích: {o.lookingFor} · nhịp {o.pace}.</>
           : <>Xu hướng và mục đích: <b>họ chưa chia sẻ</b> — không đoán từ ngoại hình hay nghề; chỉ biết khi họ tự nói, và lời mời nào cũng do họ quyết.</>}</p>); })()}
       <p className="pt-1 text-sm"><span className="text-[var(--teal)]">Green flag: {candidate.green.toLowerCase()}</span> · <span className="text-[var(--coral)]">lưu ý: {candidate.red.toLowerCase()}</span></p>
       <div className="mt-3 space-y-1.5">
-        <Bar label="Hấp dẫn" value={candidate.attraction} color="#f06a6a" />
-        <Bar label="Tương thích" value={candidate.compat} color="#7aa2f7" />
-        <Bar label="Ngoại hình" value={candidate.looks} color="#f08ac0" />
+        <Bar label="Hấp dẫn" value={candidate.attraction} color="var(--coral)" />
+        <Bar label="Tương thích" value={candidate.compat} color="var(--sky)" />
+        <Bar label="Ngoại hình" value={candidate.looks} color="var(--rose)" />
       </div>
       <ConsentSignals candidate={candidate} channel={channel} />
       {convo.step < 3 ? (() => {
@@ -73,7 +73,7 @@ export function CandidateSheet({ candidate, channel, setCandidate, intent, game,
         return (
           <section aria-label="Bắt chuyện" className="mt-4 rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-3.5">
             <p className="text-[11px] font-black uppercase tracking-wider text-[var(--dim)]">Bắt chuyện · lượt {convo.step + 1}/3 · đúng ngữ cảnh +1–3, sai thì 0 hoặc trừ</p>
-            {convo.lines.map((l, i) => <p key={i} className={`pt-1.5 text-sm ${l.me ? "text-right text-[var(--accent)]" : "text-[#c6cddd]"}`}>{l.t}</p>)}
+            {convo.lines.map((l, i) => <p key={i} className={`pt-1.5 text-sm ${l.me ? "text-right text-[var(--accent)]" : "text-[var(--soft)]"}`}>{l.t}</p>)}
             <p className="pt-2 text-sm font-semibold leading-relaxed">{q}</p>
             <div className="mt-2.5 grid gap-1.5">
               {choices.map(([t, reply, pts]) => (
@@ -89,13 +89,13 @@ export function CandidateSheet({ candidate, channel, setCandidate, intent, game,
         );
       })() : (
       <div className="mt-4 space-y-2">
-        {convo.lines.length > 0 && <p className="rounded-2xl bg-[var(--surface2)] p-3 text-[13px] leading-relaxed text-[#c6cddd]">{convo.lines.at(-1)?.t}</p>}
+        {convo.lines.length > 0 && <p className="rounded-2xl bg-[var(--surface2)] p-3 text-[13px] leading-relaxed text-[var(--soft)]">{convo.lines.at(-1)?.t}</p>}
         {intent === "Tình một đêm" && adultOk && (
-          <button type="button" onClick={() => accept(candidate, "onenight")} className={`${btn} min-h-13 bg-[var(--coral)] py-3 text-black`}>
+          <button type="button" onClick={() => accept(candidate, "onenight")} className={`${btn} min-h-13 bg-[var(--coral)] py-3 text-[var(--on-coral)]`}>
             🌙 Đồng thuận tình một đêm (18+, có bảo vệ, fade-to-black)</button>
         )}
         <button type="button" onClick={() => accept(candidate, "coffee")} className={`${btn} bg-[var(--accent)] text-[var(--on-accent)]`}><Coffee size={17} /> Mời cafe / gặp mặt</button>
-        <button type="button" onClick={() => accept(candidate, "contact")} className={`${btn} bg-white text-black`}><BookUser size={17} /> Xin số, lưu danh bạ</button>
+        <button type="button" onClick={() => accept(candidate, "contact")} className={`${btn} border border-[var(--border)] bg-[var(--surface2)] text-[var(--text)]`}><BookUser size={17} /> Xin số, lưu danh bạ</button>
         <button type="button" onClick={() => accept(candidate, "friend")} className={`${btn} bg-white/9 text-sm`}>Chỉ làm bạn</button>
         <button type="button" onClick={() => setCandidate(null)} className={`${btn} bg-white/6 text-sm`}><X size={15} /> Bỏ qua</button>
       </div>)}

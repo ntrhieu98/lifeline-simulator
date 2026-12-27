@@ -48,7 +48,7 @@ export function MiniGames({ game, update, onClose }: { game: Game; update: Updat
         {([["quiz", "Quiz kiến thức"], ["fish", "Câu cá"], ["penalty", "Sút penalty"], ["lottery", "Xổ số 18+"]] as const)
           .filter(([id]) => id !== "lottery" || game.age >= 18).map(([id, t]) => (
             <button key={id} type="button" aria-pressed={tab === id} onClick={() => { setTab(id); setResult(""); }}
-              className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${tab === id ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>{t}</button>
+              className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${tab === id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{t}</button>
           ))}
       </div>
       {tab === "quiz" && q && (
@@ -69,14 +69,14 @@ export function MiniGames({ game, update, onClose }: { game: Game; update: Updat
       {tab === "fish" && (
         <div className="mt-4">
           <p className="text-sm text-[var(--dim)]">Bờ hồ lúc hoàng hôn. Bấm <b>Giật cần</b> khi phao vào vùng xanh — càng giữa cá càng to.</p>
-          <div className="relative mt-3 h-10 overflow-hidden rounded-full bg-gradient-to-r from-[#173a52] via-[#1d5a6e] to-[#173a52]">
+          <div className="relative mt-3 h-10 overflow-hidden rounded-full bg-gradient-to-r from-[#223337] via-[#3f6f70] to-[#223337]">
             <div className="absolute inset-y-0 bg-emerald-400/45" style={{ left: "42%", width: "16%" }} />
             <div className="absolute inset-y-0 bg-emerald-300/70" style={{ left: "48%", width: "4%" }} />
             <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-xl" style={{ left: `${pos * 100}%` }}>🎣</span>
           </div>
           {result && <p className="pt-3 text-sm">{result}</p>}
           {!fishing
-            ? <button type="button" onClick={() => { setFishing(true); setResult(""); }} className="mt-3 min-h-12 w-full rounded-2xl bg-white font-bold text-black">Quăng cần</button>
+            ? <button type="button" onClick={() => { setFishing(true); setResult(""); }} className="mt-3 min-h-12 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)]">Quăng cần</button>
             : <button type="button" onClick={() => {
                 setFishing(false);
                 const d = Math.abs(pos - 0.5);

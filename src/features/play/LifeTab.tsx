@@ -1,6 +1,6 @@
 import { daysLeft } from "@/game/time";
 import { useState } from "react";
-import { Plus, PanelRight } from "lucide-react";
+import { Plus, PanelRight, TriangleAlert } from "lucide-react";
 import { Bar, btn, card } from "@/components/ui";
 import { EDU, LEVELS } from "@/data/content";
 import { OutfitDay } from "@/features/profile/Outfits";
@@ -42,7 +42,7 @@ export function LifeTab({ game, update, goTab, doAction, doAgeUp, confirmAge, sk
             <summary>Tua nhiều năm</summary>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {[5, 10].map(n => (
-                <button key={n} type="button" onClick={() => skipYears(n)} className={`min-h-11 rounded-2xl text-[13px] font-black ${confirmSkip === n ? "bg-[var(--coral)] text-black" : "bg-white/8"}`}>
+                <button key={n} type="button" onClick={() => skipYears(n)} className={`min-h-11 rounded-2xl text-[13px] font-black ${confirmSkip === n ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-white/8"}`}>
                   {confirmSkip === n ? `Bấm nữa để tua ${n} năm` : `Tua ${n} năm (có tóm tắt)`}
                 </button>
               ))}
@@ -69,13 +69,13 @@ export function LifeTab({ game, update, goTab, doAction, doAgeUp, confirmAge, sk
           </section>
         </details>
         {!game.flags.includes("hooked") && (
-          <section className="rounded-3xl border border-[var(--accent)]/60 bg-[var(--accent)]/10 p-4">
+          <section className="mb-4 rounded-3xl bg-[var(--surface)] p-4">
             <b>Ngày đầu tiên của {game.name.split(" ").at(-1)} ở {game.city}</b>
             <p className="pt-1 text-sm leading-relaxed text-[var(--dim)]">Bạn muốn bắt đầu từ đâu?</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              {([[game.age < 13 ? "🏠 Ở bên gia đình" : "🏠 Gặp gia đình", "quanhe"], [game.age < 3 ? "👶 Được cha mẹ bế đi dạo" : game.age < 6 ? "🛝 Vui chơi cùng cha mẹ" : game.age < 13 ? "🧭 Theo gia đình đi chơi" : "🧭 Ra phố khám phá", game.age < 6 ? "quanhe" : "choi"], [game.age >= 18 ? "💼 Xem nghề & cơ hội" : game.age >= 6 ? "🎒 Trường học & bạn bè" : game.age >= 3 ? "🧸 Mầm non & vui chơi" : "🍼 Ở nhà với cha mẹ", game.age >= 18 ? "nghe" : "kynang"]] as [string, string][]).map(([t, tab]) => (
-                <button key={t} type="button" className="min-h-12 rounded-2xl bg-[var(--accent)] px-3 text-sm font-black text-[var(--on-accent)]"
-                  onClick={() => { update(g => { g.flags.push("hooked"); const got = applyFx(g, { happy: 6, social: 4 }); const m = `Ngày đầu tiên: ${t.replace(/^\S+ /, "").toLowerCase()} — và bạn nhận ra cuộc đời này sẽ không hề nhàm chán. ${fxText(got, c, true)}`; log(g, m, "win"); return m; }, { act: "opening-choice" }); goTab(tab); }}>{t}</button>
+              {([[game.age < 13 ? "Ở bên gia đình" : "Gặp gia đình", "quanhe"], [game.age < 3 ? "Được cha mẹ bế đi dạo" : game.age < 6 ? "Vui chơi cùng cha mẹ" : game.age < 13 ? "Theo gia đình đi chơi" : "Ra phố khám phá", game.age < 6 ? "quanhe" : "choi"], [game.age >= 18 ? "Xem nghề & cơ hội" : game.age >= 6 ? "Trường học & bạn bè" : game.age >= 3 ? "Mầm non & vui chơi" : "Ở nhà với cha mẹ", game.age >= 18 ? "nghe" : "kynang"]] as [string, string][]).map(([t, tab]) => (
+                <button key={t} type="button" className="min-h-12 rounded-2xl border border-[var(--border)] px-3 text-sm font-bold"
+                  onClick={() => { update(g => { g.flags.push("hooked"); const got = applyFx(g, { happy: 6, social: 4 }); const m = `Ngày đầu tiên: ${t.toLowerCase()} — và bạn nhận ra cuộc đời này sẽ không hề nhàm chán. ${fxText(got, c, true)}`; log(g, m, "win"); return m; }, { act: "opening-choice" }); goTab(tab); }}>{t}</button>
               ))}
             </div>
           </section>
@@ -83,7 +83,7 @@ export function LifeTab({ game, update, goTab, doAction, doAgeUp, confirmAge, sk
         <section>
           {((game.burnout ?? 0) > 65 || game.medical?.conditions?.length || (game.crime?.prisonYears ?? 0) > 0 || game.money < 0) && (
             <p className="mb-2 rounded-2xl border border-[var(--coral)]/50 bg-[var(--coral)]/10 p-3 text-sm font-semibold">
-              ⚠ {[(game.crime?.prisonYears ?? 0) > 0 ? "Đang thụ án — cải tạo trong Khám phá → Nhà tù" : "", game.medical?.conditions?.length ? `Bệnh đang theo dõi: ${game.medical.conditions.map(x => x.name).join(", ")} — đi bệnh viện` : "", (game.burnout ?? 0) > 65 ? `Burnout ${game.burnout}/100 — thư giãn trước khi cơ thể đòi nợ` : "", game.money < 0 ? "Âm tiền — việc kiếm nhanh trong Nghề" : ""].filter(Boolean).join(" · ")}
+              <TriangleAlert size={16} className="mr-1.5 inline" aria-hidden />{[(game.crime?.prisonYears ?? 0) > 0 ? "Đang thụ án — cải tạo trong Khám phá → Nhà tù" : "", game.medical?.conditions?.length ? `Bệnh đang theo dõi: ${game.medical.conditions.map(x => x.name).join(", ")} — đi bệnh viện` : "", (game.burnout ?? 0) > 65 ? `Burnout ${game.burnout}/100 — thư giãn trước khi cơ thể đòi nợ` : "", game.money < 0 ? "Âm tiền — việc kiếm nhanh trong Nghề" : ""].filter(Boolean).join(" · ")}
             </p>
           )}
           <div className="mb-2 flex items-center justify-between gap-2"><h2 className="font-black">Dòng đời</h2>

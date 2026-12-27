@@ -61,7 +61,7 @@ export function MainActions({ game, doAction }: { game: Game; doAction: (id: str
         {list.filter(a => a.show).map(a => (
           <button key={a.id} type="button" onClick={() => ["dating","event"].includes(a.id) ? doAction(a.id) : setPending(a.id)}
             className={`flex items-center gap-3 rounded-3xl border p-4 text-left transition active:scale-[.99] disabled:opacity-40 ${a.hot ? "border-[var(--coral)]/50 bg-[var(--coral)]/8" : "border-[var(--border)] bg-[var(--surface)]"}`}>
-            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${a.hot ? "bg-[var(--coral)] text-black" : "bg-white/8 text-[var(--accent)]"}`}><a.icon size={21} /></span>
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${a.hot ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-white/8 text-[var(--accent)]"}`}><a.icon size={21} /></span>
             <span><b className="block leading-tight">{a.t}</b><span className="text-xs text-[var(--dim)]">{a.d}</span><span className="num block pt-0.5 text-[11px] font-bold text-[var(--teal)]">{MAIN_ACTION_DAYS[a.id] ?? 14} ngày{(MAIN_ACTION_DAYS[a.id] ?? 14) > daysLeft(game) ? " · Không đủ ngày" : ""}</span></span>
           </button>
         ))}

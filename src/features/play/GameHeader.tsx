@@ -40,7 +40,7 @@ export function GameHeader({ onTick, light, toggleTheme, game, update, goTab, sa
         <button type="button" aria-label="Thoát ra màn hình chính (tự lưu)" title="Màn hình chính" onClick={() => { void makeCheckpoint(game, "auto", `Tự lưu khi thoát · ${game.age} tuổi`); onMenu(); }} className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/8"><Home size={19} /></button>
         {game.age >= 10 && <button type="button" aria-label="Mở điện thoại" onClick={() => onOpenPhone()} className="relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/8">
           <Smartphone size={19} />
-          {(game.social?.unread ?? 0) > 0 && <span className="num absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-black">{game.social?.unread}</span>}
+          {(game.social?.unread ?? 0) > 0 && <span className="num absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-[var(--on-coral)]">{game.social?.unread}</span>}
         </button>}
         <MusicControl compact />
       </div>

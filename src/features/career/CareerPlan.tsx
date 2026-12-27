@@ -44,7 +44,7 @@ export function CareerPlan({ game, j, c, update, goTab }: { game: Game; j: Caree
         <b className="text-sm">🧭 Kế hoạch nghề 90 ngày</b>
         <span className="num text-xs text-[var(--dim)]">Lương nếu giữ bậc: 1 năm {moneyFmt(forecast[0]!, c)} · 3 năm {moneyFmt(forecast[1]!, c)} · 5 năm {moneyFmt(forecast[2]!, c)}/năm</span>
       </div>
-      {(ally || rival) && <p className="pt-1.5 text-[13px] text-[#c6cddd]">
+      {(ally || rival) && <p className="pt-1.5 text-[13px] text-[var(--soft)]">
         {ally && <>Đồng minh mạnh nhất: <b>{ally.name}</b> ({ally.role}, quan hệ {ally.rel}). </>}
         {rival && <>Đối thủ cùng cấp: <b>{rival.name}</b> (hiệu suất {rival.perf}) — đánh giá kỳ so với người này.</>}
       </p>}
@@ -75,7 +75,7 @@ export function CareerPlan({ game, j, c, update, goTab }: { game: Game; j: Caree
           </div>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {doneGoals === 3 && (
-              <button type="button" className="min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-black"
+              <button type="button" className="min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-[var(--on-teal)]"
                 onClick={() => update(g => {
                   if (!g.careerPlan || g.careerPlan.claimed) return "Kế hoạch này đã nhận thưởng rồi.";
                   g.careerPlan.claimed = true;
@@ -85,7 +85,7 @@ export function CareerPlan({ game, j, c, update, goTab }: { game: Game; j: Caree
                   log(g, m, "year"); return m;
                 }, { act: "career-plan-claim" })}>Nhận thưởng hoàn thành kế hoạch</button>
             )}
-            <button type="button" onClick={() => goTab("kynang")} className="min-h-11 rounded-xl bg-white px-4 text-sm font-black text-black">Học kỹ năng nghề</button>
+            <button type="button" onClick={() => goTab("kynang")} className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-sm font-black text-[var(--text)]">Học kỹ năng nghề</button>
             <button type="button" className="min-h-11 rounded-xl bg-white/9 px-4 text-sm font-bold"
               onClick={() => update(g => { g.careerPlan = undefined; return "Đã hủy kế hoạch 90 ngày. Không phạt — đổi hướng cũng là một quyết định nghề nghiệp."; }, { act: "career-plan" })}>Hủy kế hoạch</button>
           </div>

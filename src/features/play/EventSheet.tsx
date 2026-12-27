@@ -42,7 +42,7 @@ export function EventSheet({ game, event, choose }: {
             <br />Bạn còn nhớ {origin.what}.
           </p>
         )}
-        <p className="mt-2.5 leading-relaxed text-[#d3d9e8]">
+        <p className="mt-2.5 leading-relaxed text-[var(--soft)]">
           {event.s.body.replaceAll("{npc}", evNpc?.name ?? "cô ấy").replaceAll("{city}", game.city)}
         </p>
         <div className="mt-5 space-y-2">

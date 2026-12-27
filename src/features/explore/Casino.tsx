@@ -19,7 +19,7 @@ export function Casino({ game, update, race }: { game: Game; update: UpdateFn; r
   if (game.crime?.gamblingLock) return (
     <div className="rounded-3xl bg-white/5 p-4">
       <b>Bạn đã tự khóa cờ bạc.</b>
-      <p className="pt-1 text-sm text-[#c6cddd]">Quyết định lúc tỉnh táo bảo vệ bạn lúc yếu lòng. Mở khóa được, nhưng hãy nghĩ về lý do bạn khóa.</p>
+      <p className="pt-1 text-sm text-[var(--soft)]">Quyết định lúc tỉnh táo bảo vệ bạn lúc yếu lòng. Mở khóa được, nhưng hãy nghĩ về lý do bạn khóa.</p>
       <button type="button" className={`${btn} mt-3 bg-white/9 text-sm`} onClick={() => update(g => { g.crime!.gamblingLock = false; return "Đã mở tự khóa. Giới hạn cược an toàn vẫn áp dụng."; }, { act: "gambling-lock" })}>Mở khóa có ý thức</button>
     </div>
   );
@@ -34,7 +34,7 @@ export function Casino({ game, update, race }: { game: Game; update: UpdateFn; r
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <b className="text-sm">Tiền cược</b>
         {[50, 100, 500, 2000].map(n => (
-          <button key={n} type="button" onClick={() => setBet(n)} aria-pressed={bet === n} className={`num min-h-10 rounded-full px-3.5 text-sm font-black ${bet === n ? "bg-white text-black" : "bg-white/8"}`}>{moneyFmt(n, c)}</button>
+          <button key={n} type="button" onClick={() => setBet(n)} aria-pressed={bet === n} className={`num min-h-10 rounded-full px-3.5 text-sm font-black ${bet === n ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{moneyFmt(n, c)}</button>
         ))}
       </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">

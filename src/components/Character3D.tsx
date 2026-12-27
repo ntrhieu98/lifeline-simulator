@@ -1,6 +1,5 @@
-// 3D TẮT CỨNG chờ phát triển (user chốt 22/12/2026): mọi chỗ từng render
-// Character3D giờ là avatar 2D painted trên ảnh bối cảnh AI hạng A theo
-// scene — 0 request GLB/Three.js cho nhân vật. Giữ nguyên API cũ.
+// Despite its name this draws the painted 2D avatar over a scene picture.
+// The optional 3D character of the main screen is features/apartment/HomePortrait.tsx.
 import type { Appearance } from "@/game/appearance";
 import { Avatar2D } from "./Avatar2D";
 import { SCENE } from "@/art/bg";

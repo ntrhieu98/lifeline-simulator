@@ -9,17 +9,8 @@ const icons = [House, GraduationCap, Hospital, Trees, Coffee, Building2, Shoppin
 export function Neighborhood({ game, visit }: { game: Game; visit: (id: string) => void }) {
   const [db, setDb] = useState<GeoDb>();
   const [failed, setFailed] = useState(false);
-  const { city, country, place } = game;
-  const { center, layout, exact } = useMemo(() => {
-    const points = db?.byCountry.get(country) ?? [];
-    const key = norm(city);
-    const sameName = (name: string) => name === city || (key !== "" && norm(name) === key);
-    const saved = place?.country === country && typeof place.name === "string" && sameName(place.name)
-      && Number.isFinite(place.lat) && Number.isFinite(place.lon) ? place : null;
-    const match = saved ?? (key ? curatedFor(country, city) : null) ?? points.find(p => sameName(p.name));
-    const center = match ?? currentCity(country, city);
-    return { center, layout: neighborhoodLayout(center, match ? points : []), exact: !!match };
-  }, [city, country, place, db]);
+  const {city} = game;
+  const { center, layout, exact } = useNeighborhood(game, db);
   return <details onToggle={event => {
     if (event.currentTarget.open && !db) loadGeo().then(setDb).catch(() => setFailed(true));
   }} className="mt-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-3" aria-label="Sơ đồ khu phố">
@@ -57,4 +48,17 @@ export function Neighborhood({ game, visit }: { game: Game; visit: (id: string) 
     </div>
     <p className="mt-2 text-xs text-[var(--dim)]">Tên màu vàng là địa danh tham chiếu và khoảng cách từ trung tâm. Vị trí dịch vụ được mô phỏng. Bệnh viện nhận cấp cứu cả ngày. Khám thường từ 7 giờ đến 17 giờ.</p>
   </details>;
+}
+
+export function useNeighborhood({city,country,place}: Pick<Game,"city"|"country"|"place">,db?:GeoDb) {
+  return useMemo(() => {
+    const points = db?.byCountry.get(country) ?? [];
+    const key = norm(city);
+    const sameName = (name: string) => name === city || (key !== "" && norm(name) === key);
+    const saved = place?.country === country && typeof place.name === "string" && sameName(place.name)
+      && Number.isFinite(place.lat) && Number.isFinite(place.lon) ? place : null;
+    const match = saved ?? (key ? curatedFor(country, city) : null) ?? points.find(p => sameName(p.name));
+    const center = match ?? currentCity(country, city);
+    return { center, layout: neighborhoodLayout(center, match ? points : []), exact: !!match };
+  }, [city, country, place, db]);
 }

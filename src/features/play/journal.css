@@ -5,7 +5,7 @@
   background: var(--bg);
 }
 .journal-shell[data-compact=true] { --rail: 72px; }
-.journal-shell[data-light=true] :is(.journal-top, .journal-side, .journal-bottom, .journal-layout, .journal-menu) {
+.journal-shell[data-light=true] {
   color-scheme: light;
   --bg: #faf9f3;
   --surface: #fff;
@@ -14,14 +14,43 @@
   --dim: #506766;
   --border: #ceded9;
   --accent: #efb357;
+  --soft: #324957;
+  --on-teal: #fff;
+  --sky: #356f93;
+  --plum: #7d5585;
+  --rose: #9b3553;
   --teal: #086b63;
   --coral: #ad3735;
+  --on-coral: #fff;
   color: var(--text);
 }
-.journal-shell[data-light=true][data-home=true] { background: #faf9f3; }
-.journal-shell[data-light=true] .journal-layout .panel { box-shadow: none; }
-.journal-shell[data-light=true] :is(.journal-top, .journal-layout, .journal-menu) [class*="bg-white/"] { background: #143c3610; }
-.journal-shell[data-light=true] :is(.journal-top, .journal-layout, .journal-menu) [class*="text-[var(--accent)]"] { color: #884902; }
+.journal-shell[data-light=true] .panel { box-shadow: none; }
+.journal-shell[data-light=true] [class*="bg-white/"] { background: #143c3610; }
+.journal-shell[data-light=true] [class*="text-[var(--accent)]"] { color: #884902; }
+.journal-shell[data-light=true] :is(select, input) { color-scheme: light; }
+/* Phones and labels over pictures stay dark in the light theme. Dialog backdrops are
+   also bg-black, but they are .fixed and hold a light sheet. */
+.journal-shell[data-light=true] :is(.keep-dark, [class*="bg-black/"]:not(.fixed), [class*="from-black"]) {
+  --bg: #15191d;
+  --surface: #1f262b;
+  --surface2: #2a3338;
+  --text: #f6eddf;
+  --soft: #ddd5c8;
+  --dim: #b3bab8;
+  --border: #3a454a;
+  --accent: #e9a94b;
+  --teal: #86c5b3;
+  --on-teal: #10231f;
+  --coral: #f08d70;
+  --on-coral: #2a0f06;
+  --sky: #8fb4cc;
+  --plum: #bfa3c4;
+  --rose: #e3a3a0;
+  color: var(--text);
+}
+.journal-shell[data-light=true] .keep-dark [class*="bg-white/"] { background: #ffffff17; }
+.journal-shell[data-light=true] :is(.keep-dark, [class*="bg-black/"]:not(.fixed)) [class*="text-[var(--accent)]"],
+.journal-shell[data-light=true] [class*="bg-black/"][class*="text-[var(--accent)]"] { color: var(--accent); }
 .journal-top {
   background: var(--bg);
 }
@@ -82,7 +111,7 @@
   align-items: end;
   background-size: cover;
   background-position: center;
-  min-height: clamp(184px, 35vw, 300px);
+  min-height: clamp(256px, 48vw, 400px);
   overflow: hidden;
   color: white;
   border-radius: 20px 20px 0 0;
@@ -106,13 +135,27 @@
   position: absolute;
   right: 2%;
   bottom: 0;
-  width: 40%;
-  height: 94%;
+  width: 46%;
+  height: 97%;
   display: grid;
   place-items: end center;
   grid-template-rows: minmax(0, 1fr);
 }
 .journal-actor > * { max-height: 100%; max-width: 100%; }
+/* Behind the text shade, which sits at -1. */
+.journal-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.journal-scene .journal-now {
+  font-weight: 600;
+  max-width: 32ch;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #ffffff4d;
+}
 .journal-vitals {
   display: grid;
   grid-template-columns: 1fr 1fr 1.35fr;
@@ -124,6 +167,12 @@
 .journal-vitals span + span { border-left: 1px solid var(--border); }
 .journal-vitals svg { display: inline; color: var(--teal); }
 .journal-vitals b { display: block; margin-top: 4px; color: var(--text); font-size: 14px; }
+.journal-vitals .journal-meter { display: block; margin: 6px 16px 0; border: 0; }
+.journal-meter::before, .journal-meter i { content: ""; display: block; height: 4px; border-radius: 4px; }
+.journal-meter::before { background: var(--border); }
+.journal-meter i { margin-top: -4px; background: var(--teal); }
+.journal-meter[data-low=true] i { background: var(--coral); }
+.journal-meter em { font-style: normal; font-weight: 700; color: var(--coral); }
 .journal-choices { margin: 16px 0; }
 .journal-choices h2 { font-size: 28px; }
 .journal-choices button, .journal-fold {
@@ -197,10 +246,6 @@
   .journal-choices button { transition: none; }
 }
 
-.journal-shell[data-light=true] .journal-layout {
-  --entry: #324957;
-  --love-entry: #9b3553;
-}
 .journal-layout .journal-scene > div:first-child { text-shadow: 0 2px 6px #071c24; }
 @media (max-width: 360px) {
   .journal-balance .num { padding-inline: 4px; }

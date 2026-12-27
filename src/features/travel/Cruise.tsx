@@ -100,7 +100,7 @@ export function Cruise({ game, update, goTab }: { game: Game; update: UpdateFn; 
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {CABINS.map(([t, , d], i) => (
           <button key={t} type="button" aria-pressed={cabin === i} onClick={() => setCabin(i)}
-            className={`overflow-hidden rounded-3xl border text-left ${cabin === i ? "border-[var(--accent)]" : "border-[var(--border)]"} bg-[var(--surface)]`}>
+            className={`flex flex-col overflow-hidden rounded-3xl border text-left ${cabin === i ? "border-[var(--teal)]" : "border-[var(--border)]"} bg-[var(--surface)]`}>
             <img src={LIVE[i >= 3 ? "cruise-cabin" : i === 2 ? "hotel-lobby" : "cruise-deck"]} alt="" loading="lazy" className="h-20 w-full object-cover" />
             <span className="block p-3"><b className="text-sm">{t}</b><span className="block text-xs text-[var(--dim)]">{d}</span></span>
           </button>
@@ -130,7 +130,7 @@ export function Cruise({ game, update, goTab }: { game: Game; update: UpdateFn; 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
         {rows.map(d => (
           <button key={d[0]} type="button" onClick={() => setSel(d)} aria-label={`Xem ${d[1]}`}
-            className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left">
+            className="flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left">
             <img src={LIVE[IMGS[hash(d[0]) % IMGS.length]!]} alt="" loading="lazy" className="h-24 w-full object-cover" />
             <span className="block p-3">
               <b className="block text-sm leading-tight">{d[1]}</b>

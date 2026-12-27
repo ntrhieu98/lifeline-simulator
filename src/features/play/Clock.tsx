@@ -1,3 +1,4 @@
+import { forecast, latitudeOf } from "@/game/weather";
 // Đồng hồ game — mặc định chỉ một dòng gọn: icon buổi/thời tiết rõ ràng,
 // HH:MM và ngày ngắn. Không giây, không chấm nhấp nháy, không chi tiết
 // rườm rà; phút chỉ đổi khi thật sự qua phút game. Nhấn vào mới mở chi
@@ -30,22 +31,10 @@ function partOfDay(hh: number) {
 }
 
 /** Thời tiết trong game: ổn định theo ngày + thành phố, không đổi mỗi giây. */
-export function weatherOf(seed: number, city: string, day: number, month: number, hh: number, lat = 16) {
-  let x = (seed * 2654435761 + day * 40503 + [...city].reduce((a, c) => a + c.charCodeAt(0) * 131, 0)) >>> 0;
-  x ^= x >> 13; x = (x * 1274126177) >>> 0; x ^= x >> 16;
-  // Khí hậu theo vĩ độ thật: Reykjavik tháng 1 không 21°, Sydney tháng 1 là
-  // giữa hè. Biên độ mùa lớn dần xa xích đạo, bán cầu nam đảo mùa.
-  const m = lat < 0 ? (month + 6) % 12 : month;
-  const absLat = Math.abs(lat);
-  const mean = absLat < 25 ? 29 - absLat * 0.18 : 32 - absLat * 0.42;
-  const amp = Math.min(13, 1.5 + absLat * 0.22);
-  const base = Math.round(mean - amp * Math.cos((m - 0.5) / 12 * 2 * Math.PI));
-  const rainy = absLat < 25 && [5, 6, 7, 8, 9].includes(m) ? 38 : 18;
-  const roll = x % 100;
-  const temp = base + (x % 5) - 2 - (hh < 6 || hh >= 21 ? 4 : hh < 9 || hh >= 18 ? 2 : 0) - (roll < rainy ? 3 : 0);
-  if (roll < rainy) return { label: temp <= 1 ? "Có tuyết" : "Có mưa", Icon: CloudRain, tint: "#7cc7e8", temp };
-  if (roll < rainy + 26) return { label: "Nhiều mây", Icon: Cloud, tint: "#b8c2d4", temp };
-  return { label: hh >= 18 || hh < 6 ? "Trời quang" : "Nắng đẹp", Icon: hh >= 18 || hh < 6 ? MoonStar : Sun, tint: "#ffd166", temp };
+export function weatherOf(...args: Parameters<typeof forecast>) {
+  const weather = forecast(...args);
+  const icons = { rain: CloudRain, snow: CloudRain, cloud: Cloud, moon: MoonStar, sun: Sun };
+  return { ...weather, Icon: icons[weather.kind] };
 }
 
 export function LiveClock({ game, update, blocked, onJump, onTick }: {
@@ -112,9 +101,10 @@ export function LiveClock({ game, update, blocked, onJump, onTick }: {
   const hh = Math.floor(sec / 3600) % 24, mm = Math.floor(sec / 60) % 60, ss = Math.floor(sec) % 60;
   const pad = (n: number) => String(n).padStart(2, "0");
   const part = partOfDay(hh);
-  const wx = weatherOf(game.seed ?? 1, game.city, day, d.getUTCMonth(), hh, game.place?.lat ?? 16);
-  const season = Math.abs(game.place?.lat ?? 16) < 12 ? ([5,6,7,8,9].includes(d.getUTCMonth()) ? "Mùa mưa" : "Mùa khô")
-    : ["Đông", "Đông", "Xuân", "Xuân", "Xuân", "Hè", "Hè", "Hè", "Thu", "Thu", "Thu", "Đông"][(game.place?.lat ?? 16) < 0 ? (d.getUTCMonth() + 6) % 12 : d.getUTCMonth()] ?? "";
+  const latitude = latitudeOf(game);
+  const wx = weatherOf(game.seed ?? 1, game.city, day, d.getUTCMonth(), hh, latitude);
+  const season = Math.abs(latitude) < 12 ? ([5,6,7,8,9].includes(d.getUTCMonth()) ? "Mùa mưa" : "Mùa khô")
+    : ["Đông", "Đông", "Xuân", "Xuân", "Xuân", "Hè", "Hè", "Hè", "Thu", "Thu", "Thu", "Đông"][latitude < 0 ? (d.getUTCMonth() + 6) % 12 : d.getUTCMonth()] ?? "";
   const yearEnd = sec >= YEAR_SEC - 120;
   const hol = HOL[`${d.getUTCMonth() + 1}-${d.getUTCDate()}`];
   const weekday = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][d.getUTCDay()] ?? "";
@@ -214,7 +204,7 @@ export function LiveClock({ game, update, blocked, onJump, onTick }: {
             {SPEEDS.map(s => (
               <button key={s} type="button" onClick={() => setSpd(s)} aria-pressed={speed === s && !manualPause}
                 aria-label={`Tốc độ ${SPEED_LABEL[s]} ${s}x`}
-                className={`num min-h-10 rounded-full px-3 text-xs font-black ${speed === s && !manualPause ? "bg-white text-black" : "bg-white/8 text-[var(--dim)]"}`}>{s}x</button>
+                className={`num min-h-10 rounded-full px-3 text-xs font-black ${speed === s && !manualPause ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8 text-[var(--dim)]"}`}>{s}x</button>
             ))}
             <span className="text-xs text-[var(--dim)]">{SPEED_LABEL[speed]}</span>
           </div>
@@ -238,7 +228,7 @@ export function LiveClock({ game, update, blocked, onJump, onTick }: {
               <p className="num text-xs font-bold text-[var(--dim)]">Còn {Math.round(freeHoursOf(game, day, hour) * 60)} phút rảnh · đã dùng {en.hours.toFixed(1).replace(".", ",")} giờ</p>
             </div>
             <div className="mt-2 flex h-3 overflow-hidden rounded-full" role="img" aria-label={`Lịch ngày: ${blocks.map(b => `${fmtHour(b.from)} ${b.label}`).join("; ")}`}>
-              {blocks.map((b, i) => <span key={i} title={`${fmtHour(b.from)}–${fmtHour(b.to)} ${b.label}`} style={{ width: `${(b.to - b.from) / 24 * 100}%`, background: b.kind === "ngủ" ? "#39415e" : b.kind === "làm" ? "#e8a33d" : b.kind === "học" ? "#3ec6b8" : b.kind === "rảnh" ? "#f06a6a" : "#5a6480", opacity: nowB === b ? 1 : .62 }} />)}
+              {blocks.map((b, i) => <span key={i} title={`${fmtHour(b.from)}–${fmtHour(b.to)} ${b.label}`} style={{ width: `${(b.to - b.from) / 24 * 100}%`, background: b.kind === "ngủ" ? "#5a6a70" : b.kind === "làm" ? "var(--accent)" : b.kind === "học" ? "var(--teal)" : b.kind === "rảnh" ? "var(--coral)" : "#5a6480", opacity: nowB === b ? 1 : .62 }} />)}
             </div>
             <ul className="mt-2 grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
               {blocks.filter(b => b.kind !== "ngủ" || b.from === 0).map((b, i) => (

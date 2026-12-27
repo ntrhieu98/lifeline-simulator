@@ -288,7 +288,7 @@ export function Intimacy({ game, npc, update }: { game: Game; npc: Npc; update: 
       return `${out} ${fxText(got, countryOf(g.country), true)}`;
     }, { act: "intimacy" });
   };
-  const AX: [string, number, string][] = [["Hóa học", axes.chem, "#f08ac0"], ["Căng thẳng", axes.tension, "#f06a6a"], ["Mong muốn", axes.desire, "#e8a33d"], ["Thoải mái", axes.comfort, "#3ec6b8"], ["Tin tưởng", axes.trust, "#7aa2f7"]];
+  const AX: [string, number, string][] = [["Hóa học", axes.chem, "var(--rose)"], ["Căng thẳng", axes.tension, "var(--coral)"], ["Mong muốn", axes.desire, "var(--accent)"], ["Thoải mái", axes.comfort, "var(--teal)"], ["Tin tưởng", axes.trust, "var(--sky)"]];
   return (
     <section className="relative mt-4 overflow-hidden rounded-3xl border border-[var(--coral)]/35 bg-[var(--coral)]/6">
       {fade && <div className="fadeblack pointer-events-none fixed inset-0 z-[90] bg-black" aria-hidden />}
@@ -313,17 +313,17 @@ export function Intimacy({ game, npc, update }: { game: Game; npc: Npc; update: 
         {note && <p className="mt-2.5 rounded-2xl bg-black/30 p-3 text-sm leading-relaxed">{note}</p>}
         {cooled ? <p className="pt-2.5 text-sm text-[var(--dim)]">Hôm nay {npc.name} đã nói rõ nhịp của họ — tôn trọng và quay lại ngày game khác.</p>
         : !mode ? (<>
-          <p className="pt-2.5 text-sm leading-relaxed text-[#e8d5d5]">{packBeat[1].replaceAll("{n}", npc.name)} {ctx.air}</p>
+          <p className="pt-2.5 text-sm leading-relaxed text-[var(--soft)]">{packBeat[1].replaceAll("{n}", npc.name)} {ctx.air}</p>
           <div className="flex flex-wrap gap-1.5 py-2" role="group" aria-label="Bối cảnh thân mật">
-            {CONTEXTS.map(x => <button key={x.id} type="button" aria-pressed={ctx.id === x.id} onClick={() => setCtx(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${ctx.id === x.id ? "bg-white text-black" : "bg-white/8"}`}>{x.id}</button>)}
+            {CONTEXTS.map(x => <button key={x.id} type="button" aria-pressed={ctx.id === x.id} onClick={() => setCtx(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${ctx.id === x.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x.id}</button>)}
           </div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Ý định">
-            {INTENTS.map(x => <button key={x} type="button" aria-pressed={intent === x} onClick={() => setIntent(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${intent === x ? "bg-[var(--coral)] text-black" : "bg-white/8"}`}>{x}</button>)}
+            {INTENTS.map(x => <button key={x} type="button" aria-pressed={intent === x} onClick={() => setIntent(x)} className={`min-h-9 rounded-full px-3 text-xs font-bold ${intent === x ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-white/8"}`}>{x}</button>)}
           </div>
           <p className="num pt-2 text-xs font-bold text-[var(--coral)]">Tín hiệu: thân mật {Math.round(npc.intimacy)} · hấp dẫn {Math.round(npc.attraction)} · tin tưởng {Math.round(npc.trust)} · mood {npc.mood ?? "bình thường"} → khả năng đồng ý ≈{consentPct}% (NPC luôn có thể hoãn/từ chối/đặt điều kiện; quà và tiền không mua đồng ý)</p>
           <div className="mt-2.5 grid grid-cols-3 gap-2">
             {([["cham", "Chậm", "5 lượt, đủ nhịp"], ["nhanh", "Nhanh", "3 lượt"], ["skip", "Skip", "đồng thuận + fade"]] as const).map(([m, t, d]) => (
-              <button key={m} type="button" onClick={() => start(m)} className="min-h-13 rounded-2xl bg-[var(--coral)] px-2 py-2 text-sm font-black text-black active:scale-[.98]">{t}<span className="block text-[10px] font-bold opacity-70">{d}</span></button>
+              <button key={m} type="button" onClick={() => start(m)} className="min-h-13 rounded-2xl bg-[var(--coral)] px-2 py-2 text-sm font-black text-[var(--on-coral)] active:scale-[.98]">{t}<span className="block text-[10px] font-bold opacity-70">{d}</span></button>
             ))}
           </div>
         </>) : step < beats.length ? (<>

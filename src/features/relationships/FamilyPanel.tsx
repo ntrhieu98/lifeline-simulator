@@ -36,15 +36,15 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
     <div className="space-y-3">
       <section className={card}>
         <b className="flex items-center gap-2"><Users size={18} className="text-[var(--teal)]" /> {game.marriage ? `Đã kết hôn với ${game.marriage.name}` : partner && partner.stage >= 3 ? `Đang có ${partner.name} · ${STAGES[partner.stage]}` : game.familySituation ?? "Gia đình"}</b>
-        <p className="pt-1.5 text-sm leading-relaxed text-[#c6cddd]">
+        <p className="pt-1.5 text-sm leading-relaxed text-[var(--soft)]">
           {game.marriage
             ? `Đăng ký kết hôn năm ${game.marriage.year} ở ${game.marriage.place}. Tài sản chung hiện tại: ${moneyFmt(game.money, c)} tiền mặt${game.assets.length ? `, ${game.assets.join(", ").toLowerCase()}` : ""}${(game.inventory ?? []).length ? `, ${(game.inventory ?? []).length} món đồ giá trị` : ""}. Ly hôn sẽ chia tài sản chung và xét quyền nuôi con — quyết định ở hồ sơ bạn đời.`
             : `${game.family}${game.guardian ? ` Người giám hộ: ${game.guardian}.` : ""} Lộ trình thật: tìm hiểu → chính thức → sống chung → nhẫn ở Shopping → cầu hôn → đăng ký kết hôn → tài sản chung.`}
         </p>
         {game.custody && <p className="mt-2 rounded-2xl bg-[var(--accent)]/10 p-3 text-sm"><b>Sau ly hôn với {game.custody.with}:</b> {game.custody.arrangement}. Cấp dưỡng {moneyFmt(game.custody.supportPerYear, c)}/năm — con cái không phải chiến trường.</p>}
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <button type="button" onClick={() => goTab("giapha")} className="min-h-11 rounded-xl bg-white px-4 text-sm font-black text-black">Cây gia phả</button>
-          {partner && <button type="button" onClick={() => openNpc(partner.id)} className="min-h-11 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-black">Hồ sơ {partner.name}</button>}
+          <button type="button" onClick={() => goTab("giapha")} className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-sm font-black text-[var(--text)]">Cây gia phả</button>
+          {partner && <button type="button" onClick={() => openNpc(partner.id)} className="min-h-11 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-[var(--on-coral)]">Hồ sơ {partner.name}</button>}
           <button type="button" onClick={() => goTab("shopping")} className="min-h-11 rounded-xl bg-white/9 px-4 text-sm font-bold">Nhẫn / đồ cho con</button>
         </div>
       </section>
@@ -73,10 +73,10 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
                 const cost = Math.round(base * Math.max(c.cost, .5));
                 return (
                   <div key={id} className={`flex items-center gap-3 rounded-2xl border p-3 ${done ? "border-[var(--teal)]/40 bg-[var(--teal)]/8" : "border-[var(--border)]"}`}>
-                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${done ? "bg-[var(--teal)] text-black" : "bg-white/10"}`}>{done ? "✓" : "·"}</span>
+                    <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${done ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/10"}`}>{done ? "✓" : "·"}</span>
                     <div className="min-w-0 flex-1"><b className="block text-sm leading-tight">{t}</b><p className="text-xs text-[var(--dim)]">{d}</p></div>
                     {!done && (
-                      <button type="button" className="num min-h-10 shrink-0 rounded-xl bg-white px-3 text-xs font-black text-black"
+                      <button type="button" className="num min-h-10 shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3 text-xs font-black text-[var(--text)]"
                         onClick={() => update(g => {
                           if (!g.wedding) return;
                           if (g.money < cost) return `Bước “${t}” cần ${moneyFmt(cost, c)}. Cưới nhỏ lại, hoãn, hoặc kiếm thêm — đám cưới không đáng để nợ cả đời.`;
@@ -115,7 +115,7 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
       {game.marriage && !game.weddingNightDone && (
         <section className={`${card} border-[var(--coral)]/50`}>
           <b className="text-lg">Đêm động phòng</b>
-          <p className="pt-1.5 text-sm leading-relaxed text-[#c6cddd]">
+          <p className="pt-1.5 text-sm leading-relaxed text-[var(--soft)]">
             Phòng cưới yên tĩnh sau một ngày dài: hoa còn thơm, váy áo treo ngay ngắn, hai bạn cuối cùng cũng chỉ còn là hai người.
             Không có kịch bản bắt buộc nào cả — chỉ có đồng thuận, sự dịu dàng và điều cả hai thật sự muốn. Cảnh thân mật luôn fade-to-black.
           </p>
@@ -150,7 +150,7 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
       {preg && (
         <section className={`${card} border-[var(--coral)]/50`}>
           <b className="text-lg">Thai kỳ · tuần {Math.min(weeks, 42)}/40</b>
-          <p className="pt-1 text-sm text-[#c6cddd]">{preg.planned ? "Có kế hoạch" : "Ngoài kế hoạch, đã quyết định giữ con"} · cùng {preg.npcName} · đã khám thai {preg.checks} lần {preg.twins && weeks >= 12 ? " · siêu âm thấy sinh đôi" : ""} · dự sinh quanh {dayLabel(preg.sinceDay + 280)}.</p>
+          <p className="pt-1 text-sm text-[var(--soft)]">{preg.planned ? "Có kế hoạch" : "Ngoài kế hoạch, đã quyết định giữ con"} · cùng {preg.npcName} · đã khám thai {preg.checks} lần {preg.twins && weeks >= 12 ? " · siêu âm thấy sinh đôi" : ""} · dự sinh quanh {dayLabel(preg.sinceDay + 280)}.</p>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={Math.min(100, weeks * 2.5)} aria-label="Tiến trình thai kỳ">
             <div className="h-full rounded-full bg-[var(--coral)]" style={{ width: `${Math.min(100, weeks * 2.5)}%` }} />
           </div>
@@ -160,7 +160,7 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
               className="mt-1 min-h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm outline-none" />
           </label>
           <div className="mt-3 flex flex-wrap gap-1.5">
-            <button type="button" className="min-h-11 rounded-xl bg-white px-4 text-sm font-black text-black"
+            <button type="button" className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-4 text-sm font-black text-[var(--text)]"
               onClick={() => update(g => {
                 if (!g.pregnancy) return;
                 const cost = Math.round(180 * Math.max(c.cost, .5) * (g.medical?.insured ? .25 : 1));
@@ -169,7 +169,7 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
                 const m = `Khám thai lần ${g.pregnancy.checks} (tuần ${weeks}): bác sĩ siêu âm, tim thai khỏe, dặn dinh dưỡng và lịch khám tiếp theo. −${moneyFmt(cost, c)}${g.medical?.insured ? " (bảo hiểm đỡ phần lớn)" : ""}.`;
                 log(g, m, "love"); return m;
               }, { act: "pregnancy-check" })}>Khám thai</button>
-            <button type="button" disabled={weeks < 36} className="min-h-11 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-black disabled:opacity-40"
+            <button type="button" disabled={weeks < 36} className="min-h-11 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-[var(--on-coral)] disabled:opacity-40"
               onClick={() => update(g => {
                 if (!g.pregnancy || !g.familyTree) return;
                 const npc = g.rels.find(x => x.id === g.pregnancy!.npcId);
@@ -206,7 +206,7 @@ export function FamilyPanel({ game, update, goTab, openNpc }: { game: Game; upda
                 <div className="min-w-0 flex-1">
                   <b className="block truncate">{k.name}</b>
                   <p className="text-xs text-[var(--dim)]">{a} tuổi · {stageOf(a)}{a >= 18 && k.job ? ` · ${k.job}` : ""} · gắn bó {k.closeness}/100</p>
-                  <p className="line-clamp-2 pt-1 text-xs text-[#c6cddd]">{k.events.at(-1) ?? k.traits.join(", ")}</p>
+                  <p className="line-clamp-2 pt-1 text-xs text-[var(--soft)]">{k.events.at(-1) ?? k.traits.join(", ")}</p>
                   <button type="button" className="mt-2 min-h-10 rounded-xl bg-white/9 px-3 text-xs font-black"
                     onClick={() => update(g => {
                       if (g.money < cost) return `${care} cần ${moneyFmt(cost, c)}. Nuôi con tốn tiền thật — cắt chỗ khác hoặc kiếm thêm.`;

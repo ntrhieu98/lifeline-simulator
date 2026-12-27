@@ -58,7 +58,7 @@ export function Sports({ game, update, onClose }: { game: Game; update: UpdateFn
       <div className="mt-3 flex flex-wrap gap-1.5">
         {SPORTS.map(s => (
           <button key={s[0]} type="button" aria-pressed={sel[0] === s[0]} onClick={() => setSel(s)}
-            className={`min-h-10 rounded-full px-3 text-xs font-bold ${sel[0] === s[0] ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>
+            className={`min-h-10 rounded-full px-3 text-xs font-bold ${sel[0] === s[0] ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
             {s[1]} <span className="num opacity-70">{game.sportSkill?.[s[0]] ?? 20}</span>
           </button>
         ))}
@@ -72,7 +72,7 @@ export function Sports({ game, update, onClose }: { game: Game; update: UpdateFn
       </div>
       {!!game.trophies?.length && <p className="pt-3 text-sm">🏆 {game.trophies.join(" · ")}</p>}
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={train} className="min-h-13 rounded-2xl bg-white font-bold text-black disabled:opacity-40">Tập luyện</button>
+        <button type="button" onClick={train} className="min-h-13 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)] disabled:opacity-40">Tập luyện</button>
         <button type="button" onClick={compete} className="min-h-13 rounded-2xl bg-[var(--accent)] font-bold text-[var(--on-accent)] disabled:opacity-40">Thi đấu giải</button>
       </div>
     </div>

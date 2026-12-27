@@ -17,9 +17,9 @@ export function Hospital({ game, update }: { game: Game; update: UpdateFn }) {
   const disc = insured ? 0.2 : game.age < 18 ? 0.3 : 1;
   return (
     <div>
-      <p className="text-sm text-[#c6cddd]">Sảnh tiếp nhận, y tá đo huyết áp, bác sĩ khám, xét nghiệm, nhà thuốc và lịch tái khám. {insured ? "Bảo hiểm chi trả 80%." : game.age < 18 ? "Gia đình/y tế trẻ em đỡ phần lớn chi phí." : "Chưa có bảo hiểm — chi phí tự trả 100%. Mua ở Shopping → Dịch vụ."}</p>
+      <p className="text-sm text-[var(--soft)]">Sảnh tiếp nhận, y tá đo huyết áp, bác sĩ khám, xét nghiệm, nhà thuốc và lịch tái khám. {insured ? "Bảo hiểm chi trả 80%." : game.age < 18 ? "Gia đình/y tế trẻ em đỡ phần lớn chi phí." : "Chưa có bảo hiểm — chi phí tự trả 100%. Mua ở Shopping → Dịch vụ."}</p>
       <NpcLine who="Y tá trưởng" line={conds.length ? `“Anh/chị có ${conds.length} vấn đề đang theo dõi. Bác sĩ chờ ở phòng 3, đừng để lâu thêm.”` : "“Khám định kỳ là thói quen của người sống lâu đó ạ.”"} />
-      <button type="button" className={`${btn} mt-4 bg-[var(--teal)] text-black disabled:opacity-40`}
+      <button type="button" className={`${btn} mt-4 bg-[var(--teal)] text-[var(--on-teal)] disabled:opacity-40`}
         onClick={() => update(g => {
           const cost = Math.round(costOf(g, 260) * disc);
           if (g.money < cost && g.age >= 18) return `Khám tổng quát cần ${moneyFmt(cost, c)}.`;
@@ -44,10 +44,10 @@ export function Hospital({ game, update }: { game: Game; update: UpdateFn }) {
           const cost = Math.round(costOf(game, d.cost) * disc * (0.7 + cd.sev / 80));
           return (
             <article key={cd.id} className="rounded-3xl border border-[var(--coral)]/35 bg-[var(--surface2)] p-4">
-              <div className="flex justify-between gap-2"><b>{cd.name}</b><span className={`num shrink-0 rounded-full px-2.5 py-1 text-xs font-black ${cd.sev > 65 ? "bg-[var(--coral)] text-black" : "bg-[var(--accent)]/20 text-[var(--accent)]"}`}>mức {cd.sev}/100</span></div>
-              <Bar label="Nghiêm trọng" value={cd.sev} color="#f06a6a" />
-              <p className="pt-2 text-sm text-[#c6cddd]"><b>{d.doctor}:</b> {d.test}. Điều trị: {d.med}.<br /><span className="text-[var(--dim)]">Dặn dò: {d.advice} Từ năm {cd.since}; bỏ điều trị bệnh nặng thêm mỗi năm.</span></p>
-              <button type="button" className="mt-3 min-h-11 w-full rounded-xl bg-white font-black text-black disabled:opacity-40"
+              <div className="flex justify-between gap-2"><b>{cd.name}</b><span className={`num shrink-0 rounded-full px-2.5 py-1 text-xs font-black ${cd.sev > 65 ? "bg-[var(--coral)] text-[var(--on-coral)]" : "bg-[var(--accent)]/20 text-[var(--accent)]"}`}>mức {cd.sev}/100</span></div>
+              <Bar label="Nghiêm trọng" value={cd.sev} color="var(--coral)" />
+              <p className="pt-2 text-sm text-[var(--soft)]"><b>{d.doctor}:</b> {d.test}. Điều trị: {d.med}.<br /><span className="text-[var(--dim)]">Dặn dò: {d.advice} Từ năm {cd.since}; bỏ điều trị bệnh nặng thêm mỗi năm.</span></p>
+              <button type="button" className="mt-3 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface2)] font-black text-[var(--text)] disabled:opacity-40"
                 onClick={() => update(g => {
                   if (g.money < cost && g.age >= 18) return `Điều trị cần ${moneyFmt(cost, c)}${insured ? "" : " — bảo hiểm sẽ giảm 80%"}. Việc kiếm tiền nhanh hoặc vay ngân hàng là đường phục hồi.`;
                   g.money -= cost;

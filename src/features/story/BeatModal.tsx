@@ -49,7 +49,7 @@ export function BeatModal({ beat, game, update, onClose, goTab }: {
         <h2 className="text-2xl font-black leading-tight">{beat.title}</h2>
         {!done ? (
           <>
-            <p className="mt-2 leading-relaxed text-[#d3d9e8]">{beat.body(game)}</p>
+            <p className="mt-2 leading-relaxed text-[var(--soft)]">{beat.body(game)}</p>
             <div className="mt-4 space-y-2">
               {beat.choices.map(ch => (
                 <button key={ch.t} type="button" onClick={() => choose(ch)}

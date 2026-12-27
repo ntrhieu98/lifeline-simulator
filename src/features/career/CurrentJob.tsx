@@ -49,7 +49,7 @@ export function CurrentJob({ j, game, c, update, goTab, tasks, setTask, training
           <div key={l} className="flex flex-1 flex-col items-center">
             <div className="flex w-full items-center">
               <span className={`h-1 flex-1 ${i === 0 ? "opacity-0" : i <= game.career!.level ? "bg-[var(--accent)]" : "bg-white/12"}`} />
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-black ${i < game.career!.level ? "bg-[var(--accent)] text-black" : i === game.career!.level ? "bg-white text-black ring-4 ring-[var(--accent)]/35" : "bg-white/10 text-[var(--dim)]"}`}>{i + 1}</span>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-black ${i < game.career!.level ? "bg-[var(--accent)] text-black" : i === game.career!.level ? "bg-[var(--teal)] text-[var(--on-teal)] ring-4 ring-[var(--accent)]/35" : "bg-white/10 text-[var(--dim)]"}`}>{i + 1}</span>
               <span className={`h-1 flex-1 ${i === 5 ? "opacity-0" : i < game.career!.level ? "bg-[var(--accent)]" : "bg-white/12"}`} />
             </div>
             <span className={`pt-1 text-center text-[9px] font-bold leading-tight ${i === game.career!.level ? "text-[var(--accent)]" : "text-[var(--dim)]"}`}>{l}</span>
@@ -57,11 +57,11 @@ export function CurrentJob({ j, game, c, update, goTab, tasks, setTask, training
         ))}
       </div>
       <div className="mt-3 space-y-1.5">
-        <Bar label={`XP lên cấp`} value={Math.min(100, ((game.career.xp ?? 0) / xpNeed(game.career.level)) * 100)} color="#e8a33d" />
-        <Bar label="Hiệu suất" value={game.career.perf} color="#3ec6b8" />
-        <Bar label="Burnout" value={game.burnout ?? 20} color="#f06a6a" />
-        <Bar label="Ổn định" value={j.stability} color="#7aa2f7" />
-        <Bar label="Nguy cơ AI" value={j.aiRisk} color="#c9a6f2" />
+        <Bar label={`XP lên cấp`} value={Math.min(100, ((game.career.xp ?? 0) / xpNeed(game.career.level)) * 100)} color="var(--accent)" />
+        <Bar label="Hiệu suất" value={game.career.perf} color="var(--teal)" />
+        <Bar label="Burnout" value={game.burnout ?? 20} color="var(--coral)" />
+        <Bar label="Ổn định" value={j.stability} color="var(--sky)" />
+        <Bar label="Nguy cơ AI" value={j.aiRisk} color="var(--plum)" />
       </div>
       <p className="num pt-1.5 text-xs text-[var(--dim)]">XP {game.career.xp ?? 0}/{xpNeed(game.career.level)} · {game.career.tasksDone ?? 0} nhiệm vụ đã làm · thăng chức cần đủ XP + hiệu suất ≥58{(game.burnout ?? 0) > 75 && <b className="text-[var(--coral)]"> · ⚠ burnout cao: nhiệm vụ dễ trượt, hãy thư giãn</b>}</p>
       <PromotionReadiness game={game} c={c} />
@@ -85,7 +85,7 @@ export function CurrentJob({ j, game, c, update, goTab, tasks, setTask, training
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button type="button" onClick={training} className="min-h-12 rounded-xl bg-[var(--accent)] px-2 text-xs font-black text-[var(--on-accent)] disabled:opacity-40">
           Training / học thêm<span className="block font-bold opacity-75">{moneyFmt(costOf(game, 520), c)} · có thể trượt nếu stress cao</span></button>
-        <button type="button" className="min-h-12 rounded-xl bg-white px-2 text-xs font-black text-black disabled:opacity-40" onClick={() => update(g => {
+        <button type="button" className="min-h-12 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-2 text-xs font-black text-[var(--text)] disabled:opacity-40" onClick={() => update(g => {
           if (!g.career) return;
           if (!oncePer(g, `raise-${g.year}`)) return "Năm nay bạn đã ngồi với sếp về lương/thưởng rồi. Đánh giá kỳ và KPI là đường tiếp theo — xin lại vào năm sau.";
           if (g.career.perf > 68 && Math.random() > 0.38 - D.luck) { const m2 = Math.round(salaryOf(g) * 0.14); g.money += m2; applyFx(g, { happy: 8 }); const m = `Thưởng/tăng thu nhập ${moneyFmt(m2, c)} — hiệu suất ${g.career.perf} nói thay bạn.`; log(g, m); return m; }

@@ -72,6 +72,8 @@ export function ensureExtra(g: Game) {
   if (g.rating !== "safe" && g.rating !== "romance" && g.rating !== "adult") g.rating = "safe";
   if (typeof g.ageVerified !== "boolean") g.ageVerified = false;
   g.use3D = false;
+  if (!Number.isSafeInteger(g.apartmentRevision) || (g.apartmentRevision ?? 0) < 0) g.apartmentRevision = 0;
+  if (g.home?.id === "canho" && !Array.isArray(g.home.furnishings)) g.home.furnishings = [];
   g.packs ??= [];
   g.seen ??= [];
   g.eduProgress ??= 0;

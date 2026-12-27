@@ -48,11 +48,11 @@ export function Invest({ game, finish, onClose }: { game: Game; finish: (ok: boo
       <div className="p-5">
         <h2 className="text-2xl font-black">Sàn đầu tư {game.year}</h2>
         <p className="text-sm text-[var(--dim)]">Chỉ số công nghệ/AI đến hôm nay. Phần còn lại của năm chưa ai biết — kể cả người bán khóa học.</p>
-        <div className="mt-3 rounded-3xl bg-[#0b101f] p-3">
+        <div className="mt-3 rounded-3xl bg-[var(--bg)] p-3">
           <svg viewBox="0 0 352 140" className="w-full" role="img" aria-label="Biểu đồ chỉ số thị trường">
             {[20, 55, 90, 125].map(y => <line key={y} x1="0" x2="352" y1={y} y2={y} stroke="#ffffff14" />)}
-            <polyline points={pts} fill="none" stroke={series[21]! >= series[0]! ? "#3ec6b8" : "#f06a6a"} strokeWidth="2.6" strokeLinejoin="round" />
-            {!revealed && <line x1={(21 / 35) * 340 + 6} x2={(21 / 35) * 340 + 6} y1="6" y2="134" stroke="#e8a33d" strokeDasharray="4 4" />}
+            <polyline points={pts} fill="none" stroke={series[21]! >= series[0]! ? "var(--teal)" : "var(--coral)"} strokeWidth="2.6" strokeLinejoin="round" />
+            {!revealed && <line x1={(21 / 35) * 340 + 6} x2={(21 / 35) * 340 + 6} y1="6" y2="134" stroke="var(--accent)" strokeDasharray="4 4" />}
           </svg>
           <p className="num flex justify-between text-xs text-[var(--dim)]">
             <span>Đầu năm 100</span><span className="font-bold text-[var(--accent)]">Hôm nay {Math.round(series[21]!)}</span>

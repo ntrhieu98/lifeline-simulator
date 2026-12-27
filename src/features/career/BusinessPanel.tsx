@@ -34,7 +34,7 @@ export default function BusinessPanel({ game, update }: { game: Game; update: Up
   function action(label: string, decision: Decision, disabled = false, primary = false) {
     const act = "business-" + decision.kind;
     const tx = [act, b?.opened ?? gameDay(game), gameDay(game), b?.branches ?? 0].join("-");
-    return <button type="button" className={primary ? `${btn} bg-[var(--teal)] text-black` : control}
+    return <button type="button" className={primary ? `${btn} bg-[var(--teal)] text-[var(--on-teal)]` : control}
       disabled={disabled} onClick={() => {
         if (update(g => manageBusiness(g, decision), { act, tx })) confirm(null);
       }}>{label} · {ACTIONS[act]?.days} ngày</button>;

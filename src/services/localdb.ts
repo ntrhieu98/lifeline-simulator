@@ -144,3 +144,21 @@ export function serializeGame(g: unknown): string {
   s = JSON.stringify(c);
   return s;
 }
+
+const apartmentKey = "preview.apartment.layout.v1";
+
+export async function loadPreviewLayout(): Promise<unknown> {
+  const meta = await store("meta");
+  const row: { value: unknown } | undefined = await req(meta.get(apartmentKey));
+  return row?.value;
+}
+
+export async function savePreviewLayout(value: unknown): Promise<void> {
+  const meta = await store("meta", "readwrite");
+  const transaction = meta.transaction;
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+    meta.put({ k: apartmentKey, value });
+  });
+}

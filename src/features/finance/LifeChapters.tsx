@@ -36,7 +36,7 @@ export function LifeChapters({ game }: { game: Game }) {
         return (
           <div key={name} className="mt-4">
             <h4 className="font-black">Chương: {name} <span className="text-xs font-semibold text-[var(--dim)]">{a}–{Math.min(b, game.age)} tuổi</span></h4>
-            {rows.length ? rows.map((l, i) => <p key={i} className="pt-1 text-[13px] leading-relaxed text-[#d3d9e8]"><b className="num text-[var(--accent)]">{l.year}</b> · {l.text}</p>)
+            {rows.length ? rows.map((l, i) => <p key={i} className="pt-1 text-[13px] leading-relaxed text-[var(--soft)]"><b className="num text-[var(--accent)]">{l.year}</b> · {l.text}</p>)
               : <p className="pt-1 text-[13px] text-[var(--dim)]">Những ngày bình thường — phông nền để biến cố có ý nghĩa.</p>}
           </div>
         );

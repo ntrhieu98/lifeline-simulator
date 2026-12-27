@@ -86,7 +86,7 @@ export function runUpdate(g: Game, fn: Parameters<UpdateFn>[0], opts: UpdateOpti
       const used = Math.min(maxEnergy(g), Math.round(30 * (meta?.energy ?? 1)));
       g.energyDay = { day: g.clock?.day ?? 0, used, hours: 2 };
     }
-  } else if (!["weekly-plan", "share-photo", "restore-payroll", "challenge"].includes(opts?.act ?? "") && (!opts?.silent || meta || hours !== undefined)) {
+  } else if (!["apartment-layout", "weekly-plan", "share-photo", "restore-payroll", "challenge"].includes(opts?.act ?? "") && (!opts?.silent || meta || hours !== undefined)) {
     const slot = spendTime(g, hours ?? 1.5, meta?.energy ?? 1);
     if (!slot.ok) return refuse(slot.msg);
     timeNote = slot.msg;
@@ -95,7 +95,7 @@ export function runUpdate(g: Game, fn: Parameters<UpdateFn>[0], opts: UpdateOpti
   const rawResult = fn(g);
   const structured = rawResult && typeof rawResult === "object" ? rawResult : undefined;
   let msg: string | undefined = structured ? structured.msg : typeof rawResult === "string" ? rawResult : undefined;
-  if (structured?.ok === false && (meta?.relationshipActivity || opts?.act === "job-task" || opts?.act === "school-enroll" || opts?.act === "school-people" || ["weekly-plan", "pastime", "share-photo", "restore-payroll", "challenge", "trip"].includes(opts?.act ?? "") || opts?.act?.startsWith("venture-") || opts?.act?.startsWith("business-"))) {
+  if (structured?.ok === false && (meta?.relationshipActivity || opts?.act === "job-task" || opts?.act === "school-enroll" || opts?.act === "school-people" || ["apartment-layout", "home-activity", "weekly-plan", "pastime", "share-photo", "restore-payroll", "challenge", "trip"].includes(opts?.act ?? "") || opts?.act?.startsWith("venture-") || opts?.act?.startsWith("business-"))) {
     return refuse(structured.msg);
   }
   const repaired = sanitizeLife(g); // không đường nào lách vòng đời, kể cả nút cũ/pack

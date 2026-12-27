@@ -39,7 +39,7 @@ export function ClockBar({ game, update }: { game: Game; update: UpdateFn }) {
       </span>
       {([[0, Pause, "Tạm dừng đồng hồ"], [1, Play, "Chạy 1x — 1 giờ game mỗi 2 giây"], [24, FastForward, "Tua nhanh — 1 ngày mỗi 2 giây"]] as const).map(([s, Icon, label]) => (
         <button key={s} type="button" aria-label={label} aria-pressed={speed === s} onClick={() => setSpeed(s)}
-          className={`grid h-10 w-10 place-items-center rounded-full ${speed === s ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}><Icon size={16} /></button>
+          className={`grid h-10 w-10 place-items-center rounded-full ${speed === s ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}><Icon size={16} /></button>
       ))}
       <button type="button" onClick={() => update(g => { g.clock ??= { day: 0, hour: 8 }; g.clock.day = Math.min(364, g.clock.day + 30); }, { silent: true })}
         className="min-h-10 rounded-full bg-white/8 px-3 text-xs font-bold">+30 ngày</button>

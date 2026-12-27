@@ -16,7 +16,7 @@ export function MeetQuota({ game }: { game: Game }) {
       <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-[var(--accent)]" style={{ width: `${(20 - qq.app) * 5}%` }} /></div>
     </div>
     {partner && partner.stage >= 3 && (
-      <p className="mt-2.5 text-[13px] leading-relaxed text-[#e8c9a8]">
+      <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--accent)]">
         Bạn đang có <b>{partner.name}</b> ({(STAGES[partner.stage] ?? "").toLowerCase()}){game.openRelationship ? " với thỏa thuận quan hệ mở — vẫn phải giữ giới hạn đã hứa." : " — game không khóa việc tìm người khác, nhưng ghen, nghi ngờ và bị phát hiện là thật: tin nhắn, người quen nhìn thấy, chi tiết không khớp. Ngoại tình bị lộ làm tin tưởng tụt mạnh và có thể dẫn tới ly thân/ly hôn."}
       </p>
     )}

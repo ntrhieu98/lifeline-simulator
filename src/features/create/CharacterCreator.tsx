@@ -39,7 +39,7 @@ function Slider({ label, value, onChange, min = -100, max = 100 }: {
 }) {
   return (
     <label className="flex min-h-11 items-center gap-2.5 text-sm">
-      <span className="w-[118px] shrink-0 text-[13px] text-[#c6cddd]">{label}</span>
+      <span className="w-[118px] shrink-0 text-[13px] text-[var(--dim)]">{label}</span>
       <span className="relative flex flex-1 items-center">
         {min < 0 && <span className="pointer-events-none absolute left-1/2 h-3 w-px bg-white/35" />}
         <input aria-label={label} type="range" min={min} max={max} value={value}
@@ -54,7 +54,7 @@ function Swatches({ label, colors, value, onPick, allowNone }: {
 }) {
   return (
     <div className="py-1.5">
-      <p className="mb-1.5 text-[13px] text-[#c6cddd]">{label}</p>
+      <p className="mb-1.5 text-[13px] text-[var(--dim)]">{label}</p>
       <div className="flex flex-wrap gap-1.5">
         {allowNone && (
           <button type="button" aria-label={`${label}: không`} aria-pressed={!value} onClick={() => onPick("")}
@@ -69,7 +69,7 @@ function Swatches({ label, colors, value, onPick, allowNone }: {
     </div>
   );
 }
-const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full px-3.5 text-[13px] font-bold transition ${on ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/7 text-[#c6cddd]"}`;
+const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full px-3.5 text-[13px] font-bold transition ${on ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/7 text-[var(--dim)]"}`;
 
 export function CharacterCreator({ a, onChange, female, pose, setPose, view, setView, onFeaturedPreset }: {
   a: Appearance; onChange: (a: Appearance) => void; female: boolean;
@@ -120,10 +120,10 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
   };
 
   return (
-    <section aria-label="Phòng tạo hình nhân vật" className="overflow-hidden rounded-3xl border border-[#c8a24a]/35 bg-[#151a29]">
-      <div className="border-b border-[#c8a24a]/25 bg-gradient-to-r from-[#1d2438] via-[#252038] to-[#1d2438] px-4 py-3">
+    <section aria-label="Phòng tạo hình nhân vật" className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)]">
+      <div className="border-b border-[var(--border)] px-4 py-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-black tracking-wide">Nặn mặt <span className="text-[#c8a24a]">·</span> Phòng tạo hình</h2>
+          <h2 className="text-base font-black tracking-wide">Nặn mặt <span className="text-[var(--teal)]">·</span> Phòng tạo hình</h2>
           <span className="hidden text-[11px] text-[var(--dim)] sm:block">34 slider mặt · 31 kiểu tóc · 19 chuyển động</span>
         </div>
         <div className="no-scrollbar -mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="group" aria-label="Góc camera">
@@ -133,7 +133,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <button type="button" onClick={() => { change(randomAppearance(a, female)); setView("three-quarter"); }}
-            className="flex min-h-10 items-center gap-1.5 rounded-full bg-[#c8a24a] px-3.5 text-[13px] font-black text-[#241503]"><Dices size={15} /> Ngẫu nhiên</button>
+            className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/10 px-3.5 text-[13px] font-black"><Dices size={15} /> Ngẫu nhiên</button>
           <button type="button" disabled={!history.current.length}
             onClick={() => { const prev = history.current.at(-1); history.current = history.current.slice(0, -1); if (prev) { future.current = [a, ...future.current]; onChange(prev); setHistTick(t => t + 1); } }}
             className="flex min-h-10 items-center gap-1.5 rounded-full bg-white/8 px-3.5 text-[13px] font-bold disabled:opacity-35"><Undo2 size={15} /> Hoàn tác</button>
@@ -149,16 +149,14 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
         <img src={presetAoDa} alt="Mẫu chuẩn: nam châu Á trẻ, tóc two-block, áo khoác da đen cropped, thun trắng, cargo charcoal, sneaker chunky, A-pose trên nền trắng"
           className="h-36 w-24 shrink-0 rounded-2xl bg-white object-cover object-top sm:h-44 sm:w-28" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-black uppercase tracking-wider text-[#c8a24a]">Nhân vật mẫu · game asset</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-[var(--teal)]">Nhân vật mẫu · game asset</p>
           <h3 className="pt-0.5 font-black leading-tight">Nam châu Á · áo da & cargo</h3>
           <p className="pt-1 text-xs leading-relaxed text-[var(--dim)]">
-            Tóc đen textured two-block, áo khoác da đen cropped mở khóa, thun trắng, cargo charcoal túi hộp,
-            sneaker chunky trắng–đen, A-pose studio trắng. Tiến hóa painted 0–102 tuổi cùng một người.
-            Cùng một người lớn lên từ sơ sinh đến cao tuổi: trẻ nhỏ mặc đồ trẻ em, 60+ tóc bạc, kính lão và cardigan.
+            Tóc đen, áo khoác da đen, thun trắng, quần cargo xám than. Cùng một người lớn lên từ sơ sinh đến cao tuổi: trẻ nhỏ mặc đồ trẻ em, 60+ tóc bạc, kính lão và cardigan.
           </p>
           <div className="flex flex-wrap gap-1.5 pt-2.5">
             <button type="button" onClick={() => applyPreset("nam-chau-a-ao-da")}
-              className="min-h-11 rounded-full bg-white px-4 text-sm font-black text-black">
+              className="min-h-11 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-4 text-sm font-black text-[var(--text)]">
               {a.preset === "nam-chau-a-ao-da" ? "Đang dùng mẫu này" : "Dùng nhân vật này"}
             </button>
             <button type="button" aria-pressed={!!a.studioWhite} onClick={() => change({ ...a, studioWhite: !a.studioWhite })}
@@ -173,18 +171,18 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
         {(["Khuôn mặt", "Tóc", "Cơ thể", "Trang phục"] as const).map(t => (
           <button key={t} type="button" role="tab" aria-selected={tab === t}
             onClick={() => { setTab(t); setView(t === "Khuôn mặt" ? "face" : t === "Tóc" ? "three-quarter" : "body"); }}
-            className={`min-h-10 shrink-0 rounded-xl px-3 text-[13px] font-bold ${tab === t ? "bg-white text-black" : "text-[var(--dim)]"}`}>{t}</button>
+            className={`min-h-10 shrink-0 rounded-xl px-3 text-[13px] font-bold ${tab === t ? "bg-[var(--teal)] text-[var(--on-teal)]" : "text-[var(--dim)]"}`}>{t}</button>
         ))}
         <button type="button" aria-expanded={advanced || !["Khuôn mặt", "Tóc", "Cơ thể", "Trang phục"].includes(tab)}
           onClick={() => setAdvanced(v => !v)}
-          className={`min-h-10 shrink-0 rounded-xl px-3 text-[13px] font-bold ${!["Khuôn mặt", "Tóc", "Cơ thể", "Trang phục"].includes(tab) ? "bg-[#c8a24a]/20 text-[#e8c97a]" : "text-[var(--dim)]"}`}>⋯ Nâng cao</button>
+          className={`min-h-10 shrink-0 rounded-xl px-3 text-[13px] font-bold ${!["Khuôn mặt", "Tóc", "Cơ thể", "Trang phục"].includes(tab) ? "bg-[var(--teal)]/20 text-[var(--teal)]" : "text-[var(--dim)]"}`}>⋯ Nâng cao</button>
       </div>
       {(advanced || !["Khuôn mặt", "Tóc", "Cơ thể", "Trang phục"].includes(tab)) && (
         <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-[var(--border)] bg-white/[.03] px-2 py-1.5" role="tablist" aria-label="Tùy chọn tạo hình nâng cao">
           {(["Khí chất", "Mắt & mày", "Mũi & môi", "Trang điểm", "Chuyển động"] as const).map(t => (
             <button key={t} type="button" role="tab" aria-selected={tab === t}
               onClick={() => { setTab(t); if (t !== "Chuyển động") setView("face"); else setView("body"); }}
-              className={`min-h-9 shrink-0 rounded-xl px-3 text-[12px] font-bold ${tab === t ? "bg-white text-black" : "text-[var(--dim)]"}`}>{t}</button>
+              className={`min-h-9 shrink-0 rounded-xl px-3 text-[12px] font-bold ${tab === t ? "bg-[var(--teal)] text-[var(--on-teal)]" : "text-[var(--dim)]"}`}>{t}</button>
           ))}
         </div>
       )}
@@ -195,8 +193,8 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
             <div className="grid grid-cols-2 gap-2">
               {FACE_PRESETS.map(p => (
                 <button key={p.id} type="button" onClick={() => applyPreset(p.id)} aria-pressed={a.preset === p.id}
-                  className={`rounded-2xl border p-3 text-left transition ${a.preset === p.id ? "border-[#c8a24a] bg-[#c8a24a]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
-                  <span className="flex items-center justify-between font-black">{p.name}{a.preset === p.id && <Check size={15} className="text-[#c8a24a]" />}</span>
+                  className={`rounded-2xl border p-3 text-left transition ${a.preset === p.id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  <span className="flex items-center justify-between font-black">{p.name}{a.preset === p.id && <Check size={15} className="text-[var(--teal)]" />}</span>
                   <span className="mt-0.5 block text-[11px] leading-snug text-[var(--dim)]">{p.desc}</span>
                 </button>
               ))}
@@ -206,7 +204,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
             <div className="mt-2.5 flex gap-2">
               <input aria-label="Tên preset" type="text" value={presetName} onChange={e => setPresetName(e.target.value)}
                 placeholder="Tên preset…" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-white/5 px-3 text-sm" />
-              <button type="button" className="flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-black text-black"
+              <button type="button" className="flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm font-black text-[var(--text)]"
                 onClick={() => {
                   const name = presetName.trim() || `Gương mặt ${saved.length + 1}`;
                   persist([...saved.filter(x => x.name !== name), { name, code: encodeFaceCode(a) }]);
@@ -231,7 +229,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
                   try { await navigator.clipboard.writeText(c); setMsg("Đã sao chép face code."); }
                   catch { setMsg("Face code ở ô trên — hãy sao chép thủ công."); }
                 }}><Copy size={15} /> Xuất & sao chép code</button>
-              <button type="button" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--teal)] text-sm font-black text-black"
+              <button type="button" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[var(--teal)] text-sm font-black text-[var(--on-teal)]"
                 onClick={() => { const n = decodeFaceCode(code, a); if (n) { change(n); setView("face"); setMsg("Đã áp dụng face code."); } else setMsg("Face code không hợp lệ."); }}>
                 <Upload size={15} /> Áp dụng code</button>
             </div>
@@ -253,7 +251,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
         {tab === "Trang điểm" && (
           <div>
             <Swatches label="Màu da" colors={SKINS} value={a.skin} onPick={c => change({ ...a, skin: c })} />
-            <p className="mb-1.5 mt-1 text-[13px] text-[#c6cddd]">Sắc độ da (undertone)</p>
+            <p className="mb-1.5 mt-1 text-[13px] text-[var(--dim)]">Sắc độ da (undertone)</p>
             <div className="flex flex-wrap gap-1.5">
               {([["neutral", "Trung tính"], ["warm", "Ấm"], ["cool", "Lạnh"], ["olive", "Ô liu"]] as const).map(([v, t]) => (
                 <button key={v} type="button" aria-pressed={m.undertone === v} onClick={() => setMakeup({ undertone: v })} className={chip(m.undertone === v)}>{t}</button>
@@ -272,7 +270,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
             <Swatches label="Màu phấn mắt" colors={SHADOW_COLORS} value={m.eyeshadowColor} onPick={c => setMakeup({ eyeshadowColor: c, eyeshadow: Math.max(m.eyeshadow, 50) })} />
             <Swatches label="Màu son" colors={LIP_COLORS} value={m.lipColor} onPick={c => setMakeup({ lipColor: c, lipIntensity: Math.max(m.lipIntensity, 65) })} />
             <Swatches label="Màu lông mày" colors={["#17130f", "#2c1d12", "#4a2e18", "#7a4a22", "#5a5566"]} value={m.browColor} onPick={c => setMakeup({ browColor: c, brows: Math.max(m.brows, 50) })} />
-            <p className="mb-1.5 mt-2 text-[13px] text-[#c6cddd]">Hoa điền / ấn ký trán</p>
+            <p className="mb-1.5 mt-2 text-[13px] text-[var(--dim)]">Hoa điền / ấn ký trán</p>
             <div className="flex flex-wrap gap-1.5">
               {([["none", "Không"], ["petal", "Hoa mai"], ["diamond", "Ngọc ấn"], ["flame", "Hỏa ấn"], ["moon", "Nguyệt ấn"]] as const).map(([v, t]) => (
                 <button key={v} type="button" aria-pressed={m.huadian === v} onClick={() => setMakeup({ huadian: v })} className={chip(m.huadian === v)}>{t}</button>
@@ -293,7 +291,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
               {HAIR_CATALOG.filter(h => hairGroup === "Tất cả" || h.group === hairGroup).map(h => (
                 <button key={h.id} type="button" aria-pressed={hairIdOf(a) === h.id}
                   onClick={() => change({ ...a, hairStyle: h.id })}
-                  className={`rounded-2xl border p-2.5 text-left ${hairIdOf(a) === h.id ? "border-[#c8a24a] bg-[#c8a24a]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  className={`rounded-2xl border p-2.5 text-left ${hairIdOf(a) === h.id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
                   <span className="block text-[13px] font-black leading-tight">{h.name}</span>
                   <span className="mt-0.5 block text-[10px] leading-snug text-[var(--dim)]">{h.desc}</span>
                 </button>
@@ -305,7 +303,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
             </div>
             <Swatches label="Màu tóc" colors={HAIR_PALETTE} value={a.hair} onPick={c => change({ ...a, hair: c })} />
             <Swatches label="Highlight / ombre đuôi" colors={HAIR_PALETTE} value={a.hairHighlight ?? ""} allowNone onPick={c => change({ ...a, hairHighlight: c })} />
-            <p className="mb-1.5 mt-2 text-[13px] text-[#c6cddd]">Phụ kiện tóc & trang sức</p>
+            <p className="mb-1.5 mt-2 text-[13px] text-[var(--dim)]">Phụ kiện tóc & trang sức</p>
             <div className="flex flex-wrap gap-1.5">
               {ACCESSORIES.map(x => (
                 <button key={x.id} type="button" aria-pressed={(a.accessory ?? "none") === x.id}
@@ -318,11 +316,11 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
 
         {tab === "Cơ thể" && (
           <div>
-            <p className="mb-1.5 text-[13px] text-[#c6cddd]">Dáng nền</p>
+            <p className="mb-1.5 text-[13px] text-[var(--dim)]">Dáng nền</p>
             <div className="mb-2 grid grid-cols-3 gap-2">
               {["Mảnh", "Cân đối", "Thể thao"].map((t, i) => (
                 <button key={t} type="button" aria-pressed={a.build === i} onClick={() => change({ ...a, build: i })}
-                  className={`min-h-11 rounded-xl text-sm font-bold ${a.build === i ? "bg-white text-black" : "bg-white/8"}`}>{t}</button>
+                  className={`min-h-11 rounded-xl text-sm font-bold ${a.build === i ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{t}</button>
               ))}
             </div>
             {([["height", "Chiều cao"], ["shoulders", "Bờ vai"], ["chest", "Ngực"], ["waist", "Eo"], ["hips", "Hông"], ["limbs", "Tay & chân"]] as [keyof BodyParams, string][]).map(([k, label]) => (
@@ -338,7 +336,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
               {XIANXIA_OUTFITS.filter(o => o.kind !== "leather").map(o => (
                 <button key={o.id} type="button" aria-pressed={a.outfit === o.id}
                   onClick={() => change({ ...a, outfit: o.id, outfitColor: "" })}
-                  className={`flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[#c8a24a] bg-[#c8a24a]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  className={`flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
                   <span className="h-7 w-7 shrink-0 rounded-lg border border-white/20" style={{ background: `linear-gradient(135deg, ${o.main} 55%, ${o.trim} 56%, ${o.trim} 72%, ${o.sash} 73%)` }} />
                   {o.name}
                 </button>
@@ -349,7 +347,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
               {XIANXIA_OUTFITS.filter(o => o.kind === "leather").map(o => (
                 <button key={o.id} type="button" aria-pressed={a.outfit === o.id}
                   onClick={() => change({ ...a, outfit: o.id, outfitColor: "" })}
-                  className={`col-span-2 flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[#c8a24a] bg-[#c8a24a]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  className={`col-span-2 flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
                   <span className="h-7 w-7 shrink-0 rounded-lg border border-white/20" style={{ background: `linear-gradient(90deg, ${o.main} 38%, ${o.trim} 39%, ${o.trim} 61%, ${o.main} 62%)` }} />
                   <span>{o.name}<span className="block text-[11px] font-medium text-[var(--dim)]">Lớp thật: da + khóa kéo + thun trắng + túi hộp + giày · 60+ tự chuyển cardigan</span></span>
                 </button>
@@ -357,7 +355,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
               {OUTFITS.map(o => (
                 <button key={o.id} type="button" aria-pressed={a.outfit === o.id}
                   onClick={() => change({ ...a, outfit: o.id })}
-                  className={`flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[#c8a24a] bg-[#c8a24a]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  className={`flex min-h-12 items-center gap-2.5 rounded-2xl border px-3 text-left text-sm font-bold ${a.outfit === o.id ? "border-[var(--teal)] bg-[var(--teal)]/12" : "border-[var(--border)] bg-white/[.03]"}`}>
                   <span className="h-7 w-7 shrink-0 rounded-lg border border-white/20" style={{ background: o.color }} />{o.name}
                 </button>
               ))}
@@ -372,7 +370,7 @@ export function CharacterCreator({ a, onChange, female, pose, setPose, view, set
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {ANIMATIONS.map(x => (
                 <button key={x.id} type="button" aria-pressed={pose === x.id} onClick={() => setPose(x.id)}
-                  className={`min-h-12 rounded-2xl border px-3 text-left text-sm font-bold ${pose === x.id ? "border-[#c8a24a] bg-[#c8a24a]/14" : "border-[var(--border)] bg-white/[.03]"}`}>
+                  className={`min-h-12 rounded-2xl border px-3 text-left text-sm font-bold ${pose === x.id ? "border-[var(--teal)] bg-[var(--teal)]/14" : "border-[var(--border)] bg-white/[.03]"}`}>
                   {x.name}
                 </button>
               ))}

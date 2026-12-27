@@ -153,7 +153,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
         <button type="button" onClick={() => setDetail(i)} aria-label={`Xem chi tiết ${i.name}`} className="relative block h-32 w-full shrink-0 overflow-hidden text-left text-white/95">
           <ProductArt i={i} />
           <span className="absolute left-2 top-2 max-w-[80%] truncate rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-black backdrop-blur">{searching ? `${i.cat} · ` : ""}{i.sub}</span>
-          {owned && <span className="absolute right-2 top-2 rounded-full bg-[var(--teal)] px-2 py-0.5 text-[10px] font-black text-black">Đang có</span>}
+          {owned && <span className="absolute right-2 top-2 rounded-full bg-[var(--teal)] px-2 py-0.5 text-[10px] font-black text-[var(--on-teal)]">Đang có</span>}
         </button>
         <div className="flex flex-1 flex-col p-3.5">
           <p className="truncate text-[11px] font-black text-[var(--accent)]">{i.brand}{i.year ? ` · ${i.year}` : ""}</p>
@@ -167,7 +167,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
           {locked ? <div className="pt-1.5"><Locked text={buyBlock(game, i) ?? "Chưa đủ tuổi."} /></div> : (
             <div className="mt-2 flex gap-1.5">
               <button type="button" disabled={game.money < price} onClick={() => buy(i)}
-                className="min-h-11 flex-1 rounded-xl bg-white text-sm font-black text-black disabled:opacity-35">
+                className="min-h-11 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface2)] text-sm font-black text-[var(--text)] disabled:opacity-35">
                 {game.money < price ? "Chưa đủ tiền" : "Mua ngay"}</button>
               <button type="button" aria-label={`Thêm ${i.name} vào giỏ`} onClick={() => setCart([...cart, i.id])}
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/9"><ShoppingCart size={16} /></button>
@@ -182,7 +182,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
     <main className="px-4 pt-4">
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <b className="text-lg">{game.age === 0 ? "Sơ sinh chưa mua sắm" : "Mua sắm là việc của cha mẹ lúc này"}</b>
-        <p className="pt-1.5 text-sm leading-relaxed text-[#c6cddd]">Sữa, bỉm, quần áo và đồ chơi do gia đình lo theo điều kiện nhà mình. Từ 6 tuổi bạn có tiền tiêu vặt và heo đất; 13 tuổi tự mua món vừa; 18 tuổi mới xe, nhà, nhẫn và mọi thứ lớn.</p>
+        <p className="pt-1.5 text-sm leading-relaxed text-[var(--soft)]">Sữa, bỉm, quần áo và đồ chơi do gia đình lo theo điều kiện nhà mình. Từ 6 tuổi bạn có tiền tiêu vặt và heo đất; 13 tuổi tự mua món vừa; 18 tuổi mới xe, nhà, nhẫn và mọi thứ lớn.</p>
       </div>
     </main>
   );
@@ -209,7 +209,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
         <div role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--coral)]/50 bg-[var(--coral)]/10 px-4 py-3 text-sm font-bold">
           <span className="min-w-0 flex-1">{catalogErr}. Nhẫn và cột mốc trong game vẫn mua được bên dưới.</span>
           <button type="button" onClick={() => { setCatalogErr(""); setCatalogTry(t => t + 1); }}
-            className="min-h-10 shrink-0 rounded-xl bg-white px-3.5 font-black text-black">Tải lại catalog</button>
+            className="min-h-10 shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 font-black text-[var(--text)]">Tải lại catalog</button>
         </div>
       )}
 
@@ -301,12 +301,12 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
 
       {detail && (
         <Sheet onClose={() => setDetail(null)} label={`Chi tiết ${detail.name}`}>
-          <div className="h-64 overflow-hidden rounded-3xl bg-white"><ProductArt i={detail} tone={tone} /></div>
+          <div className="relative h-64"><div className="absolute inset-0 overflow-hidden rounded-3xl bg-white"><ProductArt i={detail} tone={tone} /></div></div>
           <div className="flex items-center gap-2 pt-2" role="group" aria-label="Gallery biến thể màu">
             <span className="text-xs font-bold text-[var(--dim)]">Màu:</span>
             {([[0, "Nguyên bản"], [70, "Xanh"], [160, "Tím"], [250, "Ấm"]] as [number, string][]).map(([t, n]) => (
               <button key={t} type="button" aria-label={`Xem màu ${n}`} aria-pressed={tone === t} onClick={() => setTone(t)}
-                className={`h-12 w-16 overflow-hidden rounded-xl border-2 ${tone === t ? "border-[var(--accent)]" : "border-transparent"}`}><ProductArt i={detail} tone={t} /></button>
+                className={`h-12 w-16 overflow-hidden rounded-xl border-2 ${tone === t ? "border-[var(--teal)]" : "border-transparent"}`}><ProductArt i={detail} tone={t} /></button>
             ))}
           </div>
           <p className="pt-3 text-xs font-bold text-[var(--dim)]">{detail.dept} › {detail.cat} › {detail.sub}</p>
@@ -339,7 +339,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
             : (
               <div className="mt-3.5 flex gap-2">
                 <button type="button" disabled={game.money < priceOf(detail)} onClick={() => { buy(detail); setDetail(null); }}
-                  className="min-h-12 flex-1 rounded-2xl bg-white font-black text-black disabled:opacity-35">
+                  className="min-h-12 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-black text-[var(--text)] disabled:opacity-35">
                   {game.money < priceOf(detail) ? "Chưa đủ tiền" : `Mua ngay · ${moneyFmt(priceOf(detail), c)}`}</button>
                 <button type="button" aria-label={`Thêm ${detail.name} vào giỏ`} onClick={() => { setCart([...cart, detail.id]); setDetail(null); }}
                   className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/9"><ShoppingCart size={18} /></button>
@@ -360,7 +360,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
                   <b className="text-sm">{x.name}</b>
                   <p className="num text-xs text-[var(--dim)]">Mua {x.year} · tình trạng {x.condition}/100 · giá trị còn {moneyFmt(value, c)}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    <button type="button" className="min-h-10 rounded-full bg-[var(--teal)] px-3 text-xs font-black text-black" onClick={() => update(g => {
+                    <button type="button" className="min-h-10 rounded-full bg-[var(--teal)] px-3 text-xs font-black text-[var(--on-teal)]" onClick={() => update(g => {
                       const day = gameDay(g); g.relCooldown ??= {};
                       if ((g.relCooldown[`use:${x.id}`] ?? 0) > day) return `Hôm nay bạn đã dùng ${x.name.toLowerCase()} đủ rồi — mai lại tiếp, điểm không farm được.`;
                       g.relCooldown[`use:${x.id}`] = day + 1;
@@ -369,7 +369,7 @@ export function Shopping({ game, update, setNotice, goTab }: { game: Game; updat
                       const it = (g.inventory ?? []).find(y => y.id === x.id); if (it) it.condition = Math.max(20, it.condition - 1);
                       const m = `Bạn dùng ${x.name.toLowerCase()}: ${u[1]}. ${fxText(got as never, c, true)}`; log(g, m); return m;
                     }, { act: "item-use" })}>Dùng ngay</button>
-                    <button type="button" className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-black" onClick={() => update(g => {
+                    <button type="button" className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 text-xs font-black text-[var(--text)]" onClick={() => update(g => {
                       g.inventory = (g.inventory ?? []).filter(y => y.id !== x.id); g.money += value;
                       const m = `Bán lại ${x.name.toLowerCase()} được ${moneyFmt(value, c)} sau khấu hao.`; log(g, m); return m;
                     }, { act: "item-sell" })}>Bán lại</button>

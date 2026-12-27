@@ -10,7 +10,7 @@ export function TodaySchedule({ game }: { game: Game }) {
   const blocks = routineFor(game, day);
   const nowB = blockAt(game, hour, day);
   const stops = mustStops(game).filter(([d]) => d >= day).sort(([a], [b]) => a - b).slice(0, 2);
-  const KIND_COL: Record<string, string> = { "ngủ": "#3a4470", "học": "#7aa2f7", "làm": "#e8a33d", "nhà": "#8ad48a", "rảnh": "#3ec6b8" };
+  const KIND_COL: Record<string, string> = { "ngủ": "#5a6a70", "học": "var(--sky)", "làm": "var(--accent)", "nhà": "#a9c48a", "rảnh": "var(--teal)" };
   return (
     <section className={card} aria-label="Lịch hôm nay">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -27,7 +27,7 @@ export function TodaySchedule({ game }: { game: Game }) {
         {blocks.map((b, i) => (
           <span key={i} title={`${fmtHour(b.from)}–${fmtHour(b.to)} · ${b.label}`}
             className="grid min-w-0 place-items-center overflow-hidden px-0.5 text-[9px] font-black text-black/75"
-            style={{ width: `${(b.to - b.from) / 24 * 100}%`, background: b.habit ? "#b197eb" : KIND_COL[b.kind] ?? "#888" }}>
+            style={{ width: `${(b.to - b.from) / 24 * 100}%`, background: b.habit ? "var(--plum)" : KIND_COL[b.kind] ?? "#888" }}>
             {(b.to - b.from) >= 2.5 ? b.label : ""}
           </span>
         ))}

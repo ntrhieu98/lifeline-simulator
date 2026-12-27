@@ -28,12 +28,12 @@ export function OriginPicker({ code, city, onCountry, onCity }: {
       <div className="flex flex-wrap gap-1.5">
         {ALL_COUNTRIES.filter(x => ["VN", "TH", "JP", "KR", "CN", "US", "GB", "FR", "AU", "IN"].includes(x.code)).map(x => (
           <button key={x.code} type="button" aria-pressed={code === x.code} onClick={() => { onCountry(x.code); setQ(""); }}
-            className={`min-h-10 rounded-full px-3 text-sm font-semibold ${code === x.code ? "bg-[var(--accent)] text-[var(--on-accent)]" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+            className={`min-h-10 rounded-full px-3 text-sm font-semibold ${code === x.code ? "bg-[var(--teal)] text-[var(--on-teal)]" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
             {x.flag} {x.name}
           </button>
         ))}
         <button type="button" aria-expanded={open} onClick={() => setOpen(v => !v)}
-          className="flex min-h-10 items-center gap-1.5 rounded-full bg-white text-sm font-bold text-black px-3.5">
+          className="flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface2)] text-sm font-bold text-[var(--text)] px-3.5">
           <Globe2 size={15} /> Cả 250 quốc gia
         </button>
       </div>
@@ -52,13 +52,13 @@ export function OriginPicker({ code, city, onCountry, onCity }: {
       <div className="mt-2 flex flex-wrap gap-1.5">
         {(debounced ? results : top).map(x => (
           <button key={`${x.id}:${x.name}`} type="button" aria-pressed={city === x.name} onClick={() => onCity(x.name, placeRef(x))}
-            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${city === x.name ? "bg-white text-black" : "bg-white/8"}`}>
+            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${city === x.name ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
             {x.feat === "PPLC" ? "★ " : ""}{x.name}{x.admin && debounced ? ` · ${x.admin}` : ""}{x.pop ? ` · ${fmtPop(x.pop)}` : ""}
           </button>
         ))}
         {!db && !debounced && c.cities.map(x => (
           <button key={x} type="button" aria-pressed={city === x} onClick={() => onCity(x, null)}
-            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${city === x ? "bg-white text-black" : "bg-white/8"}`}>{x}</button>
+            className={`min-h-9 rounded-full px-3 text-xs font-semibold ${city === x ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{x}</button>
         ))}
         {db && debounced && !results.length && <p className="text-xs text-[var(--dim)]">Không thấy ở {c.name} — thử tên không dấu hoặc tên quốc tế.</p>}
       </div>

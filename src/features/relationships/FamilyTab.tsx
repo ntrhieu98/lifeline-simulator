@@ -156,7 +156,7 @@ export function FamilyTab({ game, update, setNotice }: {
     log(g, msg); return msg;
   }, { act: "family-interact", cost: 1 });
 
-  const chip = (on: boolean) => `min-h-9 shrink-0 rounded-full px-3 text-xs font-bold ${on ? "bg-white text-black" : "bg-white/8"}`;
+  const chip = (on: boolean) => `min-h-9 shrink-0 rounded-full px-3 text-xs font-bold ${on ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`;
   return (
     <main className="px-4 pt-4 pb-4">
       <div className="flex items-end justify-between gap-3">
@@ -176,7 +176,7 @@ export function FamilyTab({ game, update, setNotice }: {
         ))}
       </div>
 
-      <div className="relative h-[430px] touch-none overflow-hidden rounded-3xl border border-[var(--border)] bg-[radial-gradient(ellipse_at_50%_0%,#1d2438_0%,#121726_70%)]"
+      <div className="relative h-[430px] touch-none overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--bg)]"
         role="application" aria-label="Cây gia phả tương tác — kéo để di chuyển"
         onPointerDown={e => { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
         onPointerMove={e => { if (drag.current) setPan({ x: drag.current.px + e.clientX - drag.current.x, y: drag.current.py + e.clientY - drag.current.y }); }}
@@ -191,14 +191,14 @@ export function FamilyTab({ game, update, setNotice }: {
                 if (!pp) return [];
                 const x1 = pp.x + NODE_W / 2, y1 = pp.y + NODE_H, x2 = c.x + NODE_W / 2, y2 = c.y;
                 return [<path key={`${par}-${p.id}`} d={`M ${x1} ${y1} C ${x1} ${y1 + 26}, ${x2} ${y2 - 26}, ${x2} ${y2}`}
-                  fill="none" stroke={p.adopted ? "#3ec6b8" : "#c8a24a"} strokeWidth="1.6" strokeDasharray={p.adopted ? "5 4" : undefined} opacity="0.65" />];
+                  fill="none" stroke={p.adopted ? "var(--teal)" : "var(--accent)"} strokeWidth="1.6" strokeDasharray={p.adopted ? "5 4" : undefined} opacity="0.65" />];
               });
             })}
             {visible.flatMap(p => p.spouses.flatMap(s => {
               const a = layout.pos.get(p.id), b = layout.pos.get(s.id);
               if (!a || !b || p.id > s.id) return [];
               return [<line key={`m-${p.id}-${s.id}`} x1={a.x + NODE_W / 2} y1={a.y + NODE_H / 2} x2={b.x + NODE_W / 2} y2={b.y + NODE_H / 2}
-                stroke="#f08ac0" strokeWidth="1.6" opacity="0.55" />];
+                stroke="var(--rose)" strokeWidth="1.6" opacity="0.55" />];
             }))}
           </svg>
           {visible.map(p => {
@@ -207,7 +207,7 @@ export function FamilyTab({ game, update, setNotice }: {
             return (
               <button key={p.id} type="button" onClick={() => setSelId(p.id)} aria-pressed={sel.id === p.id}
                 aria-label={`${relationLabel(tree, p)} ${p.name}`}
-                className={`absolute rounded-2xl border px-2 py-1.5 text-left ${isSelf ? "border-[var(--accent)] bg-[var(--accent)]/22" : sel.id === p.id ? "border-white bg-white/14" : "border-[var(--border)] bg-[#1c2336]"} ${p.deathYear ? "opacity-55" : ""}`}
+                className={`absolute rounded-2xl border px-2 py-1.5 text-left ${isSelf ? "border-[var(--accent)] bg-[var(--accent)]/22" : sel.id === p.id ? "border-white bg-white/14" : "border-[var(--border)] bg-[var(--surface)]"} ${p.deathYear ? "opacity-55" : ""}`}
                 style={{ left: pos.x, top: pos.y, width: NODE_W, height: NODE_H }}>
                 <HeritageStrip p={p} />
                 <span className="mt-1 flex items-center justify-between gap-1">
@@ -294,7 +294,7 @@ export function FamilyTab({ game, update, setNotice }: {
           Khi xuất: ẩn thông tin người còn sống (riêng tư)
         </label>
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white text-xs font-bold text-black"><Upload size={14} /> Nhập .ged</button>
+          <button type="button" onClick={() => fileRef.current?.click()} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface2)] text-xs font-bold text-[var(--text)]"><Upload size={14} /> Nhập .ged</button>
           <button type="button" onClick={() => download("gia-pha.ged", exportGedcom(tree, { hideLiving, version: "5.5.1" }))} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white/8 text-xs font-bold"><Download size={14} /> GEDCOM 5.5.1</button>
           <button type="button" onClick={() => download("gia-pha-7.ged", exportGedcom(tree, { hideLiving, version: "7.0" }))} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white/8 text-xs font-bold"><Download size={14} /> GEDCOM 7</button>
         </div>
@@ -305,7 +305,7 @@ export function FamilyTab({ game, update, setNotice }: {
       {preview && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center" role="dialog" aria-modal="true" aria-label="Xem trước gia phả nhập vào">
           <div className="rise max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] p-5 pb-safe sm:max-w-md sm:rounded-3xl">
-            <button type="button" aria-label="Đóng" onClick={() => setPreview(null)} className="float-right grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={16} /></button>
+            <button type="button" aria-label="Đóng" onClick={() => setPreview(null)} className="float-right relative z-10 grid h-9 w-9 place-items-center rounded-full bg-[var(--surface2)]"><X size={16} /></button>
             <h3 className="text-xl font-black">Xem trước gia phả</h3>
             <p className="pt-1 text-sm text-[var(--dim)]">
               GEDCOM {preview.version} · <b className="text-[var(--text)]">{preview.people.length} người</b> · {preview.families} gia đình ·{" "}

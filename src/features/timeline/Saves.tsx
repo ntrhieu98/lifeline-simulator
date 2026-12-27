@@ -193,7 +193,7 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
       onDragLeave={() => setDragOver(false)}
       onDrop={e => { e.preventDefault(); setDragOver(false); void handleFiles(e.dataTransfer.files, "kéo-thả"); }}>
       {dragOver && (
-        <div className="pointer-events-none fixed inset-3 z-[60] grid place-items-center rounded-[2rem] border-2 border-dashed border-[var(--teal)] bg-[#0d1420]/88 backdrop-blur-sm" role="status">
+        <div className="pointer-events-none fixed inset-3 z-[60] grid place-items-center rounded-[2rem] border-2 border-dashed border-[var(--teal)] bg-[var(--bg)]/88 backdrop-blur-sm" role="status">
           <p className="flex items-center gap-2 text-lg font-black text-[var(--teal)]"><FileUp size={24} /> Thả file save vào đây để import</p>
         </div>
       )}
@@ -220,11 +220,11 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
           <b className="text-sm">Quay lại</b>
           {[1, 3, 5, 10].map(n => (
             <button key={n} type="button" onClick={() => setYears(String(n))} aria-pressed={years === String(n)}
-              className={`num min-h-10 rounded-full px-3.5 text-sm font-black ${years === String(n) ? "bg-white text-black" : "bg-white/8"}`}>{n} năm</button>
+              className={`num min-h-10 rounded-full px-3.5 text-sm font-black ${years === String(n) ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{n} năm</button>
           ))}
           <input aria-label="Số năm muốn quay lại" type="number" min={1} max={60} value={years} onChange={e => setYears(e.target.value)}
             className="num min-h-11 w-20 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3 text-center font-black" />
-          <button type="button" onClick={revertYears} className="flex min-h-11 items-center gap-2 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-black">
+          <button type="button" onClick={revertYears} className="flex min-h-11 items-center gap-2 rounded-xl bg-[var(--coral)] px-4 text-sm font-black text-[var(--on-coral)]">
             <RotateCcw size={16} /> Tìm checkpoint gần nhất
           </button>
           <span className="text-xs text-[var(--dim)]">Xem trước khác biệt rồi mới xác nhận. Revert tạo nhánh mới, không phá bản cũ.</span>
@@ -277,7 +277,7 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
             : `⚠ ${integrity.dupRels} quan hệ trùng ID · ${integrity.dupFlags} cờ trùng · ${integrity.badStats} chỉ số hỏng/ngoài khoảng — bấm sửa an toàn bên dưới (có checkpoint trước khi sửa).`}
         </p>
         {(integrity.dupRels > 0 || integrity.dupFlags > 0 || integrity.badStats > 0 || integrity.broken > 0) && (
-          <button type="button" disabled={busy} className="mt-2 min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-black disabled:opacity-40"
+          <button type="button" disabled={busy} className="mt-2 min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-[var(--on-teal)] disabled:opacity-40"
             onClick={async () => {
               setBusy(true);
               await makeCheckpoint(game, "milestone", `Trước khi sửa toàn vẹn · ${game.age} tuổi`, "Tự động tạo để hoàn tác lần sửa toàn vẹn.");
@@ -311,11 +311,11 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
       {pendingBackup && (
         <section className="mt-3 rounded-3xl border border-[var(--teal)]/50 bg-[var(--teal)]/7 p-4" aria-label="Xem trước sao lưu">
           <b>Xem trước sao lưu toàn bộ</b>
-          <p className="num pt-1 text-sm text-[#c6cddd]">{pendingBackup.saves} cuộc đời · {pendingBackup.checkpoints} checkpoint · {pendingBackup.packs} asset pack.
+          <p className="num pt-1 text-sm text-[var(--soft)]">{pendingBackup.saves} cuộc đời · {pendingBackup.checkpoints} checkpoint · {pendingBackup.packs} asset pack.
             {pendingBackup.titles.length > 0 && <> Gồm: {pendingBackup.titles.join(" · ")}{pendingBackup.saves > pendingBackup.titles.length ? "…" : ""}</>}</p>
           <p className="pt-1 text-xs text-[var(--dim)]">Khôi phục cộng thêm vào máy này, không ghi đè cuộc đời hiện tại; bản đã có nguyên văn sẽ được bỏ qua thay vì nhân đôi. Một checkpoint “trước khi khôi phục” sẽ được tạo để rollback.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" disabled={busy} className="min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-black disabled:opacity-40"
+            <button type="button" disabled={busy} className="min-h-11 rounded-xl bg-[var(--teal)] px-4 text-sm font-black text-[var(--on-teal)] disabled:opacity-40"
               onClick={async () => {
                 setBusy(true);
                 try {
@@ -353,16 +353,16 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
                 </div>
                 <span className="num shrink-0 rounded-full bg-white/8 px-3 py-1.5 text-xs font-black">{r.age} tuổi · {r.year}</span>
               </div>
-              {s && <p className="num pt-2 text-sm text-[#c6cddd]">{s.city}, {s.country} · {s.career} · {moneyFmt(s.money, c)} · sức khỏe {s.health} · {s.partner}{s.children ? ` · ${s.children} con` : ""} · độ khó {s.difficulty}{s.prison ? ` · đang án ${s.prison} năm` : ""}</p>}
+              {s && <p className="num pt-2 text-sm text-[var(--soft)]">{s.city}, {s.country} · {s.career} · {moneyFmt(s.money, c)} · sức khỏe {s.health} · {s.partner}{s.children ? ` · ${s.children} con` : ""} · độ khó {s.difficulty}{s.prison ? ` · đang án ${s.prison} năm` : ""}</p>}
               {r.note && <p className="pt-1 text-xs italic text-[var(--dim)]">“{r.note}”</p>}
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <button type="button" disabled={!s} onClick={() => s && setConfirm({ id: r.id, label: r.label, s, branch: r.branch })}
-                  className="flex min-h-10 items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-black text-black disabled:opacity-40"><RotateCcw size={14} /> Quay lại năm này</button>
+                  className="flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 text-sm font-black text-[var(--text)] disabled:opacity-40"><RotateCcw size={14} /> Quay lại năm này</button>
                 <button type="button" className="min-h-10 rounded-xl bg-white/8 px-3.5 text-sm font-bold"
                   onClick={async () => { const x = await api.getCheckpoint({ id: r.id }); download(`checkpoint-${r.year}.lifesave`, JSON.stringify({ format: "mot-doi-save", version: 2, game: JSON.parse(x.state) }, null, 2)); }}>
                   Export bản này</button>
                 {delId === r.id
-                  ? <button type="button" className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-sm font-black text-black"
+                  ? <button type="button" className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-sm font-black text-[var(--on-coral)]"
                       onClick={async () => { await api.deleteCheckpoint({ id: r.id }); setDelId(null); refresh(); }}>Xác nhận xóa vĩnh viễn</button>
                   : <button type="button" aria-label={`Xóa checkpoint ${r.label}`} onClick={() => setDelId(r.id)} className="grid h-10 w-10 place-items-center rounded-xl bg-white/6 text-[var(--coral)]"><Trash2 size={15} /></button>}
               </div>
@@ -384,7 +384,7 @@ export function Timeline({ game, setGame, setNotice }: { game: Game; setGame: (g
               ))}</tbody>
             </table>
           </div>
-          <button type="button" disabled={busy} onClick={() => void revertTo(confirm.id, confirm.label)} className={`${btn} mt-4 min-h-14 bg-[var(--coral)] text-black disabled:opacity-40`}>
+          <button type="button" disabled={busy} onClick={() => void revertTo(confirm.id, confirm.label)} className={`${btn} mt-4 min-h-14 bg-[var(--coral)] text-[var(--on-coral)] disabled:opacity-40`}>
             <RotateCcw size={18} /> {busy ? "Đang quay lại…" : `Quay lại ${confirm.s.age} tuổi (${confirm.s.year}) — tạo nhánh mới`}
           </button>
           <button type="button" onClick={() => setConfirm(null)} className={`${btn} mt-2 bg-white/8 text-sm`}>Thôi, ở lại hiện tại</button>

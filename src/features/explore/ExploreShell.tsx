@@ -30,18 +30,18 @@ const SCENE_IMG: Record<string, string> = {
   gym: SCENE["gym-day"]!, bar: LIVE["nightclub"]!, school: SCENE["school-day"]!,
 };
 const DETAIL: { id: DetailKind; icon: typeof Home; t: string; d: string; minAge: number }[] = [
-  { id: "home", icon: Home, t: "Nhà của tôi", d: "Nhà vẽ painted, sơ đồ phòng, từng tầng từng phòng, trang trí", minAge: 0 },
+  { id: "home", icon: Home, t: "Nhà của tôi", d: "Sơ đồ phòng, từng tầng từng phòng, trang trí", minAge: 0 },
   { id: "gym", icon: Dumbbell, t: "Phòng gym thật", d: "Rack squat, dumbbell ghi kg, treadmill, cable, locker — bấm máy để tập", minAge: 12 },
-  { id: "tech", icon: Laptop, t: "Cửa hàng điện máy", d: "Laptop/điện thoại: hình painted từng mẫu + thông số đầy đủ", minAge: 12 },
+  { id: "tech", icon: Laptop, t: "Cửa hàng điện máy", d: "Laptop/điện thoại: hình từng mẫu và thông số đầy đủ", minAge: 12 },
   { id: "cars", icon: Car, t: "Showroom ô tô", d: "EV, SUV, sedan, coupe — động cơ, pin, biển số, bảo dưỡng", minAge: 16 },
   { id: "bikes", icon: Bike, t: "Showroom xe máy", d: "Xe ga, xe điện, sportbike + biển số của bạn", minAge: 16 },
 ];
 const SCENES: { id: SceneKind; icon: typeof Home; t: string; d: string; minAge: number; tint: string }[] = [
-  { id: "home", icon: Home, t: "Nhà", d: "Hoàng hôn ngoài cửa sổ", minAge: 0, tint: "linear-gradient(135deg,#3a2c44,#6e4a3a)" },
+  { id: "home", icon: Home, t: "Nhà", d: "Hoàng hôn ngoài cửa sổ", minAge: 0, tint: "linear-gradient(135deg,#3a2f2a,#6e4a3a)" },
   { id: "cafe", icon: Coffee, t: "Cafe", d: "Người ở bàn cửa sổ", minAge: 14, tint: "linear-gradient(135deg,#2c2118,#7a5636)" },
-  { id: "office", icon: Briefcase, t: "Văn phòng", d: "Deadline và cơ hội", minAge: 16, tint: "linear-gradient(135deg,#1c2a44,#33506e)" },
+  { id: "office", icon: Briefcase, t: "Văn phòng", d: "Deadline và cơ hội", minAge: 16, tint: "linear-gradient(135deg,#24343d,#466370)" },
   { id: "gym", icon: Dumbbell, t: "Gym", d: "Gương lớn, tạ nặng", minAge: 12, tint: "linear-gradient(135deg,#22262e,#4a4030)" },
-  { id: "bar", icon: Wine, t: "Bar / club", d: "Đèn thấp, nhạc lớn", minAge: 18, tint: "linear-gradient(135deg,#2a1430,#6e2438)" },
+  { id: "bar", icon: Wine, t: "Bar / club", d: "Đèn thấp, nhạc lớn", minAge: 18, tint: "linear-gradient(135deg,#3a221e,#7a3a34)" },
   { id: "school", icon: GraduationCap, t: "Trường học", d: "Bảng xanh, thư viện", minAge: 0, tint: "linear-gradient(135deg,#1e332c,#33524a)" },
 ];
 
@@ -87,18 +87,18 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
     <main className="pb-4">
       <div className="px-4 pt-4">
         <h2 className="text-xl font-black">Khám phá · {game.city}</h2>
-        <p className="text-sm text-[var(--dim)]">Chọn một nơi để vào. Cảnh painted chỉ nạp khi bạn chọn — danh sách này luôn bấm được ngay.</p>
+        <p className="text-sm text-[var(--dim)]">Chọn một nơi để vào.</p>
 
         <Neighborhood game={game} visit={id => setVisit(prev => ({ id, count: (prev?.count ?? 0) + 1 }))} />
         <Pastimes game={game} update={update} goTab={goTab} />
         <button type="button" onClick={openDiorama}
-          className="relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[var(--accent)]/60 p-4 text-left active:scale-[.99]">
+          className="keep-dark relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-[var(--accent)]/60 p-4 text-left active:scale-[.99]">
           <img src={SCENE["home-living-afternoon"]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,12,22,.94)_18%,rgba(10,12,22,.72)_58%,rgba(10,12,22,.25))]" aria-hidden />
+          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,25,29,.94)_18%,rgba(21,25,29,.72)_58%,rgba(21,25,29,.25))]" aria-hidden />
           <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[var(--accent)] text-[var(--on-accent)]"><Play size={22} /></span>
           <span className="relative min-w-0">
             <b className="block">Living Diorama — SỐNG TIẾP (+1 Quý)</b>
-            <span className="text-xs text-[#c6cddd]">Preset demo desktop/landscape 22–32 tuổi, ~40 lượt: phòng diorama nâng cấp, storylet, NPC có trí nhớ, smart items, nền tảng creator, Life Recap. Yêu cầu nhân vật 18+ và xác nhận tuổi người chơi.</span>
+            <span className="text-xs text-[var(--soft)]">Một chặng riêng khoảng 40 lượt, từ 22 đến 32 tuổi: nâng cấp căn phòng, người quen nhớ chuyện cũ, làm nội dung và xem lại đời mình. Cần đủ 18 tuổi.</span>
           </span>
         </button>
 
@@ -111,25 +111,25 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
                 update(g => { g.ageVerified = true; g.rating = "adult"; }, { silent: true });
                 setConfirmDiorama(false);
                 setDiorama(true);
-              }} className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-xs font-black text-black">Tôi đủ 18 tuổi — Mở</button>
+              }} className="min-h-10 rounded-xl bg-[var(--coral)] px-3.5 text-xs font-black text-[var(--on-coral)]">Tôi đủ 18 tuổi — Mở</button>
               <button type="button" onClick={() => setConfirmDiorama(false)} className="min-h-10 rounded-xl bg-white/10 px-3.5 text-xs font-bold">Chưa đủ 18 / Đóng</button>
             </div>
           </div>
         )}
 
         <button type="button" onClick={() => openDetail(DETAIL[0]!)}
-          className="relative mt-4 flex w-full items-center gap-3 overflow-hidden rounded-3xl border-2 border-[var(--teal)]/70 p-4 text-left active:scale-[.99]">
+          className="keep-dark relative mt-4 flex w-full items-center gap-3 overflow-hidden rounded-3xl border-2 border-[var(--teal)]/70 p-4 text-left active:scale-[.99]">
           <img src={LIVE["home-morning-cooking"]} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,18,20,.94)_18%,rgba(8,18,20,.7)_58%,rgba(8,18,20,.22))]" aria-hidden />
-          <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[var(--teal)] text-black"><Home size={26} /></span>
+          <span className="absolute inset-0 bg-[linear-gradient(90deg,rgba(21,25,29,.94)_18%,rgba(21,25,29,.7)_58%,rgba(21,25,29,.22))]" aria-hidden />
+          <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[var(--teal)] text-[var(--on-teal)]"><Home size={26} /></span>
           <span className="relative min-w-0"><b className="block text-lg">Nhà của tôi · {game.city}</b>
-          <span className="text-xs text-[#c6cddd]">{game.home ? `${game.home.rented ? "Nhà thuê" : "Nhà của mình"} · tình trạng ${game.home.condition}/100 · từ ${game.home.boughtYear}` : game.age < 18 ? "Nhà gia đình — nơi bạn lớn lên" : "Chỗ ở hiện tại của bạn"} · nhà vẽ painted, sơ đồ phòng, từng tầng từng phòng, người ở cùng và trang trí. Ghim đầu Khám phá.</span></span>
+          <span className="text-xs text-[var(--soft)]">{game.home ? `${game.home.rented ? "Nhà thuê" : "Nhà của mình"} · tình trạng ${game.home.condition}/100 · từ ${game.home.boughtYear}` : game.age < 18 ? "Nhà gia đình — nơi bạn lớn lên" : "Chỗ ở hiện tại của bạn"} · xem từng phòng, người ở cùng và trang trí</span></span>
         </button>
         <h3 className="mb-2 mt-5 font-black">Địa điểm chi tiết</h3>
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {DETAIL.slice(1).map(d => (
             <button key={d.id} type="button" onClick={() => openDetail(d)}
-              className={`overflow-hidden rounded-3xl border text-left transition active:scale-[.98] ${d.id === "gym" ? "border-[var(--teal)]/60" : "border-[var(--border)]"} bg-[var(--surface)]`}>
+              className={`flex flex-col overflow-hidden rounded-3xl border text-left transition active:scale-[.98] ${d.id === "gym" ? "border-[var(--teal)]/60" : "border-[var(--border)]"} bg-[var(--surface)]`}>
               <span className="relative block">
                 <img src={DETAIL_IMG[d.id]} alt="" loading="lazy" className="h-28 w-full object-cover sm:h-32" />
                 <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-xl bg-black/55 text-[var(--teal)] backdrop-blur"><d.icon size={17} /></span>
@@ -151,7 +151,7 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
                 if (game.age < s.minAge) { setNotice(`${s.t} mở khi nhân vật đủ ${s.minAge} tuổi.`); return; }
                 setPlayReady(true); setLocId(locId === s.id ? null : s.id);
               }}
-              className={`overflow-hidden rounded-3xl border text-left active:scale-[.98] ${locId === s.id ? "border-[var(--accent)]" : "border-[var(--border)]"}`}>
+              className={`flex flex-col overflow-hidden rounded-3xl border text-left active:scale-[.98] ${locId === s.id ? "border-[var(--teal)]" : "border-[var(--border)]"}`}>
               <span className="relative block" style={{ background: s.tint }}>
                 <img src={SCENE_IMG[s.id]} alt="" loading="lazy" className="h-20 w-full object-cover sm:h-24" />
                 <span className="absolute bottom-1.5 left-1.5 grid h-8 w-8 place-items-center rounded-lg bg-black/55 text-white backdrop-blur"><s.icon size={15} /></span>
@@ -179,8 +179,8 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center" role="dialog" aria-modal="true">
             <div className="w-full max-w-xl rounded-t-3xl border border-[var(--border)] bg-[var(--surface)] p-5 pb-safe sm:rounded-3xl">
               <p role="status" className="animate-pulse font-bold">Đang tải {DETAIL.find(d => d.id === detail)?.t}…</p>
-              <p className="pt-1 text-sm text-[var(--dim)]">Nạp hình painted và bày thiết bị theo từng đợt. Bạn hủy được bất cứ lúc nào.</p>
-              <button type="button" onClick={() => setDetail(null)} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white font-bold text-black"><X size={16} /> Hủy / quay lại</button>
+              <p className="pt-1 text-sm text-[var(--dim)]">Đang nạp hình và bày thiết bị theo từng đợt. Bạn hủy được bất cứ lúc nào.</p>
+              <button type="button" onClick={() => setDetail(null)} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-bold text-[var(--text)]"><X size={16} /> Hủy / quay lại</button>
             </div>
           </div>
         }>
@@ -189,9 +189,9 @@ export function ExploreShell({ game, update, doAction, triggerEvent, setNotice, 
       )}
       {diorama && (
         <Suspense fallback={
-          <div className="fixed inset-0 z-50 grid place-items-center bg-[#10141f] p-6 text-center">
+          <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--bg)] p-6 text-center">
             <div><p role="status" className="animate-pulse font-black">Đang mở Living Diorama…</p>
-            <button type="button" onClick={() => setDiorama(false)} className="mt-4 min-h-12 rounded-2xl bg-white px-5 font-bold text-black">Hủy / quay lại</button></div>
+            <button type="button" onClick={() => setDiorama(false)} className="mt-4 min-h-12 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-5 font-bold text-[var(--text)]">Hủy / quay lại</button></div>
           </div>
         }>
           <Diorama game={game} onClose={() => setDiorama(false)} />

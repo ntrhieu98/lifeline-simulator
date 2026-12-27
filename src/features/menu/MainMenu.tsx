@@ -6,33 +6,35 @@ import { btn } from "@/components/ui";
 import { CAREERS } from "@/data/content";
 import type { Game } from "@/game/types";
 
+/** A damaged save must not stop the menu from opening. */
+function latestLife(state?: string): Game | null {
+  try {
+    return state ? JSON.parse(state) as Game : null;
+  } catch {
+    return null;
+  }
+}
+
 export function MainMenu({ saves, loading, onNew, onLoad, onDelete, onImport, onRestoreBackup, setNotice }: {
   saves: { id: number; title: string; state: string; updated_at: string }[]; loading: boolean;
   onNew: () => void; onLoad: (s: { id: number; state: string }) => void; onDelete: (id: number) => void;
   onImport: (g: Game) => void; onRestoreBackup: (raw: { saves?: unknown[]; checkpoints?: unknown[]; packs?: unknown[] }) => Promise<void>; setNotice: (s: string) => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const hero = latestLife(saves[0]?.state);
   return (
     <main className="mx-auto max-w-5xl pb-32">
-      <div className="relative h-[402px] overflow-hidden">
-        {/* Chưa có nhân vật thì không bịa người: chỉ hero bối cảnh painted.
-            Có save mới hiện đúng nhân vật của bản lưu gần nhất. */}
-        <img src={LIVE["cruise-deck"]} alt="" className="bg-pan absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute right-4 top-4 hidden w-[34%] gap-2 sm:grid" aria-hidden>
-          {[LIVE["karst-bay"], LIVE["cafe-date-rain"]].map((src, i) => (
-            <img key={i} src={src} alt="" loading="lazy" className="h-[118px] w-full rounded-3xl border-2 border-white/35 object-cover shadow-2xl" />
-          ))}
+      <div className="journal-scene min-h-[430px]! rounded-none! lg:rounded-b-3xl!" style={{ backgroundImage: `url("${LIVE["cruise-deck"]}")` }}>
+        <div>
+          <h1>Một Đời</h1>
+          <p>Học, yêu, làm nghề, giàu lên hoặc trắng tay. Mỗi năm một lựa chọn; muốn đổi ý thì quay lại và rẽ sang nhánh khác.</p>
         </div>
-        {(() => { try { const g = saves[0] ? JSON.parse(saves[0].state) as Game : null;
-          return g?.appearance ? (
-            <div className="absolute bottom-0 right-3 sm:right-[38%]">
-              <Avatar2D appearance={g.appearance} age={g.age} female={g.female} seed={g.seed} height={300} />
-            </div>) : null; } catch { return null; } })()}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/55 to-transparent px-5 pb-4 pt-20">
-          <p className="text-xs font-bold uppercase tracking-[.25em] text-[var(--accent)]">Lifeline · Life Simulator · 2026</p>
-          <h1 className="mt-1 text-5xl font-black leading-none tracking-tight">MỘT ĐỜI</h1>
-          <p className="mt-2 max-w-md text-sm text-[#cfd5e6]">Sinh ra ở Sài Gòn, Seoul, Reykjavik hay một làng nhỏ bất kỳ trên Trái Đất. Học, yêu, làm nghề thời AI, giàu lên hoặc trắng tay — mỗi năm một lựa chọn có hệ quả — và checkpoint để quay lại, rẽ nhánh dòng thời gian khác nếu muốn.</p>
-        </div>
+        {/* Only a saved life has a character, so a first visit shows the scene alone. */}
+        {hero?.appearance && (
+          <div className="journal-actor">
+            <Avatar2D appearance={hero.appearance} age={hero.age} female={hero.female} seed={hero.seed} bare height={400} />
+          </div>
+        )}
       </div>
       <div className="space-y-3 px-5 pt-4">
         <button type="button" onClick={onNew} className={`${btn} min-h-14 bg-[var(--accent)] text-lg text-[var(--on-accent)]`}>

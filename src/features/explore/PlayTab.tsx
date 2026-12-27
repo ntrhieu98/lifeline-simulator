@@ -176,10 +176,10 @@ export function PlayTab({ game, update, doAction, triggerEvent, setNotice, openN
               <div className="text-[10px] text-[var(--dim)]">combo</div>
             </div>
             <button type="button" onClick={() => setPhone(true)} aria-label="Mở điện thoại"
-              className="relative flex-1 rounded-3xl bg-white p-2.5 text-center text-black active:scale-95">
+              className="relative flex-1 rounded-3xl border border-[var(--border)] bg-[var(--surface2)] p-2.5 text-center text-[var(--text)] active:scale-95">
               <Smartphone size={19} className="mx-auto" />
               <div className="text-[10px] font-black">Điện thoại</div>
-              <span className="absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-white">
+              <span className="absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--coral)] px-1 text-[10px] font-black text-[var(--on-coral)]">
                 {2 + game.rels.filter(r => !r.ex).length}
               </span>
             </button>
@@ -236,7 +236,7 @@ export function PlayTab({ game, update, doAction, triggerEvent, setNotice, openN
           ))}
           <button type="button" onClick={() => setPhone(true)}
             className="rounded-3xl border border-[var(--coral)]/50 bg-[var(--coral)]/9 p-3.5 text-left transition active:scale-[.98]">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--coral)] text-black"><Smartphone size={19} /></span>
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--coral)] text-[var(--on-coral)]"><Smartphone size={19} /></span>
             <b className="mt-2 block text-sm leading-tight">Điện thoại</b>
             <span className="text-xs text-[var(--dim)]">Tin nhắn, swipe hẹn hò, mạng xã hội</span>
           </button>

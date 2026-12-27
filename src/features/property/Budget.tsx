@@ -54,7 +54,7 @@ export function Budget({ game, update, more }: { game: Game; update: UpdateFn; m
       {report.combined && !report.reconciled && <p>Kỳ này chỉ lưu chênh lệch giữa lương và sinh hoạt. Không đủ dữ liệu để tách thuế.</p>}
       {report.unknownTax && report.rows.some(r => String(r.tx).startsWith("payroll-")) && <div>
         <label className="grid gap-2">Đối chiếu phiếu lương từ bản lưu cùng nhánh (.lifesave)
-          <input type="file" accept=".lifesave,.json" className="min-h-11 w-full min-w-0 text-xs file:mr-2 file:min-h-11 file:rounded-xl file:bg-[var(--teal)] file:px-3 file:text-black"
+          <input type="file" accept=".lifesave,.json" className="min-h-11 w-full min-w-0 text-xs file:mr-2 file:min-h-11 file:rounded-xl file:bg-[var(--teal)] file:px-3 file:text-[var(--on-teal)]"
             onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = "";
@@ -80,7 +80,7 @@ export function Budget({ game, update, more }: { game: Game; update: UpdateFn; m
       {game.bank ? <>
         <p>Tự gửi tiết kiệm từ lương thực nhận. Khoản này nằm trong tiền ra của ví.</p>
         <div className="grid grid-cols-4 gap-1">{savingRates.map(rate =>
-          <button type="button" key={rate} aria-pressed={rate === plan.rate} className={`${option} aria-pressed:bg-[var(--teal)] aria-pressed:text-black`}
+          <button type="button" key={rate} aria-pressed={rate === plan.rate} className={`${option} aria-pressed:bg-[var(--teal)] aria-pressed:text-[var(--on-teal)]`}
             onClick={() => update(g => saveWeek(g, plan.week, rate), { act: "weekly-plan" })}>{rate}%</button>)}</div>
       </> : <p>Mở tài khoản ngân hàng để tự gửi tiết kiệm.</p>}
       <button type="button" className={option} onClick={more}>Ngân hàng, bảo hiểm và đầu tư</button>
@@ -88,7 +88,7 @@ export function Budget({ game, update, more }: { game: Game; update: UpdateFn; m
         <b>Góp vốn cùng người quen</b>
         {v ? <>
           <p>{v.partner} · Vốn {fmt(stake)} · {remaining > 0 ? `Còn ${remaining} ngày` : "Nhận " + fmt(v.proceeds)}</p>
-          <button type="button" className={`${btn} bg-[var(--teal)] text-black`} disabled={remaining > 0}
+          <button type="button" className={`${btn} bg-[var(--teal)] text-[var(--on-teal)]`} disabled={remaining > 0}
             onClick={() => update(redeem, { act: "venture-redeem", tx: "redeem-" + v.started })}>Quyết toán · 1 ngày</button>
         </> : <>
           <p>Góp {fmt(stake)} trong 90 ngày. Có thể nhận từ {fmt(200)} đến {fmt(720)}, gồm cả vốn.</p>

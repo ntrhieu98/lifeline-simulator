@@ -18,14 +18,14 @@ export function RelHealthCard({ game, r, update, repairOpen, setRepairOpen }: {
       {silent !== null && <span className="text-[var(--dim)]"> · liên lạc gần nhất {silent === 0 ? "hôm nay" : `${silent} ngày trước`}</span>}
       {(r.resentment ?? 0) > 35 && <span className="text-[var(--coral)]"> · giận ngầm {r.resentment}</span>}
       {r.jealousy > 45 && <span className="text-[var(--accent)]"> · ghen {r.jealousy}</span>}</p>
-    <p className="pt-1 text-[13px] leading-relaxed text-[#c6cddd]"><b>Bước tiếp theo:</b> {h.next}</p>
+    <p className="pt-1 text-[13px] leading-relaxed text-[var(--soft)]"><b>Bước tiếp theo:</b> {h.next}</p>
     {canContact(r) && (r.promise ? (
       <div className="mt-3 rounded-xl border border-[var(--border)] p-3">
         <p className="text-xs font-bold text-[var(--accent)]">
           {promiseAge(game, r) >= 7 ? "Đang chờ bạn giữ lời" : "Lời hứa"} · {promiseAge(game, r)} ngày
         </p>
         <p className="mt-1 break-words font-semibold">{r.promise}</p>
-        <button type="button" className="mt-2 min-h-11 rounded-xl bg-[var(--teal)] px-3 text-sm font-bold text-black"
+        <button type="button" className="mt-2 min-h-11 rounded-xl bg-[var(--teal)] px-3 text-sm font-bold text-[var(--on-teal)]"
           onClick={() => update(g => keepPromise(g, r.id), { act: "rel-promise-keep", repeatKey: `keep:${r.id}` })}>
           Giữ lời · 1 giờ 30 phút
         </button>

@@ -100,7 +100,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
                 <p className="num text-xs text-[var(--dim)]">{p.area} m² · giá {moneyFmt(p.price, c)} · tình trạng {p.condition}/100{p.loan ? ` · còn nợ ${moneyFmt(p.loan, c)}` : ""}</p>
                 <p className="num text-xs font-bold text-[var(--teal)]">{p.tenant ? `Khách thuê: ${p.tenant} · ${moneyFmt(p.rentYr, c)}/năm · hợp đồng còn ${p.leaseYears} năm (trừ thuế 10%, bảo trì, bảo hiểm khi tăng tuổi)` : `Đang trống · thuê dự kiến ${moneyFmt(p.rentYr, c)}/năm`}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {!p.tenant && <button type="button" className="min-h-10 rounded-full bg-[var(--teal)] px-3 text-xs font-black text-black" onClick={() => update(g => {
+                  {!p.tenant && <button type="button" className="min-h-10 rounded-full bg-[var(--teal)] px-3 text-xs font-black text-[var(--on-teal)]" onClick={() => update(g => {
                     const it = (g.properties ?? []).find(x => x.id === p.id); if (!it) return "";
                     if (Math.random() < .25) return "Đăng tin cho thuê nhưng chưa có khách ưng — thử lại sau, hoặc sửa nâng cấp để dễ cho thuê hơn.";
                     const npc = Object.assign(genNpc(g), { contact: true, source: "Khách thuê nhà" }); g.rels.push(npc);
@@ -120,7 +120,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
                     it.rentYr = Math.round(it.rentYr * (1 + 0.05 * (gain / 25)));
                     const m = `Sửa nâng cấp ${p.name} (${moneyFmt(cost, c)}): tình trạng ${it.condition}/100, giá trị và tiền thuê điều chỉnh nhẹ.`; log(g, m, "money"); return { ok: true, msg: m };
                   }, { act: "estate-renovate" })} className="min-h-10 rounded-full bg-white/9 px-3 text-xs font-bold">Sửa nâng cấp</button>
-                  <button type="button" className="min-h-10 rounded-full bg-white px-3 text-xs font-black text-black" onClick={() => update(g => {
+                  <button type="button" className="min-h-10 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 text-xs font-black text-[var(--text)]" onClick={() => update(g => {
                     const yrs = Math.max(0, g.year - p.boughtYear);
                     const sale = Math.round(p.price * Math.pow(1.045, yrs) * (p.condition / 100 * .4 + .7) * (.92 + Math.random() * .16));
                     g.properties = (g.properties ?? []).filter(x => x.id !== p.id); g.money += sale - (p.loan ?? 0);
@@ -144,7 +144,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
       <div className="hidden lg:block"><Chips items={GROUPS.map(x => x[0])} value={group} onChange={g => { setGroup(g); setShowN(12); }} label="Nhóm bất động sản" /></div>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {items.slice(0, showN).map(l => (
-          <button key={l.id} type="button" onClick={() => setDetail(l)} aria-label={`Xem ${l.name}`} className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left">
+          <button key={l.id} type="button" onClick={() => setDetail(l)} aria-label={`Xem ${l.name}`} className="flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left">
             <img src={estateImg(l.group, Number(l.id.split("-").at(-1)) + l.rooms)} alt="" className="h-32 w-full object-cover" loading="lazy" />
             <span className="block p-3">
               <span className="rounded-full bg-[var(--accent)]/18 px-2 py-0.5 text-[10px] font-black text-[var(--accent)]">{l.deal}</span>
@@ -171,7 +171,7 @@ export function RealEstate({ game, update }: { game: Game; update: UpdateFn }) {
             ))}
           </dl>
           <div className="mt-3 flex gap-2">
-            <button type="button" className="min-h-12 flex-1 rounded-2xl bg-white font-black text-black" onClick={() => { buy(detail, false); setDetail(null); }}>Mua trả đủ</button>
+            <button type="button" className="min-h-12 flex-1 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] font-black text-[var(--text)]" onClick={() => { buy(detail, false); setDetail(null); }}>Mua trả đủ</button>
             <button type="button" className="min-h-12 flex-1 rounded-2xl bg-[var(--accent)] font-black text-[var(--on-accent)]" onClick={() => { buy(detail, true); setDetail(null); }}>Vay 70%</button>
           </div>
         </Sheet>

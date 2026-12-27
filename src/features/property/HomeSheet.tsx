@@ -1,3 +1,4 @@
+import { homeActivity } from "@/game/homeActivity";
 import { useState } from "react";
 import { log } from "@/game/log";
 import { countryOf } from "@/game/lookup";
@@ -31,17 +32,10 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
     altar: [["Bàn thờ gia tiên", "Thắp hương ngày giỗ, Tết"], ["Đệm thiền", "Ngồi yên 15 phút"]],
     laundry: [["Máy giặt 10 kg inverter", "Giặt phơi"], ["Kho đồ", "Vali, đồ mùa đông, kỷ niệm"]],
   };
-  const act = (label: string) => update(g => {
-    const fx: Record<string, number> = /Ngủ|Ngâm|thiền|yên/.test(label) ? { health: 5, stress: -12, happy: 5 }
-      : /laptop|Deep|code/.test(label) ? { smart: 5, stress: 3 }
-      : /Nấu|cơm|Espresso/.test(label) ? { happy: 7, health: 3 }
-      : /Tập|Yoga|sức/.test(label) ? { health: 7, looks: 3, stress: -7 }
-      : /con|Chơi/.test(label) ? { happy: 10, social: 5 }
-      : { happy: 6, stress: -6 };
-    applyFx(g, fx);
-    const msg = `Ở ${room?.name ?? "nhà"}: ${label}. Nhà không chỉ là chỗ ở — nó là nơi đời sống thật diễn ra.`;
-    log(g, msg); return msg;
-  }, { act: "home-activity", cost: 1 });
+  const act = (label: string) => update(
+    g => homeActivity(g, room?.name ?? "nhà", label),
+    { act: "home-activity", cost: 1 },
+  );
   const moveIn = (rented: boolean) => {
     const upfront = rented ? rent * 3 : Math.round(price * 0.3);
     if (!rented && !price) { setNotice("Phòng trọ chỉ cho thuê."); return; }
@@ -60,14 +54,14 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
   return (
     <Sheet onClose={onClose}>
       {plan ? (
-        <div className="bg-[#141926] p-4" style={{ height: 340 }}>
+        <div className="bg-[var(--bg)] p-4" style={{ height: 340 }}>
           <svg viewBox="-3.9 -2.7 7.8 5.4" className="h-full w-full" role="img" aria-label={`Sơ đồ mặt bằng tầng ${floor + 1}`}>
             {home.rooms.filter(r => r.floor === floor).map(r => (
               <g key={r.id} onClick={() => setRoomId(r.id)} className="cursor-pointer">
                 <rect x={r.x} y={r.z} width={r.w} height={r.d} rx={0.06}
-                  fill={room?.id === r.id ? "rgba(232,163,61,.35)" : "rgba(255,255,255,.07)"} stroke="#c8a24a" strokeWidth={0.035} />
-                <text x={r.x + r.w / 2} y={r.z + r.d / 2} textAnchor="middle" fill="#f2ede4" fontSize={0.24} fontWeight={700}>{r.name}</text>
-                <text x={r.x + r.w / 2} y={r.z + r.d / 2 + 0.32} textAnchor="middle" fill="#9aa3b8" fontSize={0.18}>
+                  fill={room?.id === r.id ? "rgba(232,163,61,.35)" : "rgba(255,255,255,.07)"} stroke="var(--accent)" strokeWidth={0.035} />
+                <text x={r.x + r.w / 2} y={r.z + r.d / 2} textAnchor="middle" fill="var(--text)" fontSize={0.24} fontWeight={700}>{r.name}</text>
+                <text x={r.x + r.w / 2} y={r.z + r.d / 2 + 0.32} textAnchor="middle" fill="var(--dim)" fontSize={0.18}>
                   {Math.round(home.area * (r.w * r.d) / (7.2 * 4.6) / home.floors * home.floors / home.floors)} m²
                 </text>
               </g>
@@ -83,14 +77,14 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
         <div className="flex flex-wrap gap-1.5">
           {HOMES.map(h => (
             <button key={h.id} type="button" aria-pressed={selId === h.id} onClick={() => { setSelId(h.id); setFloor(0); setRoomId(""); }}
-              className={`min-h-10 rounded-full px-3 text-xs font-bold ${selId === h.id ? "bg-white text-black" : "bg-white/8"}`}>
+              className={`min-h-10 rounded-full px-3 text-xs font-bold ${selId === h.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
               {h.name}{current.id === h.id ? " · đang ở" : ""}
             </button>
           ))}
         </div>
         <h3 className="pt-3 text-2xl font-black">{home.name}</h3>
         <p className="text-sm text-[var(--dim)]">{home.desc} Tại {game.city}, {c.name}.</p>
-        {current.id === home.id && <p className="mt-2 rounded-xl bg-white/5 px-3 py-2 text-[13px] italic text-[#d3d9e8]">
+        {current.id === home.id && <p className="mt-2 rounded-xl bg-white/5 px-3 py-2 text-[13px] italic text-[var(--soft)]">
           {game.stats.stress > 65 ? "Phòng bừa hơn mọi khi: quần áo trên ghế, ly cà phê cũ — căn nhà đang ghi lại tháng khó của bạn. "
             : game.stats.stress < 35 ? "Nhà gọn và sáng, có hoa tươi trên bàn. " : ""}
           {(game.trophies?.length ?? 0) > 0 ? `Kệ cúp: ${game.trophies!.join(", ")}. ` : ""}
@@ -112,15 +106,15 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           {Array.from({ length: home.floors }, (_, f) => (
             <button key={f} type="button" aria-pressed={floor === f} onClick={() => { setFloor(f); setRoomId(""); }}
-              className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${floor === f ? "bg-[var(--accent)] text-[var(--on-accent)]" : "bg-white/8"}`}>Tầng {f + 1}</button>
+              className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${floor === f ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>Tầng {f + 1}</button>
           ))}
           <button type="button" aria-pressed={plan} onClick={() => setPlan(v => !v)}
-            className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${plan ? "bg-[var(--teal)] text-black" : "bg-white/8"}`}>{plan ? "Xem nhà cắt tường" : "Sơ đồ mặt bằng 2D"}</button>
+            className={`min-h-10 rounded-full px-3.5 text-xs font-bold ${plan ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{plan ? "Xem nhà cắt tường" : "Sơ đồ mặt bằng 2D"}</button>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {home.rooms.filter(r => r.floor === floor).map(r => (
             <button key={r.id} type="button" aria-pressed={room?.id === r.id} onClick={() => setRoomId(r.id)}
-              className={`min-h-9 rounded-full px-3 text-[11px] font-bold ${room?.id === r.id ? "bg-white text-black" : "bg-white/8"}`}>{r.name}</button>
+              className={`min-h-9 rounded-full px-3 text-[11px] font-bold ${room?.id === r.id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>{r.name}</button>
           ))}
         </div>
         {room && (
@@ -142,7 +136,7 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
             <button key={id} type="button" aria-pressed={style === id} onClick={() => {
               setStyle(id);
               if (current.id === home.id) update(g => { g.home = { ...current, style: id }; }, { silent: true });
-            }} className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold ${style === id ? "bg-white text-black" : "bg-white/8"}`}>
+            }} className={`flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-bold ${style === id ? "bg-[var(--teal)] text-[var(--on-teal)]" : "bg-white/8"}`}>
               <span className="flex"><i className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: s.wall }} /><i className="-ml-1 h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: s.accent }} /></span>
               {s.name}
             </button>
@@ -151,7 +145,7 @@ export function HomeSheet({ game, update, setNotice, onClose }: { game: Game; up
         {current.id !== home.id ? (
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" disabled={game.age < 18} onClick={() => moveIn(true)}
-              className="min-h-13 rounded-2xl bg-white px-3 font-bold text-black disabled:opacity-40">Thuê {moneyFmt(rent, c)}/tháng</button>
+              className="min-h-13 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-3 font-bold text-[var(--text)] disabled:opacity-40">Thuê {moneyFmt(rent, c)}/tháng</button>
             <button type="button" disabled={game.age < 18 || !price} onClick={() => moveIn(false)}
               className="min-h-13 rounded-2xl bg-[var(--accent)] px-3 font-bold text-[var(--on-accent)] disabled:opacity-40">Mua · vay 70%</button>
           </div>

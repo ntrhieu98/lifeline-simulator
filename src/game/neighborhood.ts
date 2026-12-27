@@ -8,7 +8,7 @@ export const districts = [
   ["cho", "Chợ"], ["thu-vien", "Thư viện"], ["san-bay", "Sân bay"],
 ] as const;
 
-export function locationInfo(g: Game, id: string) {
+export function locationInfo(g: Pick<Game, "age" | "clock">, id: string) {
   const place = PLACES.find(p => p.id === id);
   if (!place) return null;
   const hours = /^(\d+):00–(\d+):00/.exec(place.hours);

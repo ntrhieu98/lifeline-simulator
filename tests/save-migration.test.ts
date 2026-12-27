@@ -121,3 +121,30 @@ test("legacy and malformed finance, album and challenge fields migrate idempoten
     expect(migrateSave(structuredClone(migrated)).game).toEqual(migrated);
   }
 });
+
+test.each([undefined, 3, SAVE_VERSION])("apartment defaults survive migration from %s", version => {
+  const g = makeLife(30);
+  g.home = { id: "canho", style: "modern", condition: 80, boughtYear: g.year, rented: true, decor: ["Đèn cũ"] };
+  delete g.apartmentRevision;
+  const raw = { ...g, saveVersion: version };
+  const { game } = migrateSave(structuredClone(raw));
+  expect(game.apartmentRevision).toBe(0);
+  expect(game.home?.furnishings).toEqual([]);
+  expect(game.home?.decor).toEqual(["Đèn cũ"]);
+  expect(game.money).toBe(g.money);
+  expect(game.age).toBe(g.age);
+  expect(game.rels).toEqual(g.rels);
+  expect(game.log).toEqual(g.log);
+  expect(migrateSave(structuredClone(game)).game).toEqual(game);
+});
+
+test("invalid apartment fields default without replacing the home", () => {
+  const g = makeLife(30);
+  const raw = { ...g, apartmentRevision: -1, home: {
+    id: "canho", style: "modern", condition: 88, boughtYear: g.year, rented: false, decor: [], furnishings: "invalid",
+  }};
+  const { game } = migrateSave(structuredClone(raw));
+  expect(game.apartmentRevision).toBe(0);
+  expect(game.home?.id).toBe("canho");
+  expect(game.home?.furnishings).toEqual([]);
+});

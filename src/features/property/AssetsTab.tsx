@@ -51,13 +51,13 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
   const ventureValue = game.venture ? stake : 0;
   const netWorth = businessValue + ventureValue + game.money + savings + invValue + portValue + propValue + homeEquity - debt;
   const allocAll: [string, number, string][] = [
-    ["Tiền mặt + tiết kiệm", game.money + savings, "#e8a33d"],
-    ["Doanh nghiệp (thanh lý)", businessValue, "#3ec6b8"],
-    ["Góp vốn (giá vốn)", ventureValue, "#c9a6f2"],
-    ["Vật phẩm", invValue, "#3ec6b8"],
-    ["Cổ phiếu (giá vốn)", portValue, "#7aa2f7"],
-    ["Bất động sản (sau vay)", Math.max(0, propValue), "#c9a6f2"],
-    ["Vốn nhà ở", homeEquity, "#f08ac0"],
+    ["Tiền mặt + tiết kiệm", game.money + savings, "var(--accent)"],
+    ["Doanh nghiệp (thanh lý)", businessValue, "var(--teal)"],
+    ["Góp vốn (giá vốn)", ventureValue, "var(--plum)"],
+    ["Vật phẩm", invValue, "var(--teal)"],
+    ["Cổ phiếu (giá vốn)", portValue, "var(--sky)"],
+    ["Bất động sản (sau vay)", Math.max(0, propValue), "var(--plum)"],
+    ["Vốn nhà ở", homeEquity, "var(--rose)"],
   ];
   const alloc = allocAll.filter(([, v]) => v > 0);
   const allocTotal = alloc.reduce((a, [, v]) => a + v, 0);
@@ -121,7 +121,7 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
       {home && (
         <section className="mt-3 rounded-3xl border border-[var(--teal)]/40 bg-[var(--teal)]/7 p-4">
           <b>{home.name} · {game.city}</b>
-          <p className="text-sm text-[#c6cddd]">{home.floors} tầng · {home.area} m² · {home.beds} phòng ngủ · {home.baths} phòng tắm · hướng {home.facing} · tình trạng {game.home?.condition}% · {game.home?.rented ? `thuê ${moneyFmt(home.rent, c)}/tháng` : "sở hữu"}</p>
+          <p className="text-sm text-[var(--soft)]">{home.floors} tầng · {home.area} m² · {home.beds} phòng ngủ · {home.baths} phòng tắm · hướng {home.facing} · tình trạng {game.home?.condition}% · {game.home?.rented ? `thuê ${moneyFmt(home.rent, c)}/tháng` : "sở hữu"}</p>
           <p className="pt-1 text-xs text-[var(--dim)]">Dùng để: ở, tiếp khách, studio/gym tại nhà, cho thuê, thế chấp, di sản. Xem dollhouse/floor plan ở “Nhà của tôi” bên dưới.</p>
           {!game.home?.rented && <button type="button" className="mt-2 min-h-10 rounded-xl bg-white/10 px-3.5 text-sm font-bold"
             onClick={() => update(g => { applyFx(g, { moneyExact: home.rent * 6, stress: 4 }); const m = `Cho thuê một phần ${home.name.toLowerCase()} nửa năm: +${moneyFmt(home.rent * 6, c)}.`; log(g, m); return m; }, { act: "home-rent-part", cost: 1 })}>
@@ -197,7 +197,7 @@ export function AssetsTab({ game, update, setNotice, goTab }: { game: Game; upda
           {game.assets.filter(a => !(game.inventory ?? []).some(i => i.name === a)).map(a => (
             <div key={a} className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <b className="text-sm">{a}</b>
-              <p className="pt-1 text-xs text-[#c6cddd]"><b className="text-[var(--teal)]">Dùng để:</b> {LEGACY_USE[a] ?? "Giá trị tích lũy, danh tiếng và storylet đời sống"}</p>
+              <p className="pt-1 text-xs text-[var(--soft)]"><b className="text-[var(--teal)]">Dùng để:</b> {LEGACY_USE[a] ?? "Giá trị tích lũy, danh tiếng và storylet đời sống"}</p>
             </div>))}
         </div></>
       )}
