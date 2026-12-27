@@ -10,3 +10,5 @@ coverage/
 *.lifepack
 saves/
 private/
+art-source/
+__pycache__/
